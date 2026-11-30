@@ -13,9 +13,6 @@ The Makefile is intended to be used by developers, not end users, and it obvious
 requires
 `GNU Make <https://ftp.gnu.org/old-gnu/Manuals/make-3.80/html_node/make.html>`__.
 
-You are strongly advised to develop in ``cmd.exe`` on Windows. There shouldn't be a
-need to run ``scripts\generate.ps1`` manually.
-
 Certain executables, some of which are Python development tools, will be available on
 ``PATH`` once ``make setup`` has been run and the environment activated. Also,
 `prek <https://prek.j178.dev>`__, `uv`_, `ruff`_, and `ty`_ will be automatically

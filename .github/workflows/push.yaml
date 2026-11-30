@@ -40,6 +40,7 @@ jobs:
       with:
         flags: unittests
         name: codecov-umbrella
+        slug: jonathandung/asyncutils
         token: ${{secrets.CODECOV_TOKEN}}
         verbose: true
     timeout-minutes: 3
@@ -64,5 +65,5 @@ jobs:
       with:
         python-version: ${{matrix.python-version}}
         enable-cache: false
-    - run: uv run --no-dev --group test pytest -vv -p asyncio --no-cov -p no:asyncio-cooperative --no-local-badge --tb long
+    - run: uv run --no-dev --group test -m pytest -vv -p asyncio --no-cov -p no:asyncio-cooperative --no-local-badge --tb long
     timeout-minutes: 3

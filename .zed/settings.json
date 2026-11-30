@@ -12,5 +12,16 @@
         "!basedpyright"
       ]
     }
+  },
+  "lsp": {
+    "ty": {
+      "settings": {
+        "showSyntaxErrors": false,
+        "completions": {
+          "autoImport": false,
+          "completeFunctionParentheses": true
+        }
+      }
+    }
   }
 }

@@ -58,6 +58,9 @@ exclude_also = ["if __name__ == '__main__':", "raise NotImplementedError", "exce
 show_missing = true
 skip_covered = true
 
+[tool.esbonio.sphinx]
+pythonCommand = "${venv:.venv}"
+
 [tool.ruff]
 exclude = ["docs/source/conf.py"]
 required-version = ">=0.17.6"
