@@ -13,7 +13,7 @@ from tests.conftest import mk
 def bucket(): return ABucket((10, 20, 30, 11, 21, 31, 12, 22, 23, 33), 10 .__rfloordiv__)
 shuffle(l := list(Set := IntEnum('Set', 'A B C D E F G H I J', module=__name__)))
 d = dict(zip(Set, l, strict=True))
-async def next_node(x): return d[x]  # ruff: ignore[unused-async]
+async def next_node(x): return d[x]
 def test_aiter_to_gen(): assert all(i == j for i, j in zip(aiter_to_gen(arange(10)), range(10), strict=True))
 @mk
 async def test_iter_to_agen(): assert await vecs_eq(iter_to_agen(range(10)), arange(10))
@@ -126,7 +126,7 @@ async def test_asample():
 @mk
 async def test_side_effects():
     c = 0
-    async def f(_): # ruff: ignore[unused-async]
+    async def f(_):
         nonlocal c
         c += 1
     assert await vecs_eq(range(10), aside_effect(f, arange(10)))

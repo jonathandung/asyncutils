@@ -4,7 +4,7 @@ from pytest import fixture, mark, raises, warns
 from asyncutils import WarningToError
 from asyncutils.signals import wait_for_signal
 from tests.conftest import mk
-async def processor(sig): return sig.value  # ruff: ignore[unused-async]
+async def processor(sig): return sig.value
 class Log(BaseException): ...
 def raise_(msg, *a, exc_info=False): raise Log(msg%a)  # ruff: ignore[unused-function-argument]
 def ignore(*_): ...

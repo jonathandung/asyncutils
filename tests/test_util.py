@@ -49,7 +49,7 @@ async def test_dualcontextmanager():
     assert b == 41
 @mk
 async def test_aawcmf2dcmff():
-    async def f(x): return ac(x) # ruff: ignore[unused-async]
+    async def f(x): return ac(x)
     l = []
     async with aawcmf2dcmff()(f)(l) as r:
         assert r == 67

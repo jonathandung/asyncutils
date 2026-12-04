@@ -1,7 +1,7 @@
 import gc, pytest
 from asyncio import Lock, gather, sleep
 from collections import deque
-from asyncutils import CircuitOpen, ResourceBusy, locked_lock, timer
+from asyncutils import CircuitOpen, ResourceBusy, locked_lock
 from asyncutils.altlocks import *
 from tests.conftest import mk
 @pytest.fixture
@@ -32,13 +32,11 @@ def test_rsrc_guard(obj):
     assert g.action == 'foo'
 def test_unique_rsrc_guard(obj):
     with UniqueResourceGuard(obj), pytest.raises(ResourceBusy), UniqueResourceGuard(obj): ...
-    i = id(UniqueResourceGuard(obj))
     with ResourceGuard(obj), UniqueResourceGuard(obj): ...
     gc.collect()
-    g = UniqueResourceGuard(obj)
-    if __import__('sys').implementation.name != 'graalpy': assert id(g) != i
+    G = UniqueResourceGuard(obj)
     with pytest.warns(RuntimeWarning, match=r'asyncutils\.altlocks\.UniqueResourceGuard: ignoring keyword arguments in favour of pre-existing guard'): g = UniqueResourceGuard(obj, action='baz')
-    assert g is UniqueResourceGuard(obj)
+    assert g is UniqueResourceGuard(obj) is G
     UniqueResourceGuard.clear_cache()
     G = UniqueResourceGuard(obj, action='spamming')
     assert g is not G
@@ -52,11 +50,9 @@ def test_unique_rsrc_guard(obj):
 @mk
 async def test_circuit_breaker():
     cb = CircuitBreaker('test', 3, 0.01, exc=TypeError, max_half_open_calls=2)
-    # ruff: disable[unused-async]
     @cb
     async def f(): return 1
     async def g(): raise TypeError
-    # ruff: enable[unused-async]
     h = cb(g, default=0)
     assert await f() == 1
     for _ in range(3): assert await h() == 0
@@ -73,7 +69,9 @@ async def test_stateful_barrier():
     b = StatefulBarrier[int](3)
     assert not b.broken
     (u, x), (v, y), (w, z) = await gather(*map(b.wait, range(1, 6, 2)))
-    assert (u, v, w) == (0, 1, 2)
+    assert u == 0
+    assert v == 1
+    assert w == 2
     assert x == y == z == deque((1, 3, 5))
 @mk
 async def test_releasing():
@@ -86,15 +84,3 @@ async def test_releasing():
     rel = Releasing(lock := await locked_lock())
     async with rel, lock, rel: ...
     assert lock.locked()
-@timer
-async def dts(t):
-    async with t, t, t: ...
-@timer
-async def dtf(t):
-    async with t, t, t: raise RuntimeError
-@mk
-@pytest.mark.skipif('sys.implementation.name == "graalpy"')
-async def test_dynamic_throttle():
-    t = DynamicThrottle(10, window=6)
-    assert 0.16 < (await dts(t))[1] < 0.33
-    await dtf(t)

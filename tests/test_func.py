@@ -6,7 +6,7 @@ from asyncutils import acount, amap, arange, vecs_eq
 from asyncutils.config import _randinst
 from asyncutils.func import *
 from tests.conftest import mk
-async def func(a, b=3, /, c=24, *, d, e=7): return a+b-c/d*e # ruff: ignore[unused-async]
+async def func(a, b=3, /, c=24, *, d, e=7): return a+b-c/d*e
 @mk
 async def test_areduce():
     assert await areduce(int.__add__, range(10), await_=False) == 45

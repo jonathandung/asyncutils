@@ -76,7 +76,7 @@ typing-extensions = false
 [tool.ruff.lint.per-file-ignores]
 "**/*.py" = ["ANN", "D1", "collections-named-tuple", "meta-class-abc-meta"]
 "**/*.pyi" = ["relative-imports"]
-"tests/**" = ["N", "S", "assignment-in-assert", "import-private-name", "magic-value-comparison", "pytest-raises-ambiguous-pattern", "undefined-local-with-import-star", "undefined-local-with-import-star-usage"]
+"tests/**" = ["N", "S", "assignment-in-assert", "import-private-name", "magic-value-comparison", "pytest-raises-ambiguous-pattern", "undefined-local-with-import-star", "undefined-local-with-import-star-usage", "unused-async"]
 "!tests/**" = ["PT"]
 "!asyncutils/__init__.py" = ["CPY"]
 

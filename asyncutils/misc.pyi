@@ -1,4 +1,4 @@
-'''Utilities that cannot be easily classified into any submodule.'''
+'''Miscellaneous utilities.'''
 from collections import deque
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from types import GeneratorType, TracebackType

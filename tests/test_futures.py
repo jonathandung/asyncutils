@@ -4,7 +4,7 @@ from asyncutils import safe_cancel
 from asyncutils.futures import *
 from tests.conftest import mk
 def dummy(): return asyncio.sleep(0, 42)
-async def dummy2(fut): fut.set_exception(ValueError('foo'))  # ruff: ignore[unused-async]
+async def dummy2(fut): fut.set_exception(ValueError('foo'))
 @mk
 @pytest.mark.skipif('sys.version_info < (3, 13) and sys.platform == "win32"')
 async def test_time_aware():

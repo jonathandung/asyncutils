@@ -6,20 +6,20 @@ from asyncutils._internal import helpers as H, patch as P
 from asyncutils._internal.submodules import misc_all as __all__
 from asyncutils.constants import _NO_DEFAULT
 class StateMachine:
-    __slots__ = '__et', '__ex', '__lo', '__st', '__ts'
-    def __init__(self, state): self.__st, self.__ts, self.__et, self.__ex, self.__lo = intern(state), c.defaultdict(lambda: c.defaultdict(set)), {}, {}, I.Lock()
-    def add(self, from_state, to_state, condition=None): self.__ts[intern(from_state)][intern(to_state)].add(condition)
+    __slots__ = '_et', '_ex', '_lo', '_st', '_ts'
+    def __init__(self, state): self._st, self._ts, self._et, self._ex, self._lo = intern(state), c.defaultdict(lambda: c.defaultdict(set)), {}, {}, I.Lock()
+    def add(self, from_state, to_state, condition=None): self._ts[intern(from_state)][intern(to_state)].add(condition)
     on_enter, on_exit = map(lambda attr: lambda self, state: lambda h, /: dict.__setitem__(getattr(self, attr), state, h) or h, __slots__[:2])
     async def transition(self, state):
-        state, s = intern(state), self.__st
-        async with self.__lo:
-            if None not in (S := self.__ts[s][state]):
+        state, s = intern(state), self._st
+        async with self._lo:
+            if None not in (S := self._ts[s][state]):
                 for _ in S:
                     if await _(s, state): break
                 else: return False
-            await self._helper(1); self.__st = state; await self._helper(0); return True
+            await self._helper(1); self._st = state; await self._helper(0); return True
     async def _helper(self, i, /, _=A.IgnoreErrors(KeyError), s=__slots__):
-        async with _: await getattr(self, s[i])[self.__st]()
+        async with _: await getattr(self, s[i])[self._st]()
     P.patch_method_signatures((_helper, 'attr'))
 async def gather_with_limited_concurrency(n=None, *a, ret_exc=False):
     async def wrapped(c, s=I.Semaphore(A.getcontext().GATHER_WITH_LIMITED_CONCURRENCY_DEFAULT_MAX_CONCURRENT if n is None else n)): # ruff: ignore[function-call-in-default-argument]

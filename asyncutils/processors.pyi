@@ -1,10 +1,10 @@
 '''Processors for asynchronous tasks.'''
 from collections.abc import Awaitable, Callable
-from types import AsyncGeneratorType
-from typing import Any, Literal
+from types import AsyncGeneratorType, TracebackType
+from typing import Any, Literal, Self, overload
 from ty_extensions import JustFloat
 from ._internal.helpers import LoopMixinBase
-from ._internal.prots import CanExcept, SupportsIteration, Timer
+from ._internal.prots import CanExcept, ExcType, SupportsIteration, Timer
 __all__ = 'BatchProcessor', 'BoundedBatchProcessor', 'Bulkhead'
 class BoundedBatchProcessor[T, R]:
     '''Call a processor with items batched to a certain size from different sources with bounded concurrency.'''
@@ -19,6 +19,11 @@ class BatchProcessor[T](LoopMixinBase):
     def __init__(self, processor: Callable[[list[T]], Awaitable[None]], *, maxsize: int=..., maxtime: float=..., timer: Timer=...): '''``maxsize`` defaults to :const:`~asyncutils.context.Context.BATCH_PROCESSOR_DEFAULT_MAX_SIZE`, ``maxtime`` to :const:`~asyncutils.context.Context.BATCH_PROCESSOR_DEFAULT_MAX_TIME`, and ``timer`` :func:`time.monotonic`.'''
     async def add(self, item: T) -> None: '''Add an item to the current batch. If the batch is full, process it asynchronously before returning.'''
     async def flush(self) -> None: '''Process the items in the buffer, even if the batch size is not reached.'''
+    async def __aenter__(self) -> Self: ...
+    @overload
+    async def __aexit__(self, exc_typ: ExcType, exc_val: BaseException, exc_tb: TracebackType, /) -> None: ...
+    @overload
+    async def __aexit__(self, exc_typ: None, exc_val: None, exc_tb: None, /) -> None: ...
     @property
     def time_since_last_process(self) -> JustFloat: '''The time in seconds since the last batch was processed.'''
 class Bulkhead(LoopMixinBase):
@@ -52,3 +57,8 @@ class Bulkhead(LoopMixinBase):
     async def wait_until_idle(self, timeout: float|None=...) -> Literal[True]: '''Wait until no tasks are running.'''
     async def wait_for_shutdown(self, timeout: float|None=...) -> None: '''Wait until the bulkhead enters the shutdown phase.'''
     async def shutdown(self, timeout: float|None=...) -> list[Awaitable[Any]]: '''Shut down the bulkhead and return all incomplete tasks.'''
+    async def __aenter__(self) -> Self: ...
+    @overload
+    async def __aexit__(self, exc_typ: ExcType, exc_val: BaseException, exc_tb: TracebackType, /) -> None: ...
+    @overload
+    async def __aexit__(self, exc_typ: None, exc_val: None, exc_tb: None, /) -> None: ...

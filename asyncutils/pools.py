@@ -13,18 +13,18 @@ class AdvancedPool(LoopMixinBase):
     def __tiebreak(self): return next(self.__cnt)
     def __init__(self, max_workers=None, min_workers=None, qsize=0, scaling=True, kill_at_exit=False): super().__init__(); C = A.getcontext(); self.__cnt, self.__tl, self.__max, self.__scaling, self.__q, self.__workers, self.__fs, self.__pending, self.__sde, self.__shutdown, self.__start, self.completed, self.__kae = count(), TLock(), C.ADVANCED_POOL_DEFAULT_MAX_WORKERS if max_workers is None else max_workers, scaling, PriorityQueue(qsize), set(), set(), 0, I.Event(), False, monotonic(), 0, kill_at_exit; self.__cur = self.__min = C.ADVANCED_POOL_DEFAULT_MIN_WORKERS if min_workers is None else min_workers
     def __repr__(self): return f'{fullname(self)}({self.__max}, {self.__min}, {self.__q.maxsize}, {self.__scaling}, {self.__kae})'
-    async def __ts_get(self):
-        with self.__tl: return await self.__q.get()
+    async def __ts_get(self): return await self.__q.get()
     def __ts_task_done(self):
-        with self.__tl: self.__q.task_done()
+        self.loop.call_soon_threadsafe(self.__q.task_done)
     def __wl(self, _):
         x, g, G = 0, (L := self.loop).call_soon_threadsafe, self.__ts_get
         try: # ruff: ignore[too-many-statements-in-try-clause]
             while not self.__shutdown:
                 if (F := A.sync_await(G(), loop=L)[2]) is None: self.__ts_task_done(); break
                 f, a, k, F = F
-                try: F.set_result(f(*a, **k))
-                except BaseException as e: F.set_exception(e) # ruff: ignore[blind-except]
+                try: r = f(*a, **k)
+                except BaseException as e: g(F.set_exception, e) # ruff: ignore[blind-except]
+                else: g(F.set_result, r)
                 finally:
                     self.__ts_task_done(); x += 1
                     with self.__tl: self.completed += 1; self.__pending -= 1
@@ -53,7 +53,7 @@ class AdvancedPool(LoopMixinBase):
         self.__q.put_nowait((_priority_, self.__tiebreak, (f, a, k, F := self.loop.create_future()))); self.__sa(); return F
     async def _kill_helper(self):
         f, g = (q := self.__q).get_nowait, q.task_done
-        with self.__tl, A.ignore_qempty:
+        with A.ignore_qempty:
             while True:
                 if (F := f()[2]) is not None: await A.safe_cancel(F[-1])
                 g()
@@ -123,11 +123,11 @@ class ConnectionPool(LoopMixinBase):
             for c in self.__pool: (n.append if self.__hc(c) else self.__clean)(c)
             async with self.__lock: n.extend(await I.gather(*(g() for _ in repeat(None, self.minsize-self.cursize)))); self.__pool = n
     async def start(self, akgen=None, executor=None):
-        f = self.create_connection
+        f, b = self.create_connection, self.__pool.append
         if akgen is None:
-            for _ in repeat(None, self.minsize): await f(_executor_=executor)
+            for _ in repeat(None, self.minsize): b(await f(_executor_=executor))
         else:
-            async for a, k in A.take(akgen, self.minsize, ((), {})): await f(*a, _executor_=executor, **k)
+            async for a, k in A.take(akgen, self.minsize, ((), {})): b(await f(*a, _executor_=executor, **k))
         self.__mtr = self.make(self._maintain())
     async def stop(self):
         if m := self.__mtr: await A.safe_cancel(m)
