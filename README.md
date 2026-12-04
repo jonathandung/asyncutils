@@ -50,7 +50,7 @@ examples.
 
 ## Version
 
-This is asyncutils v1.3.9.
+This is asyncutils v1.3.10.
 
 ## Configuration
 

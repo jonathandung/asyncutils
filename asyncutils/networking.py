@@ -2,8 +2,8 @@ import asyncio as I, asyncutils as A, asyncutils._internal as M
 from sys import audit
 from asyncutils._internal.submodules import networking_all as __all__
 class LineProtocol(I.Protocol, M.helpers.LoopMixinBase):
-    NEWLINE, CARRIAGE_RETURN, _h = __import__('os').linesep.encode(), b'\r', A.ignore_cancellation.combined(I.InvalidStateError); __slots__ = '__buf', '__cl', '__dw', '__er', '__lines', '__paused', 'transport'
-    def __init__(self): audit(M.helpers.fullname(self)); self.__buf, self.__lines = bytearray(), M.py312.Queue(); self.__cl = self.__paused = self.__er = False; self.transport = self.__dw = None
+    NEWLINE, CARRIAGE_RETURN, _h = __import__('os').linesep.encode(), b'\r', A.ignore_cancellation.combined(I.InvalidStateError); __slots__ = '__buf', '__cl', '__dw', '__er', '__ls', '__pa', 'transport'
+    def __init__(self): audit(M.helpers.fullname(self)); self.__buf, self.__ls = bytearray(), M.py312.Queue(); self.__cl = self.__pa = self.__er = False; self.transport = self.__dw = None
     @property
     def connected_transport(self):
         if (t := self.transport) is None: raise ConnectionError('asyncutils.networking.LineProtocol: no transport connected')
@@ -12,7 +12,7 @@ class LineProtocol(I.Protocol, M.helpers.LoopMixinBase):
     def connection_lost(self, exc):
         if t := self.transport:
             with self._h: t.abort()
-        self.__lines.shutdown(); self.__cl = True
+        self.__ls.shutdown(); self.__cl = True
         if w := self.__dw:
             if not w.done(): w.set_exception(ConnectionError('asyncutils.networking.LineProtocol: transport connection lost') if exc is None else exc)
             self.__dw = None
@@ -28,16 +28,16 @@ class LineProtocol(I.Protocol, M.helpers.LoopMixinBase):
         self.__buf = b
         if self.__er: self.flush(); self.signal_eof()
     def flush(self): self.__pl(b := self.__buf); b.clear()
-    def signal_eof(self): self.__lines.put_nowait(None)
+    def signal_eof(self): self.__ls.put_nowait(None)
     def pause_writing(self):
-        self.__paused = True
+        self.__pa = True
         if self.__dw is None: self.__dw = self.loop.create_future()
     def resume_writing(self):
-        self.__paused = False
+        self.__pa = False
         if w := self.__dw:
             if not w.done(): w.set_result(None)
             self.__dw = None
-    def __pl(self, data): self.__lines.put_nowait(data.rstrip(self.CARRIAGE_RETURN).decode('utf-8'))
+    def __pl(self, data): self.__ls.put_nowait(data.rstrip(self.CARRIAGE_RETURN).decode('utf-8'))
     def write_line(self, line):
         with self._h:
             if not self.connected_transport.is_closing(): self.write_literal(line.encode('utf-8', 'ignore')+self.NEWLINE)
@@ -45,10 +45,10 @@ class LineProtocol(I.Protocol, M.helpers.LoopMixinBase):
     def eof_received(self):
         self.__er = True
         if self.__buf: self.flush()
-        if self.__lines.empty() and not self.__cl: self.signal_eof()
-    async def read_line(self): L = self.__lines; return None if self.__cl and L.empty() else (L.task_done() if (l := await L.get()) is None else l)
+        if self.__ls.empty() and not self.__cl: self.signal_eof()
+    async def read_line(self): L = self.__ls; return None if self.__cl and L.empty() else (L.task_done() if (l := await L.get()) is None else l)
     async def drain(self):
-        if self.__paused and (w := self.__dw): await w
+        if self.__pa and (w := self.__dw): await w
     async def write_line_with_backpressure(self, line): await self.drain(); self.write_line(line)
     async def write_literal_with_backpressure(self, data): await self.drain(); self.write_literal(data)
 class LFProtocol(LineProtocol): NEWLINE, __slots__ = b'\n', ()

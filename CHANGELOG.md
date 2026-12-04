@@ -4,7 +4,11 @@ Notable changes to this project are and will be documented in this file.
 
 ## [1.3]
 
-### [1.3.9] - 2026-11-24; latest
+### [1.3.10] - 2026-12-04; latest
+
+More tests and bugfixes across several submodules.
+
+### [1.3.9] - 2026-11-24
 
 Something went wrong with the GitHub Pages deployment in the last release.
 
