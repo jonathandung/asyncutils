@@ -190,6 +190,7 @@ dunders
 elem
 elib
 enabledelayedexpansion
+esbonio
 estlen
 evans
 everseen

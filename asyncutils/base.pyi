@@ -51,7 +51,6 @@ class EventLoop:
     def factory_reset(self) -> None: '''Restore the default settings from the context (i.e., set the flags to :const:`~asyncutils.context.Context.EVENT_LOOP_BASE_FLAGS`).'''
     def clear_flags(self, mask_to_keep: int=...) -> None: '''Reset the configuration of the manager to the equivalent of passing all keyword arguments as ``False``, except those covered by ``mask_to_keep``.'''
     def copy_flags(self) -> Self: '''Return an unentered instance with the same configuration as this that manages a different event loop.'''
-    def __hash__(self) -> int: '''Return the flags of the manager as its hash, not considering its state.'''
     @overload
     def flags_eq(self, other: Self, /) -> bool: ...
     @overload

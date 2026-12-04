@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import Future
 from contextvars import Context
 from types import CodeType, ModuleType
-from typing import Any, ClassVar, Literal, Self, final, overload
+from typing import Any, ClassVar, Final, Self, final, overload
 from ._internal.prots import ExcType
 __all__ = 'AsyncUtilsConsole', 'ConsoleBase'
 class ConsoleBase(InteractiveConsole, ABC):
@@ -17,12 +17,12 @@ class ConsoleBase(InteractiveConsole, ABC):
     NAME: ClassVar[str]
     '''The name of the module implementing this console, detected from the class name if the keyword argument ``name`` is not provided to the subclass constructor.'''
     if sys.version_info >= (3, 13):
-        CAN_USE_PYREPL: ClassVar[bool]
+        CAN_USE_PYREPL: Final[bool]
         '''Whether :mod:`!_pyrepl` enhancements are available and allowed.'''
-        STATEMENT_FAILED: ClassVar[object]
+        STATEMENT_FAILED: Final[object]
         '''This is present iff :class`!_pyrepl.console.InteractiveColoredConsole` is used as the parent of this class.''' # cspell: disable-line
     else:
-        CAN_USE_PYREPL: ClassVar[Literal[False]]
+        CAN_USE_PYREPL: Final = False
         '''PyREPL is only supported on Python 3.13 and above.'''
     LOCALS_HANDLERS: ClassVar[ChainMap[str, Callable[[dict[str, Any]], Any]|None]]
     '''
@@ -83,6 +83,7 @@ class ConsoleBase(InteractiveConsole, ABC):
         | ``threadsafe`` dictates whether to run the code in the event loop using :meth:`~asyncio.loop.call_soon_threadsafe` instead of :meth:`~asyncio.loop.call_soon`.
         '''
     def interact(self, banner: str|None=..., *, ps1: object=...) -> None: '''In the main thread, the run method is preferred.''' # ty: ignore[incompatible-method-override]
+    @final
     def run(self, *, exit_message: str=..., thread_name: str=..., max_memory_errors: int=..., always_run_interactive: bool=..., always_install_completer: bool=..., suppress_asyncio_warnings: bool=..., suppress_unawaited_coroutine_warnings: bool=...) -> int:
         '''
         | Run the console and return the integer return code.

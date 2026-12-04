@@ -13,7 +13,7 @@ define d
 	$(MAKE) -C docs $(1)
 endef
 .prek-stamp:
-	PREK_UV_SOURCE=none $(call i,prek,https://github.com/j178/prek/releases/download/v0.5.12/prek-installer.sh)
+	PREK_UV_SOURCE=none $(call i,prek,https://github.com/j178/prek/releases/download/v0.6.0/prek-installer.sh)
 	prek install
 	touch "$@"
 .uv-stamp:

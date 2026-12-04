@@ -60,7 +60,7 @@ class UniqueResourceGuard[T: Hashable](ResourceGuard[T]):
     @classmethod
     def clear_cache(cls) -> None: '''Clear the internal cache mapping guarded objects to their guards. Call only when you are sure no guards are in use.'''
 class Releasing:
-    '''Essentially invert the roles of the async enter and exit methods of a lock.'''
+    '''Reverses the roles of the async enter and exit methods of a lock.'''
     def __init__(self, lock: AsyncLockLike[object], /): '''Instantiate the async context manager to release ``lock`` on entry and re-acquires it on exit.'''
     async def __aenter__(self) -> None: '''Call the release method of the lock, awaiting if it returns a coroutine.'''
     @overload
@@ -117,13 +117,13 @@ class StatefulBarrier[T](AwaitableMixin[tuple[int, deque[T]]]):
         * ``parties`` (required): The number of parties required to break the barrier.
         * ``name``: The name of the barrier, to appear in error messages.
         * ``init_state``: An iterable storing the initial state. The iterable will be exhausted eventually.
-        * ``max_state``: Maximum length of state to store. Older state will be expelled.
+        * ``max_state``: Maximum length of state to store.
         '''
     async def wait(self, state: T=..., timeout: float|None=...) -> tuple[int, deque[T]]:
         '''
         | Note that the calling party is waiting for the barrier, optionally adding some state.
         | If the barrier has already been aborted or broken, raise :exc:`~asyncio.BrokenBarrierError`.
-        | Once enough parties are waiting, all callers receive a tuple ``(pos, states)``, where ``states`` is the deque of stored state and ``pos`` the number of parties having arrived before this one.
+        | Once enough parties are waiting, each caller receives a tuple ``(pos, states)``, where ``states`` is the deque of stored state and ``pos`` the number of parties having arrived before it.
         '''
     async def abort(self) -> None: '''Abort the barrier, signalling :exc:`~asyncio.BrokenBarrierError` to present waiting parties.'''
     def raise_for_abort(self) -> None: '''Throw :exc:`~asyncio.BrokenBarrierError` if the barrier has been aborted.'''

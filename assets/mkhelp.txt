@@ -1,6 +1,6 @@
 Available targets:
  all    - Run the audit, lint, docs, badges targets sequentially
- audit  - Run uv audit, (if present) zizmor (with online audits, getting token using gh auth token), and (if present) betterleaks sequentially
+ audit  - Run uv audit, zizmor, and betterleaks sequentially
  badges - Run the test suite twice with different plugins to generate static badges
  bug    - Open the browser to file a bug report
  build  - Build the Docker image for the CLI locally

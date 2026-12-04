@@ -26,6 +26,8 @@
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+.zed/*
+!.zed/settings.json
 ENV/
 __pycache__/
 __pypackages__/

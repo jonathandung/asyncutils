@@ -84,7 +84,7 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
     def set_return_code(self, e, /, _=_s): self.exc = e if isinstance(e, SystemExit) else SystemExit(*(e.args if isinstance(e, BaseException) else (e,))); self._loop.stop(_)
     def __init_subclass__(cls, *, name=None, native_handler=None, default_local_exit=True, disallow_subclass_msg=None, other_handlers=None, additional_interrupt_hooks=(), additional_memory_error_hooks=(), template=f'%(name)s REPL (version %(version)s) running on {S.platform}\nType "help", "copyright", "credits" or "license" for more information, "clear" to\nclear the terminal, and "exit" or "quit" to exit.\n%(description)s\n', **k):
         if cls._unsubclassable: raise TypeError(cls.disallow_subclass_msg%fullname(cls))
-        if name is None: name = cls.__qualname__.casefold().removesuffix('console')
+        if name is None: name = cls.__qualname__.lower().removesuffix('console')
         if other_handlers is None: other_handlers = {}
         k['name'] = cls.NAME = name; (f := k.setdefault)('version', 'unknown'); f('description', 'Enjoy!'); cls.BANNER, cls.LOCALS_HANDLERS, cls.interrupt_hooks, cls.memory_error_hooks, cls.default_local_exit, cls._unsubclassable, other_handlers[name] = template%k, cls.LOCALS_HANDLERS.new_child(other_handlers), (*cls.interrupt_hooks, *additional_interrupt_hooks), (*cls.memory_error_hooks, *additional_memory_error_hooks), default_local_exit, disallow_subclass_msg is not None, native_handler
         if disallow_subclass_msg: cls.disallow_subclass_msg = disallow_subclass_msg
@@ -118,9 +118,9 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
         return 0 if (e := self.exc) is None else e.code
     P.patch_method_signatures((run, '*, exit_message=None, thread_name=None, max_memory_errors=None, always_run_interactive=None, always_install_completer=False, suppress_asyncio_warnings=False, suppress_unawaited_coroutine_warnings=False'), (interrupt, ''), (set_return_code, 'e, /'), (__init__, 'loop, mod=None, modname=None, *, context_factory={}'), (interact, "banner=None, *, ps1='>>> '")); P.patch_classmethod_signatures((__init_subclass__, '*, name=None, native_handler=None, default_local_exit=True, disallow_subclass_msg=None, other_handlers=None, additional_interrupt_hooks=(), additional_memory_error_hooks=(), template={}, version=None, description=None, **k'))
 def _(d, /):
-    def load_all(_=d, /):
+    def f(_=d, /):
         for k, v in _.items(): _[k] = v if (g := getattr(v, 'load', None)) is None else g()
-    load_all.__qualname__, load_all.__module__, load_all.__text_signature__ = load_all.__name__, 'asyncutils', '()'; return load_all # ty: ignore[missing-attribute]
+    f.__qualname__ = f.__name__ = 'load_all'; f.__module__, f.__text_signature__ = 'asyncutils', '()'; return f # ty: ignore[missing-attribute]
 class AsyncUtilsConsole(ConsoleBase, version=V, description='asyncutils is a multi-purpose and efficient asynchronous utilities library.\nYou can await awaitables directly. There is no need to call asyncio.run.\nAll the submodules of asyncutils are also loaded into the namespace.', native_handler=lambda d, /, v=V, _=_f, r=_: (u := d.update)(m := __import__('asyncutils._internal.initialize', fromlist=_).s) or u(__version__=v, load_all=r(m)), default_local_exit=True, disallow_subclass_msg='cannot subclass %s; subclass asyncutils.console.ConsoleBase instead'):
     def __repr__(self): return f'<{'running' if self.is_running else 'idle'} asyncutils console at {id(self):#x}>'
     @property
@@ -139,7 +139,7 @@ class AsyncUtilsConsole(ConsoleBase, version=V, description='asyncutils is a mul
         if self._internal_is_running: raise RuntimeError(_r)
         if r := R.get(): raise RuntimeError(_r if r is self else _a)
         R.run(self); super().before_run(_ if max_memory_errors is None else max_memory_errors) # ty: ignore[invalid-argument-type]
-    def after_run(self, _m='WARNING: user tampered with asyncutils module state\n', _=C.pdb, _e=E.StateCorrupted('console-internal', 'console.exc was set to a non-SystemExit exception')):
+    def after_run(self, _m='User tampered with asyncutils module state!\n', _=C.pdb, _e=E.StateCorrupted('console-internal', 'console.exc was set to a non-SystemExit exception')):
         if R.unset() is not self: S.stderr.write(_m); del S.modules[__name__]
         if _ and isinstance(e := self.exc, BaseException):
             if not isinstance(e, SystemExit): raise _e

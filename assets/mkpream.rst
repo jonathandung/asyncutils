@@ -9,8 +9,7 @@ as a whole more smooth-sailing. It can also pull in non-Python dependencies when
 and leaves behind automatically ignored marker files removable by a simple cleanup
 command. Tasks are effectively automated using the ``make <target>`` syntax.
 
-The Makefile is intended to be used by developers, not end users, and it obviously
-requires
+The Makefile is intended for use by developers and requires
 `GNU Make <https://ftp.gnu.org/old-gnu/Manuals/make-3.80/html_node/make.html>`__.
 
 Certain executables, some of which are Python development tools, will be available on
@@ -61,7 +60,7 @@ Optional target-specific dependencies
 Some targets invoke executables only if they are found on the system. Also, the ``all``
 target directly calls both targets below:
 
-* audit: `zizmor <https://zizmor.sh>`__ and  `betterleaks <https://betterleaks.com>`__
+* audit: `zizmor <https://zizmor.sh>`__ and `betterleaks <https://betterleaks.com>`__
 * lint: `CSpell <https://cspell.org>`__,
   `markdownlint-cli2 <https://github.com/DavidAnson/markdownlint-cli2>`__,
   `sphinx-lint <https://github.com/sphinx-contrib/sphinx-lint>`__, and
