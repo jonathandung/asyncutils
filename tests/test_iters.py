@@ -39,7 +39,7 @@ async def test_agives(): assert await aall_equal(aenumerate(agives(0)), strict=T
 @mk
 async def test_anth():
     assert await anth((), 1, default=0) == 0
-    assert await anth(acycle(acount()), 2) == 2
+    assert await anth(acycle(count()), 2) == 2
 @mk
 async def test_azip(): assert await vecs_eq(azip(arange(10), arange(10, 20)), ((0, 10), (1, 11), (2, 12), (3, 13), (4, 14), (5, 15), (6, 16), (7, 17), (8, 18), (9, 19)))
 @mk

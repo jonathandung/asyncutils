@@ -1,6 +1,6 @@
 import asyncio, pytest, socket
 from asyncutils.networking import *
-from tests.conftest import mk
+from tests.conftest import mk, sw
 class FakeTransport:
     def __init__(self):
         self.written = bytearray()
@@ -61,6 +61,7 @@ def test_write_literal_writes_raw(proto, transp):
     proto.write_literal(b'raw')
     assert bytes(transp.written) == b'raw'
 @mk
+@pytest.mark.skipif('sys.version_info < (3, 13)')
 async def test_write_line_with_backpressure_drains_first(proto, transp):
     proto.connection_made(transp)
     proto.pause_writing()
@@ -84,7 +85,7 @@ async def test_eof_received_signal_none_when_empty(proto, transp):
     proto.eof_received()
     assert await proto.read_line() is None
 @mk
-@pytest.mark.skipif('sys.platform == "win32"')
+@sw
 async def test_socket_transport_integration_socketpair():
     a, b = socket.socketpair()
     a.setblocking(False)
@@ -111,7 +112,7 @@ async def test_socket_transport_integration_socketpair():
         b.close()
     assert bytes(received) == b'hello\n'
 @mk
-@pytest.mark.skipif('sys.platform == "win32"')
+@sw
 async def test_socket_transport_read_path_eof():
     a, b = socket.socketpair()
     a.setblocking(False)

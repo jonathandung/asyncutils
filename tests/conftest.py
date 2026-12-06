@@ -12,6 +12,7 @@ def cfg_json(cfg_json_file, contents):
         with open(n, encoding='utf-8') as f: assert J.load(f).items() >= J.loads(contents).items()
     finally: __import__('os').unlink(n)
 mk = pytest.mark.asyncio
+sw = pytest.mark.skipif('sys.platform == "win32"')
 @dec
 def contents(): return '{"load_all": true, "V": 2, "max_memory_errors": 5}'
 def pytest_configure(config): asyncutils._internal.patch.patch_aio_logs()

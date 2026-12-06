@@ -26,7 +26,7 @@ from ..constants import SentinelBase
 from ..exceptions import ForbiddenOperation
 from ..futures import TimeAwareFuture, TimeAwareTask
 from ..iotools import AsyncReadWriteCouple
-from ..iters import FirstMisMatch, Longer, Shorter
+from ..iters import FirstMismatch, Longer, Shorter
 from .helpers import LoopMixinBase
 @type_check_only
 class SupportsLT(Protocol):
@@ -423,7 +423,7 @@ class WildcardType:
     def __bool__(self) -> Literal[False]: ...
 type TypeOrTuple[T] = type[T]|tuple[type[T], ...]
 '''The type of the type parameter passed, or a tuple thereof.'''
-type Diff[T, R] = FirstMisMatch[T, R]|Shorter[T]|Longer[R]
+type Diff[T, R] = FirstMismatch[T, R]|Shorter[T]|Longer[R]
 '''Return type of :func:`~asyncutils.iters.diff_with`.'''
 type Proxy[T] = FuncProxy[T]|FuncWrapper[T]
 '''A supposed callable object having a :attr:`FuncWrapper.__wrapped__` or :attr:`~method.__func__` attribute pointing to the callable it wraps.'''

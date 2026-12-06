@@ -2,7 +2,7 @@
 import asyncio as B, math as M, operator as O, asyncutils as A
 from collections import Counter, defaultdict, deque, namedtuple
 from functools import lru_cache, partial, wraps
-from itertools import count, repeat
+from itertools import count as _count, repeat
 from sys import audit, maxsize
 from time import monotonic
 from asyncutils import aenumerate, getcontext, iter_to_agen
@@ -113,7 +113,7 @@ async def merge(*I, reverse=False, maxqsize=None, _=lambda p: lambda i: aconsume
         if (c := await g()) is a: break
         yield c
 def aflatten(it, _=A.AChain.from_iterable): return aiter(_(it))
-def acountdown(n, step=1, *, include_zero=False): return arange(n, -include_zero, -step)
+def countdown(n, step=1, *, include_zero=False): return arange(n, -include_zero, -step)
 async def _tr(s, n, q, f, i, /):
     a, c, g = (v := {s}).add, v.__contains__, q.append
     if i: yield s
@@ -219,7 +219,7 @@ async def aside_effect(f, it, /, size=None, *, await_=True):
                 f(i)
                 for _ in i: yield _
 def asliced(seq, n, strict=False):
-    I = atakewhile(None, (seq[i:i+n] async for i in acount(step=n)))
+    I = atakewhile(None, (seq[i:i+n] async for i in count(step=n)))
     if not strict: return I
     async def r():
         async for s in I:
@@ -306,12 +306,12 @@ def amapif(f, p, it, await_transform=False, await_pred=False): return amap(f, af
 def amultimapif(f, /, *a, await_transform=False, await_pred=False): return astarmap(f, amultifilter(*a, await_pred=await_pred), await_transform)
 def amultistarmapif(f, /, *a, await_transform=False, await_pred=False): return astarmap(f, amultistarfilter(*a, await_pred=await_pred), await_transform)
 def arange(*a): return iter_to_agen(range(*a))
-def acount(start=0, step=1):
+def count(start=0, step=1):
     if isinstance(step, float):
         if step.is_integer(): step = int(step)
         else: start = float(start)
     elif start.is_integer(): start = int(start)
-    return iter_to_agen(count(start, step))
+    return iter_to_agen(_count(start, step))
 async def acycle(it):
     if type(it) in C.s: l = tuple(it)
     else:
@@ -389,7 +389,7 @@ async def aislice(it, /, *a, _=lambda x: x if x is None else int(x, 0) if isinst
     if x < 0: raise ValueError(f'asyncutils.iters.aislice: start={x} is invalid')
     if y is not None and y < 0: raise ValueError(f'asyncutils.iters.aislice: stop={y} is invalid')
     if z <= 0: raise ValueError(f'asyncutils.iters.aislice: step={z} is invalid')
-    async for i, j in azip(acount() if y is None else arange(max(x, y)), it):
+    async for i, j in azip(count() if y is None else arange(max(x, y)), it):
         if i == x: yield j; x += z
 async def aiter_idx(it, value, start=0, stop=None, _=H.check):
     async for i, j in aenumerate(aislice(it, start, stop), start):
@@ -451,7 +451,7 @@ def asumprod(p, q, /): return asum(amap(O.mul, p, q, strict=True))
 async def aconvolve(signal, kernel, _=A.AChain):
     f = (w := deque((0,), n := len(K := await to_tuple(areversed(kernel))))*n).append
     async for x in _(signal, arepeat(0, n-1)): f(x); yield await asumprod(K, w)
-def atabulate(f, start=0, step=1, /, *, await_=True): return amap(f, acount(start, step), await_=await_)
+def atabulate(f, start=0, step=1, /, *, await_=True): return amap(f, _count(start, step), await_=await_)
 async def asum(it, start=0):
     async for i in iter_to_agen(it): start += i
     return start
@@ -823,7 +823,7 @@ def extract(it, indices, fut=None, finish=False, _='index %d beyond the ends of 
             if M is None:
                 b = deque(maxlen=-m)
                 def j(*a): h(*a); b.append(a[1])
-                await aconsume(_c(astarmap(j, aenumerate(it)), amap(h, acount(-1, -1), A.adisembowel_left(b))))
+                await aconsume(_c(astarmap(j, aenumerate(it)), amap(h, _count(-1, -1), A.adisembowel_left(b))))
             else: await aconsume(astarmap(h, aenumerate(A.take(it, M))))
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
@@ -903,18 +903,18 @@ async def _ax(i, k, d, f, a): return (await f(aenumerate(amap(k, i, await_=a)), 
 def aargmin(it, key=_id, default=-1, *, await_key=False, _=_ax): return _(it, key, default, amin, await_key)
 def aargmax(it, key=_id, default=-1, *, await_key=False, _=_ax): return _(it, key, default, amax, await_key)
 def aargminmax(it, key=_id, default=(-1, -1), *, await_key=False, _=_ax): return _(it, key, default, aminmax_keyed, await_key)
-(FirstMisMatch := namedtuple('FirstMisMatch', 'i lrem rrem', module=__name__)).collect_left = (Shorter := namedtuple('Shorter', 'i lrem', module=__name__)).collect = lambda self: A.collect(self.lrem) # ty: ignore[missing-attribute]
-FirstMisMatch.collect_right = (Longer := namedtuple('Longer', 'i rrem', module=__name__)).collect = lambda self: A.collect(self.rrem) # ty: ignore[missing-attribute]
-FirstMisMatch.remainder = lambda self, strict=False: azip(self.lrem, self.rrem, strict=strict) # ty: ignore[missing-attribute]
+(FirstMismatch := namedtuple('FirstMismatch', 'i lrem rrem', module=__name__)).collect_left = (Shorter := namedtuple('Shorter', 'i lrem', module=__name__)).collect = lambda self: A.collect(self.lrem) # ty: ignore[missing-attribute]
+FirstMismatch.collect_right = (Longer := namedtuple('Longer', 'i rrem', module=__name__)).collect = lambda self: A.collect(self.rrem) # ty: ignore[missing-attribute]
+FirstMismatch.remainder = lambda self, strict=False: azip(self.lrem, self.rrem, strict=strict) # ty: ignore[missing-attribute]
 def longest_common_prefix(*i): return amap(_g0, atakewhile(aall_equal, azip(*i)))
 async def diff_with(*_, cmpeq=O.eq):
     i, j = map(iter_to_agen, _)
-    async for n in acount():
+    async for n in count():
         try: v = await anext(i)
         except StopAsyncIteration: return Longer(n, j)
         try: w = await anext(j)
         except StopAsyncIteration: return Shorter(n, aprepend(v, i))
-        if not cmpeq(v, w): return FirstMisMatch(n, aprepend(v, i), aprepend(w, j))
+        if not cmpeq(v, w): return FirstMismatch(n, aprepend(v, i), aprepend(w, j))
 def cloned(it, _=O.methodcaller('copy')): return amap(_, it)
 async def fuse(it, end_at=None, *, keep_end=False, yield_after=_NO_DEFAULT):
     async for i in iter_to_agen(it):
@@ -1003,9 +1003,9 @@ async def mark_ends(it):
     async for b in it: yield f, False, a; a, f = b, False
     yield f, True, a
 def locate(it, pred=bool, window_size=None, await_pred=False):
-    if window_size is None: return acompress(acount(), amap(pred, it, await_=await_pred))
+    if window_size is None: return acompress(_count(), amap(pred, it, await_=await_pred))
     if window_size < 1: raise ValueError('asyncutils.iters.locate: window_size must be at least 1')
-    return acompress(acount(), (pred(*w) async for w in window(it, window_size)))
+    return acompress(_count(), (pred(*w) async for w in window(it, window_size)))
 async def split_when(it, pred, maxsplit=-1, *, await_pred=False):
     if maxsplit == 0: yield await to_list(it); return
     it = iter_to_agen(it)
@@ -1116,7 +1116,7 @@ async def extract_monotonic(it, indices):
             if a != -1 or i < 0: raise
         except StopAsyncIteration: raise IndexError(i) from None
         else: n += a+1; yield v
-def arunning_mean(it): return amap(O.truediv, aaccumulate(it), acount(1))
+def arunning_mean(it): return amap(O.truediv, aaccumulate(it), _count(1))
 @aawgenf2agenf
 async def apowerset_of_sets(it, *, frozen=True): S = tuple(dict.fromkeys(await to_list(amap(frozenset, azip(it))))); return aflatten(astarmap((frozenset if frozen else set).union, acombinations(S, r)) async for r in arange(len(S)+1))
 async def aserialize(it):
@@ -1142,11 +1142,11 @@ async def aonline_sorter(it, key=None, reverse=False, *, await_key=False):
     else:
         while it:
             if (j := (yield a()[2])) is not None: b((key(j), i, j)); i += 1
-async def acount_cycle(it, n=None):
-    if n is None: c = acount(1)
+async def count_cycle(it, n=None):
+    if n is None: c = count(1)
     else:
         if n == 0: return
-        if n < 0: raise ValueError('asyncutils.iters.acount_cycle: n must be non-negative')
+        if n < 0: raise ValueError('asyncutils.iters.count_cycle: n must be non-negative')
         c = arange(1, n)
     a = (s := []).append
     async for i in iter_to_agen(it): yield 0, i; a(i)

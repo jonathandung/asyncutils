@@ -1,1 +1,1 @@
-'''Implements the console entry point for :mod:`asyncutils`.'''
+'''The console entry point for :mod:`asyncutils`.'''

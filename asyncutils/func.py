@@ -66,7 +66,7 @@ def every(interval, /, *, stop_when=None, count_f=True, verbose=False, stop_on_e
             log.debug('func.every: periodic task started'); q = default is _NO_DEFAULT; nonlocal stop_when
             if stop_when is None: stop_when = loop.create_future()
             if wait_first: await I.sleep(interval)
-            async for i in A.acount() if max_iterations is None else A.arange(max_iterations):
+            async for i in A.count() if max_iterations is None else A.arange(max_iterations):
                 t = timer()
                 try: await f(*supplied_args, *a, **supplied_kwargs, **k)
                 except A.Critical: raise

@@ -2,7 +2,7 @@ from asyncio import create_task, gather, sleep
 from functools import partial
 from itertools import count
 from pytest import raises
-from asyncutils import acount, amap, arange, vecs_eq
+from asyncutils import count as acount, amap, arange, vecs_eq
 from asyncutils.config import _randinst
 from asyncutils.func import *
 from tests.conftest import mk

@@ -135,7 +135,7 @@ class File(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
         return r
     async def search_lazy(self, pattern, offset=0):
         f = partial(self._run, self.find, pattern)
-        async for c in A.acount(offset):
+        async for c in A.count(offset):
             if (p := await f(c)) == -1: break
             yield p
     async def search_lazy_non_overlapping(self, pattern, offset=0):

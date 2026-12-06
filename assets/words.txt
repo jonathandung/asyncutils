@@ -33,7 +33,6 @@ acompose
 acompress
 aconsume
 aconvolve
-acountdown
 acycle
 addgroup
 addopts
@@ -196,7 +195,6 @@ evans
 everseen
 everymethod
 evtcls
-executorlib
 fillvalue
 fimp
 fmap
@@ -214,7 +212,6 @@ healthchecker
 htmlzip
 importtime
 iotools
-ipyparallel
 iterclasses
 iterf
 jonathandung
@@ -228,7 +225,6 @@ linux
 livelock
 loadf
 lockf
-loky
 lrem
 majmin
 maxfail
@@ -284,7 +280,6 @@ socketpair
 sphinxext
 stdcoup
 stopearly
-stubtest
 subclassed
 subslices
 summaryf
@@ -315,6 +310,5 @@ wrapf
 xarr
 xfailed
 yieldfrom
-zizmor
 zizmorcore
 épée
