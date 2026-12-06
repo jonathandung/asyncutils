@@ -14,14 +14,13 @@ class AdvancedPool(LoopMixinBase):
 
     .. caution:: Use instances of this class as async context managers only.
     '''
-    def __init__(self, max_workers: int=..., min_workers: int=..., qsize: int=..., scaling: bool=..., kill_at_exit: bool=...):
+    def __init__(self, max_workers: int=..., min_workers: int=..., *, qsize: int=..., kill_at_exit: bool=...):
         '''
         All arguments are optional.
 
         * ``max_workers`` controls the maximum number of workers (threads) that can run concurrently. Defaults to :const:`~asyncutils.context.Context.ADVANCED_POOL_DEFAULT_MAX_WORKERS`.
         * ``min_workers`` determines the least number of threads there will be at any instance. Defaults to :const:`~asyncutils.context.Context.ADVANCED_POOL_DEFAULT_MIN_WORKERS`.
         * ``qsize`` sets the maximum number of pending tasks that can be queued. If not passed, there is no limit.
-        * ``scaling`` enables dynamic scaling of the pool based on workload. The default is ``True``.
         * ``kill_at_exit`` determines whether the shut down when the context manager exits should be immediate. Default ``False``.
         '''
     def raise_for_shutdown(self) -> None: '''Raise :exc:`~asyncutils.exceptions.PoolShutDown` if the pool is shutting down or has been shut down.'''

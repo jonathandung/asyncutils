@@ -40,7 +40,7 @@ Repository = "https://github.com/jonathandung/asyncutils.git"
 asyncutils = "asyncutils.cli:run"
 
 [tool.pytest]
-addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "61"]
+addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "62"]
 asyncio_default_fixture_loop_scope = "module"
 asyncio_default_test_loop_scope = "module"
 minversion = "9.2.0"
@@ -100,7 +100,7 @@ allowed-unused-imports = ["asyncutils._internal.submodules"]
 max-args = 8
 max-branches = 15
 max-positional-args = 6
-max-public-methods = 29
+max-public-methods = 23
 max-nested-blocks = 4
 max-returns = 6
 max-statements = 41

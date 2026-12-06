@@ -13,6 +13,7 @@ class LocksmithBase(metaclass=abc.ABCMeta):
         if self.find_owner(l) is (o := I.current_task(self._loop)) and (r := await self._force_is_owner(l, i, o)): return r
         try:
             if callable(f := self.handlers.get(type(l))) and I.iscoroutine(r := f(l)): await r
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         return ForceResult.SUCCESS
     async def _force_is_owner(self, l, i, o, /):
@@ -48,6 +49,7 @@ class LocksmithBase(metaclass=abc.ABCMeta):
             if l in (r := self._recognized): return RecognitionResult.ALREADY_RECOGNIZED
             if callable(f := getattr(l, 'acknowledge_locksmith_lock_held', None)):
                 try: return RecognitionResult.SUCCESS if ((await f) if I.iscoroutine(f := f(self)) else f) else RecognitionResult.FAILED_ACK
+                except A.Critical: raise
                 except A.CRITICAL: raise A.Critical
                 except: return RecognitionResult.ACK_RAISED # ruff: ignore[bare-except]
             r.add(l); return RecognitionResult.SUCCESS
@@ -58,6 +60,7 @@ class LocksmithBase(metaclass=abc.ABCMeta):
         if info is _NO_DEFAULT: info = await self.get_info(l)
         try:
             if I.iscoroutine(r := l.release()): r = await r
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except: return await self._force_except(l, info) # ruff: ignore[bare-except]
         else: return await self.release_returned_false(l) if r is False else ForceResult.RELEASED

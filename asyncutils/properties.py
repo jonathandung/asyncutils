@@ -67,6 +67,7 @@ class AsyncPropertyBase(LoopMixinBase, metaclass=type('AsyncPropertyMeta', (a.AB
     def __helper(self, f, c, /, *a):
         if (r := f(*a)) is None: return
         try: self.__q.append(self.wrap_aw(r))
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except TypeError:
             if self.__ca: raise

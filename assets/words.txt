@@ -279,6 +279,7 @@ siftdown
 siftup
 signoff
 skipif
+socketpair
 sphinxext
 stdcoup
 stopearly
@@ -292,6 +293,7 @@ tcls
 testpaths
 tiebreak
 toctree
+transp
 ufactor
 undeducible
 undoc
@@ -314,3 +316,4 @@ xfailed
 yieldfrom
 zizmor
 zizmorcore
+épée

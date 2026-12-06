@@ -53,6 +53,7 @@ def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff
                 async with l:
                     try:
                         async for j in f(): await h(Q, j)
+                    except A.Critical: raise
                     except A.CRITICAL: raise A.Critical
                     except A.ItemsExhausted:
                         for q in Q: q.close()
@@ -824,6 +825,7 @@ def extract(it, indices, fut=None, finish=False, _='index %d beyond the ends of 
                 def j(*a): h(*a); b.append(a[1])
                 await aconsume(_c(astarmap(j, aenumerate(it)), amap(h, acount(-1, -1), A.adisembowel_left(b))))
             else: await aconsume(astarmap(h, aenumerate(A.take(it, M))))
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except BaseException as e:
             async for F in afilterfalse(_m, r): F.set_exception(e)

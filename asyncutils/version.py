@@ -19,7 +19,7 @@ class VersionDelta(tuple):
     __slots__ = (); _make = classmethod(tuple.__new__)
     def __new__(cls, major=0, minor=0, patch=0): return cls._make((major, minor, patch))
     def __neg__(self, _=int.__neg__): return __class__(*map(_, self))
-@a
+@a # ruff: ignore[too-many-public-methods]
 class VersionInfo(str):
     DEFAULT_KEY = 416219; __slots__ = 'parts',
     def __new__(cls, /, *a, p=p): object.__setattr__(s := super().__new__(cls, '.'.join(map(str, a := normalize(a[0]) if len(a) == 1 else p(a)))), 'parts', a); return s

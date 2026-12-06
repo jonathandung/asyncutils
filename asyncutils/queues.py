@@ -98,6 +98,7 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
         if (S and not l) or not can_change_get: return False
         if not isinstance(npw, gettyp): return False
         try: s(opw)
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except: return False # ruff: ignore[bare-except]
         nonlocal password_get; password_get = npw; return True
@@ -105,6 +106,7 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
         if S or not can_change_put: return False
         if not isinstance(npw, puttyp): return False
         try: t(opw)
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except: return False # ruff: ignore[bare-except]
         nonlocal password_put; password_put = npw; return True

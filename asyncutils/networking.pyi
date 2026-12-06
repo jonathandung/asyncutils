@@ -25,7 +25,7 @@ class LineProtocol(Protocol, LoopMixinBase):
     def connection_lost(self, exc: Exception|None) -> None: '''Note the that connection has been lost.'''
     def close(self) -> bool: '''Close the transport and return success.'''
     def data_received(self, data: bytes, bufsize: int=...) -> None: '''Receive some data. ``data`` is a non-empty :class:`bytes` object containing it.'''
-    def flush(self) -> None: '''Flush the internal buffer and put in remaining data as a single line.'''
+    def flush(self) -> None: '''Flush the internal buffer and put in remaining data as a single line with no line splitting or newline and carriage return handling.'''
     def signal_eof(self) -> None: '''Signal that the stream is at EOF.'''
     def pause_writing(self) -> None: '''Note that the transport's buffer has gone over the high watermark.'''
     def resume_writing(self) -> None: '''Note that the transport's buffer has drained below the low watermark.'''

@@ -7,7 +7,7 @@ def r(p, e=None, /):
     global z # ruff: ignore[global-statement]
     with open(p, encoding='utf-8') as F:
         z = F.read()
-        if (L := Z[e or p.rpartition('.')[-1]]) == 'yaml':
+        if (L := Z[e or p.rpartition('.')[-1]]) == 'yaml': # pragma: no cover
             try: import yaml as y; f = y.load(z, getattr(y, 'CSafeLoader', None) or y.SafeLoader) # ruff: ignore[unsafe-yaml-load]
             except ImportError as a: raise RuntimeError('asyncutils: PyYAML library is required to load YAML configuration file') from a
         elif L == 'configparser': raise RuntimeError('asyncutils: cannot parse ini-like format due to type ambiguities; you should rewrite the configuration in TOML, which is the most similar to ini')

@@ -78,6 +78,7 @@ class CacheWithBackgroundRefresh(H.LoopMixinBase):
             if key not in self.__ld or (t := self.__c.get(key)) is None or t.loading: return
             t.loading = True
         try: await self.load_item(key)
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except BaseException as e: t.loading = False; await self._process_error(e, False)
     async def refresh_loop(self):
@@ -87,6 +88,7 @@ class CacheWithBackgroundRefresh(H.LoopMixinBase):
             try:
                 async with self.__lo: d, f = self.__ti()-self.__ttl+self.__r, self.refresh_item; t.extend(self.make(f(k)) for k, v in self.__c.items() if not v.loading and d > v.timestamp)
                 if t: await I.gather(*t); t.clear()
+            except A.Critical: raise
             except A.CRITICAL: raise A.Critical
             except I.CancelledError: raise
             except BaseException as e: await self._process_error(e, True)

@@ -24,3 +24,30 @@ async def test_gather():
     t = monotonic()
     assert await gather_with_limited_concurrency(3, sleep(0.01, 3), sleep(0.02, 2), sleep(0.02, 4), sleep(0.01, 1), sleep(0.02, 5)) == [3, 2, 4, 1, 5]
     assert monotonic()-t > 0.03
+class Recorder:
+    def __init__(self): self.calls = []
+    def __call__(self, *a, **k): self.calls.append((a, k))
+def make_callbacks(n): return [Recorder() for _ in range(n)]
+def test_call_invokes_all_callbacks_with_args():
+    CallbackAccumulator('x', cbs := make_callbacks(3))(1, foo='bar')
+    for cb in cbs: assert cb.calls == [((1,), {'foo': 'bar'})]
+def test_iter_yields_and_empties_when_call_once():
+    cbs = make_callbacks(2)
+    acc = CallbackAccumulator('x', cbs, call_once=True)
+    collected = list(acc)
+    assert collected == cbs
+    assert len(acc) == 0
+def test_maxlen_drops_oldest():
+    cbs = make_callbacks(3)
+    acc = CallbackAccumulator('x', cbs, maxlen=2)
+    assert list(acc) == cbs[1:]
+def test_add_appends_bound_attribute():
+    class Thing:
+        def __init__(self, name): self.name, self.hits = name, []
+        def fire(self, *a, **k): self.hits.append((a, k))
+    t = Thing('t')
+    acc = CallbackAccumulator('fire')
+    acc.add(t)
+    assert len(acc) == 1
+    acc(1, x=2)
+    assert t.hits == [((1,), {'x': 2})]

@@ -28,23 +28,24 @@ async def multi_winner_race_with_callback(*C, timeout, winner=None, loser=None, 
             if I.iscoroutine(x := _(a)): await x
             f(a)
         await I.gather(*map(g, d)); return r
+    except A.Critical: raise
     except A.CRITICAL: raise A.Critical
     finally: audit('asyncutils.compete.multi_winner_race_with_callback/end', L); await A.safe_cancel_batch(p, callback=loser)
-def convert_to_coro_iter(cfs, *, loop=None, skip_invalid=None, corocheck=I.iscoroutine, futwrap=I.wrap_future, handle_aiter=None, handle_iter=None, _c=H.check_methods):
-    if handle_iter is None: from asyncutils import to_list as handle_iter
-    if handle_aiter is None: from asyncutils import to_list as handle_aiter
-    if skip_invalid is None: from asyncutils.context import CONVERT_TO_CORO_ITER_DEFAULT_SKIP_INVALID as skip_invalid
+def convert_to_coro_iter(cfs, *, loop=None, skip_invalid=None, corocheck=I.iscoroutine, futwrap=I.wrap_future, handle_aiter=None, handle_iter=None, _c=H.check_methods): # ruff: ignore[complex-structure]
+    if handle_iter is None: handle_iter = A.to_list
+    if handle_aiter is None: handle_aiter = A.to_list
+    if skip_invalid is None: skip_invalid = A.context.CONVERT_TO_CORO_ITER_DEFAULT_SKIP_INVALID
     for i in A.aiter_to_gen(cfs, loop=loop):
         if corocheck(i): yield i; continue
         try: i = futwrap(i, loop=loop) # ruff: ignore[redefined-loop-name]
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
-        except (AssertionError, TypeError):
-            if not _c(i, '__await__'):
-                if _c(i, '__aiter__'): yield handle_aiter(i)
-                elif _c(i, '__iter__'): yield handle_iter(i)
-                elif not skip_invalid: raise TypeError(f'asyncutils.compete.convert_to_coro_iter: invalid item in {cfs!r}: {i!r}') from None
-                continue
-        yield A.wrap_in_coro(i)
+        except (AssertionError, TypeError): ...
+        else: yield A.wrap_in_coro(i); continue
+        if _c(i, '__await__'): yield A.wrap_in_coro(i)
+        elif _c(i, '__aiter__'): yield handle_aiter(i)
+        elif _c(i, '__iter__'): yield handle_iter(i)
+        elif not skip_invalid: raise TypeError(f'asyncutils.compete.convert_to_coro_iter: invalid item in {cfs!r}: {i!r}') from None
 def enhanced_staggered_race(cfs, delay=None, *, loop=None): return staggered_race(map(lambda c: lambda: c, convert_to_coro_iter(cfs, loop=loop)), delay, loop=loop)
 def enhanced_gather(it, return_exceptions=False, *, _=I.gather): return _(*convert_to_coro_iter(it), return_exceptions=return_exceptions)
 P.patch_function_signatures((first_completed, '*coros, ret_exc=False, timeout=None, loop=None'), (race_with_callback, '*coros, winner=None, loser=None, timeout=None'), (multi_winner_race_with_callback, '*coros, timeout, winner=None, loser=None'), (convert_to_coro_iter, 'cfs, *, loop=None, skip_invalid=None, corocheck={0}, futwrap={0}, handle_aiter=None, handle_iter=None'), (enhanced_gather, 'it, return_exceptions=False'))

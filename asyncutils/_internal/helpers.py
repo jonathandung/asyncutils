@@ -42,6 +42,6 @@ class Bag(dict):
     __slots__, __setattr__, __delattr__ = (), dict.__setitem__, dict.__delitem__
     def __getattr__(self, k, /):
         try: return self[k]
-        except KeyError: raise AttributeError(name=k, obj=self) from None
+        except KeyError: raise AttributeError(name=k, obj=self) from None # pragma: no cover
 P.patch_function_signatures((ismodule, 'o, /'), (subscriptable, 'cls, /'), (fullname, 'f, /, remove_prefix=False'), (get_loop_and_set, ''))
 del P

@@ -13,6 +13,7 @@ afalsify, atruthify, anullify = map(avalify, (False, True, None))
 anullcontext = object.__new__(type('anullcontext', (), {'__new__': lambda _, /: anullcontext, '__aenter__': anullify, '__aexit__': anullify}))
 async def wrap_in_coro(a, /):
     try: return await a
+    except A.Critical: raise
     except A.CRITICAL: raise A.Critical
 def done_evt(*, evtcls=I.Event): (E := evtcls()).set(); return E
 def exc_fut(exc, *, futcls=I.Future): (F := futcls()).set_exception(exc); return F

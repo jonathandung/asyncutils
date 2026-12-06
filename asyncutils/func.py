@@ -56,7 +56,7 @@ def star(f, /):
 def unstar(f, /):
     async def g(*a, **k): return await f(a, k)
     return wraps(f)(g)
-def every(interval, /, *, stop_when=None, count_f=True, verbose=False, stop_on_exc=True, wait_first=False, loop=None, max_iterations=None, timer=monotonic, supplied_args=(), supplied_kwargs=None, default=_NO_DEFAULT, default_fname='<name unknown>', _='func.every: periodic coroutine %s reached the maximum of %d iterations'):
+def every(interval, /, *, stop_when=None, count_f=True, verbose=False, stop_on_exc=True, wait_first=False, loop=None, max_iterations=None, timer=monotonic, supplied_args=(), supplied_kwargs=None, default=_NO_DEFAULT, default_fname='<name unknown>', _='func.every: periodic coroutine %s reached the maximum of %d iterations'): # ruff: ignore[too-many-statements]
     if loop is None: loop = H.get_loop_and_set()
     if supplied_kwargs is None: supplied_kwargs = {}
     def dec(f, /):
@@ -69,6 +69,7 @@ def every(interval, /, *, stop_when=None, count_f=True, verbose=False, stop_on_e
             async for i in A.acount() if max_iterations is None else A.arange(max_iterations):
                 t = timer()
                 try: await f(*supplied_args, *a, **supplied_kwargs, **k)
+                except A.Critical: raise
                 except A.CRITICAL: raise A.Critical
                 except:
                     if stop_on_exc:
@@ -99,6 +100,7 @@ def everymethod(interval, /, *, stop_when_getter=None, count_f=True, verbose=Fal
             for i in count() if max_iterations is None else range(max_iterations):
                 t = timer()
                 try: await f(self, *supplied_args, *a, **supplied_kwargs, **k)
+                except A.Critical: raise
                 except A.CRITICAL: raise A.Critical
                 except:
                     if stop_on_exc:
@@ -125,6 +127,7 @@ def timer(f, /, *, precision=None, expected=Exception, should_log=True, timer=mo
             r = await f(*a, **k); e = timer()-s
             if should_log: log.info(c, H.fullname(f), precision, e, _ if ns else '')
             return r, e
+        except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except expected as b:
             e = timer()-s

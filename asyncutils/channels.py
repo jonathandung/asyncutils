@@ -8,7 +8,7 @@ from time import monotonic
 from asyncutils._internal import helpers as H, log as L, patch as P, py312 as C
 from asyncutils._internal.submodules import channels_all as __all__
 from asyncutils.constants import _NO_DEFAULT
-@H.subscriptable
+@H.subscriptable # ruff: ignore[too-many-public-methods]
 class Observable(H.LoopMixinBase):
     __slots__ = '__d', '__e', '__l', '__q', '__r'
     @property
@@ -25,7 +25,8 @@ class Observable(H.LoopMixinBase):
     async def notify_sequential(self, *a, _silent_=False, _persistent_=False, **k):
         for o in self.__d.copy():
             try: yield await o(*a, **k)
-            except A.CRITICAL: raise
+            except A.Critical: raise
+            except A.CRITICAL: raise A.Critical
             except: # ruff: ignore[bare-except]
                 if _silent_:
                     if _persistent_: continue

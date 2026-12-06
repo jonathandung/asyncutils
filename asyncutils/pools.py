@@ -8,14 +8,13 @@ from asyncutils._internal.helpers import LoopMixinBase, fullname, subscriptable
 from asyncutils._internal.py312 import PriorityQueue
 from asyncutils._internal.submodules import pools_all as __all__
 class AdvancedPool(LoopMixinBase):
-    __slots__ = '__ct', '__cur', '__fs', '__kae', '__max', '__min', '__pe', '__q', '__sc', '__sde', '__sh', '__stt', '__tl', '__wk', 'completed'
+    __slots__ = '__ct', '__cur', '__fs', '__kae', '__max', '__min', '__pe', '__q', '__sde', '__sh', '__stt', '__tl', '__wk', 'completed'
     @property
     def __tiebreak(self): return next(self.__ct)
-    def __init__(self, max_workers=None, min_workers=None, qsize=0, scaling=True, kill_at_exit=False): super().__init__(); C = A.getcontext(); self.__ct, self.__tl, self.__max, self.__sc, self.__q, self.__wk, self.__fs, self.__pe, self.__sde, self.__sh, self.__stt, self.completed, self.__kae = count(), TLock(), C.ADVANCED_POOL_DEFAULT_MAX_WORKERS if max_workers is None else max_workers, scaling, PriorityQueue(qsize), set(), set(), 0, I.Event(), False, monotonic(), 0, kill_at_exit; self.__cur = self.__min = C.ADVANCED_POOL_DEFAULT_MIN_WORKERS if min_workers is None else min_workers
-    def __repr__(self): return f'{fullname(self)}({self.__max}, {self.__min}, {self.__q.maxsize}, {self.__sc}, {self.__kae})'
-    async def __ts_get(self): return await self.__q.get()
-    def __ts_task_done(self):
-        self.loop.call_soon_threadsafe(self.__q.task_done)
+    def __init__(self, max_workers=None, min_workers=None, *, qsize=0, kill_at_exit=False): super().__init__(); C = A.getcontext(); self.__ct, self.__tl, self.__max, self.__q, self.__wk, self.__fs, self.__pe, self.__sde, self.__sh, self.__stt, self.completed, self.__kae, self.__cur, self.__min = count(), TLock(), C.ADVANCED_POOL_DEFAULT_MAX_WORKERS if max_workers is None else max_workers, PriorityQueue(qsize), set(), set(), 0, I.Event(), False, monotonic(), 0, kill_at_exit, 0, C.ADVANCED_POOL_DEFAULT_MIN_WORKERS if min_workers is None else min_workers
+    def __repr__(self): return f'{fullname(self)}({self.__max}, {self.__min}, qsize={self.__q.maxsize}, kill_at_exit={self.__kae})'
+    def __ts_get(self): return self.__q.get()
+    def __ts_task_done(self): self.loop.call_soon_threadsafe(self.__q.task_done)
     def __wl(self, _):
         x, g, G = 0, (L := self.loop).call_soon_threadsafe, self.__ts_get
         try: # ruff: ignore[too-many-statements-in-try-clause]
@@ -39,11 +38,10 @@ class AdvancedPool(LoopMixinBase):
             for _ in repeat(None, -d): f((0, self.__tiebreak, None))
         self.__cur = new
     def __sa(self):
-        if not self.__sc: return
         C = A.getcontext()
         if (l := self.__pe/((c := self.__cur) or 1)) > C.ADVANCED_POOL_THRESHOLD_HI and c < (M := self.__max): self.__st(min(M, c+max(1, c>>1)))
         elif l < C.ADVANCED_POOL_THRESHOLD_LO and c > (m := self.__min): self.__st(max(m, c-max(1, int(c*C.ADVANCED_POOL_FACTOR))))
-    async def wait_for_shutdown(self): return await self.__sde.wait()
+    def wait_for_shutdown(self): return self.__sde.wait()
     def raise_for_shutdown(self):
         if self.__sh: raise A.PoolShutDown(f'{fullname(self)} is shutting down')
     def submit_nowait(self, f, *a, _priority_=0, **k):
@@ -64,6 +62,7 @@ class AdvancedPool(LoopMixinBase):
         await self.__q.put((_priority_, self.__tiebreak, (f, a, k, F := self.loop.create_future()))); self.__sa(); return F
     async def shutdown(self, cancel_pending=False, idle_timeout=None):
         if self.__sh: return await self.wait_for_shutdown()
+        self.__sh = True
         if cancel_pending: await self._kill_helper()
         else:
             try: await self.wait_for_slot(idle_timeout)
@@ -74,18 +73,18 @@ class AdvancedPool(LoopMixinBase):
         with self.__tl: q.shutdown(True)
         await self.join(); self.__sde.set(); return self.uptime
     async def join(self): return await I.gather(*self.__fs, return_exceptions=True)
-    async def map(self, f, /, *i, priority=0, strict=False): return await A.agather(A.amap(partial(self.complete, f, _priority_=priority), *i, strict=strict))
-    async def starmap(self, f, /, it, priority=0): return await A.agather(A.astarmap(partial(self.complete, f, _priority_=priority), it))
-    async def double_starmap(self, f, /, it, priority=0): return await A.agather(A.adouble_starmap(partial(self.complete, f, _priority_=priority), it))
-    async def starmap_with_kwds(self, f, /, it, priority=0): return await A.agather(A.astarmap_with_kwds(partial(self.complete, f, _priority_=priority), it))
-    async def resize(self, min_workers, max_workers): M = max(max_workers, m := max(1, min_workers)); self.__st(min(max(self.__cur, m), M)); self.__min, self.__max = m, M
+    def map(self, f, /, *i, priority=0, strict=False): return A.agather(A.amap(partial(self.complete, f, _priority_=priority), *i, strict=strict))
+    def starmap(self, f, /, it, priority=0): return A.agather(A.astarmap(partial(self.complete, f, _priority_=priority), it))
+    def double_starmap(self, f, /, it, priority=0): return A.agather(A.adouble_starmap(partial(self.complete, f, _priority_=priority), it))
+    def starmap_with_kwds(self, f, /, it, priority=0): return A.agather(A.astarmap_with_kwds(partial(self.complete, f, _priority_=priority), it))
+    def resize(self, min_workers, max_workers): M = max(max_workers, m := max(1, min_workers)); self.__st(min(max(self.__cur, m), M)); self.__min, self.__max = m, M
     def drain(self): return self.__q.join()
     async def wait_for_slot(self, timeout=None):
         self.raise_for_shutdown()
         if not self.full: return 0.0
         try: t = monotonic(); await I.wait_for(self.drain(), timeout); return monotonic()-t
         except TimeoutError: raise A.PoolFull('asyncutils.pools.AdvancedPool: timeout waiting for queue space') from None
-    async def __aenter__(self): return self
+    async def __aenter__(self): self.__st(self.__min); return self
     async def __aexit__(self, *_): await self.shutdown(self.__kae)
     @property
     def full(self): return self.__q.full()
@@ -104,16 +103,15 @@ class ConnectionPool(LoopMixinBase):
     def _is_healthy(self, conn, /): return self.__hc(conn) and not ((t := self.__cts.get(id(conn))) and monotonic()-t > self.maxlife)
     async def create_connection(self, *a, _executor_=None, **k): self.__cts[id(c := await self.loop.run_in_executor(_executor_, partial(self.__fc, *a, **k)))] = monotonic(); return c
     async def acquire(self, *a, **k):
-        p = self.__pl
         async with self.__lo:
-            while p:
+            while p := self.__pl:
                 if self._is_healthy(c := p.pop()): self.__iu.add(c); return c
                 self.__cl(c)
             if self.cursize < self.maxsize: self.__iu.add(c := await self.create_connection(*a, **k)); return c
         await self.__av.wait(); return await self.acquire(*a, **k)
     async def release(self, c, /, *a, **k):
         self.__iu.discard(c)
-        if self._is_healthy(c) and len(self.__pl) < self.maxsize: self.__pl.append(c); self.__av.set(); self.__av.clear(); return
+        if self._is_healthy(c) and len(p := self.__pl) < self.maxsize: p.append(c); self.__av.set(); return self.__av.clear()
         self.__cl(c)
         if self.cursize < self.minsize: await self.create_connection(*a, **k)
     async def _maintain(self):

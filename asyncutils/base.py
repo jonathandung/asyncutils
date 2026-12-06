@@ -70,7 +70,7 @@ class EventLoop:
         if s&S.ENTERED_INNER: # pragma: no cover
             if callable(g := getattr(l, '__exit__', None)):
                 try: r = g(None, None, None) if f&d.SUPPRESS_INNER_EXIT_ON_RUNTIME_ERROR and q else g(t, v, b)
-                except A.CRITICAL: _l.critical('%s: critical error while calling __exit__ of associated event loop', n, exc_info=True)
+                except (*A.CRITICAL, A.Critical): _l.critical('%s: critical error while calling __exit__ of associated event loop', n, exc_info=True)
                 except RuntimeError:
                     if z: _l.exception('event loop management shenanigans while exiting associated event loop')
                 except:
@@ -80,7 +80,7 @@ class EventLoop:
             if callable(g := getattr(l, '__aexit__', None)) and not r:
                 l.stop(); l.run_forever()
                 try: r = l.run_until_complete(g(None, None, None) if f&d.SUPPRESS_INNER_AEXIT_ON_RUNTIME_ERROR and q else g(t, v, b)) or r
-                except A.CRITICAL: _l.critical('%s: critical error while calling __aexit__ of associated event loop', n, exc_info=True)
+                except (*A.CRITICAL, A.Critical): _l.critical('%s: critical error while calling __aexit__ of associated event loop', n, exc_info=True)
                 except RuntimeError:
                     if z: _l.exception('runtime error exiting associated event loop')
                 except:
