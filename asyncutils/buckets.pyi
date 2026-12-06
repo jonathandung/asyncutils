@@ -24,7 +24,9 @@ class LeakyBucket(AsyncContextMixin[LeakyBucket], LoopMixinBase):
     '''
     | A leaky bucket rate limiter with adaptive flow control. Use as a context manager.
     | In the context, tokens leak from the bucket at a constant rate. Operations can add tokens to the bucket.
-    | The bucket includes an adaptive factor that adjusts based on current fill level to provide smoother rate limiting under varying loads, as dictated by :const:`~asyncutils.context.Context.LEAKY_BUCKET_ADJMAP`, a sequence of tuples ``(min_capacity, (lbound, lfactor, ubound, ufactor))`` monotonically descending in ``min_capacity``.
+    | The bucket includes an adaptive factor that adjusts based on current fill level to provide smoother rate limiting under varying loads, as dictated by :const:`~asyncutils.context.Context.LEAKY_BUCKET_ADJMAP`, a sequence of dictionaries with keys 'mincap', 'lbound', 'lfactor', 'ubound', 'ufactor' strictly decreasing in ``mincap``.
+    | The first entry such that ``mincap`` does not exceed the current capacity of the bucket will be used.
+    | If the current :attr:`factor` is less than ``lbound``, it is multiplied by ``lfactor``. If it is more than ``ubound``, it is multiplied by ``ufactor``.
     '''
     def __init__(self, capacity: float, leak: float, min_factor: float=..., max_factor: float=..., external_factor_settable: bool=..., timer: Timer=...):
         '''

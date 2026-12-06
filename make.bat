@@ -72,8 +72,7 @@ if %errorlevel% equ 0 echo Running betterleaks... && betterleaks git .
 goto :eof
 
 :badges
-pytest -p asyncio-cooperative -p no:asyncio --no-cov --local-badge-output-dir badges --local-badge-duration-max 20 --local-badge-generate duration skipped status xfailed
-pytest -p asyncio -p no:asyncio-cooperative --local-badge-output-dir badges --local-badge-generate last-run warnings
+pytest --local-badge-output-dir badges --local-badge-generate duration last-run skipped status warnings xfailed
 goto :eof
 
 :bug
@@ -156,5 +155,5 @@ uv sync
 goto :eof
 
 :test
-pytest -p asyncio-cooperative -p no:asyncio --no-cov --no-local-badge --maxfail %AUTESTMAXFAIL%
+pytest --no-cov --no-local-badge --maxfail %AUTESTMAXFAIL%
 goto :eof

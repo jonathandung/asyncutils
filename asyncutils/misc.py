@@ -1,6 +1,6 @@
 # ruff: file-ignore[blind-except]
 import asyncio as I, collections as c, asyncutils as A
-from sys import audit, exc_info, intern
+from sys import exc_info, intern
 from time import monotonic
 from asyncutils._internal import helpers as H, patch as P
 from asyncutils._internal.submodules import misc_all as __all__
@@ -41,59 +41,84 @@ class CallbackAccumulator(c.deque, A.ExecutorRequiredAsyncContextMixin):
             p = self.popleft
             while self: yield p()
         else: yield from self.callbacks
+class _CacheEntry:
+    __slots__ = 'loading', 'timestamp', 'value'
+    def __init__(self, value, timestamp, loading=False): self.value, self.timestamp, self.loading = value, timestamp, loading
 class CacheWithBackgroundRefresh(H.LoopMixinBase):
-    _executor = None; __slots__ = '__c', '__e', '__ld', '__lo', '__p', '__r', '__ti', '__tk', '__ttl'
+    executor = None; __slots__ = '__ca', '__dl', '__ev', '__if', '__ld', '__lo', '__pr', '__rf', '__ti', '__tk', '__tt'
     def __init__(self, ttl=None, refresh=None, *, processor=None, default_loader=None, timer=monotonic):
         C = A.getcontext()
         if ttl is None: ttl = C.BACKGROUND_REFRESH_CACHE_DEFAULT_TTL
         if refresh is None: refresh = C.BACKGROUND_REFRESH_CACHE_DEFAULT_REFRESH
-        audit(H.fullname(self), ttl, refresh); super().__init__(); self.__c, self.__lo, self.__ld, self.__tk, self.__e, self.__ti = {}, I.Lock(), c.defaultdict(lambda: default_loader), None, I.Event(), timer; self.configure(ttl, refresh, processor)
-    def __contains__(self, k, /): return k in self.__c
+        self.__ca, self.__lo, self.__ld, self.__dl, self.__if, self.__tk, self.__ev, self.__ti = {}, I.Lock(), {}, default_loader, {}, None, I.Event(), timer; self.configure(ttl, refresh, processor)
+    def __contains__(self, k, /): return k in self.__ca
     def register_loader(self, key, loader): self.__ld[key] = loader
-    def expired(self, key): return self.time_past(key) > self.__ttl
-    def should_refresh(self, key): return self.time_past(key) > self.__ttl-self.__r if key in self else False
-    def time_past(self, key): return self.__ti()-self.__c[key].timestamp
-    def configure(self, ttl, refresh, processor=None, _=lambda *_: None): self.__ttl, self.__r, self.__p = max(ttl, refresh), min(ttl, refresh), processor or getattr(self, '_processor', _)
+    def expired(self, key): return self.time_past(key) > self.__tt
+    def should_refresh(self, key): return key in self.__ca and self.time_past(key) > self.__tt-self.__rf
+    def time_past(self, key): return self.__ti()-self.__ca[key].timestamp
+    def configure(self, ttl, refresh, processor=None, _=lambda *_: None): self.__tt, self.__rf, self.__pr = max(ttl, refresh), min(ttl, refresh), processor or getattr(self, '_CacheWithBackgroundRefresh__pr', _)
+    def _has_loader(self, key): return self.__ld.get(key, self.__dl) is not None
     def get_loader(self, key):
-        if (k := self.__ld[key]) is None: raise LookupError(f'asyncutils.misc.CacheWithBackgroundRefresh: no loader registered for key {key!r}')
-        return k
-    async def _process_error(self, e, b, /):
-        if (x := (c := type(self))._executor) is None: x = H.create_executor(c)
-        if I.iscoroutine(r := await self.loop.run_in_executor(x, self.__p, e, b)): await r
+        if (l := self.__ld.get(key, self.__dl)) is None: raise LookupError(f'asyncutils.misc.CacheWithBackgroundRefresh: no loader registered for key {key!r}')
+        return l
+    async def _process_error(self, e, background, /):
+        if (x := (c := type(self)).executor) is None: x = H.create_executor(c)
+        if I.iscoroutine(r := await self.loop.run_in_executor(x, self.__pr, e, background)): await r
     async def get(self, key, loader=None):
-        async with self.__lo:
-            if loader is not None: self.register_loader(key, loader)
+        if loader is not None: self.register_loader(key, loader)
+        while True:
             if self.should_refresh(key): await self.refresh_item(key)
-            if key not in self.__c or self.expired(key): await self.load_item(key)
-            return self.__c[key].value
+            async with self.__lo:
+                if (e := self.__ca.get(key)) is not None and not self.expired(key): return e.value
+                f = self.__if.get(key)
+            await (self.load_item(key) if f is None else f)
     async def __aenter__(self):
-        if self.__tk is None: self.__e.clear(); self.__tk = self.make(self.refresh_loop())
+        if self.__tk is None or self.__tk.done(): self.__ev.clear(); self.__tk = self.make(self.refresh_loop())
+        return self
     async def __aexit__(self, /, *_):
-        if t := self.__tk: self.__e.set(); await A.safe_cancel(t); self.__tk = None
-    async def load_item(self, key, _=c.namedtuple('CacheEntry', 'value timestamp loading', module='asyncutils.misc')):
-        _ = _(await self.get_loader(key)(key), self.__ti(), False)
-        async with self.__lo: self.__c[key] = _
+        if (t := self.__tk) is not None: self.__ev.set(); await A.safe_cancel(t); self.__tk = None
+    async def load_item(self, key):
+        l, o = self.get_loader(key), False
+        async with self.__lo:
+            f = self.__if.get(key)
+            if f is None:
+                f = self.__if[key] = self.loop.create_future(); o, e = True, self.__ca.get(key)
+                if e is not None: e.loading = True
+        if not o:
+            await f
+            async with self.__lo: return self.__ca.get(key)
+        try: v = await l(key)
+        except BaseException as exc:
+            async with self.__lo:
+                self.__if.pop(key, None)
+                if (e := self.__ca.get(key)) is not None: e.loading = False
+                f.set_exception(exc); f.exception()
+            raise
+        e = _CacheEntry(v, self.__ti(), False)
+        async with self.__lo: self.__ca[key] = e; self.__if.pop(key, None); f.set_result(e)
     async def refresh_item(self, key):
         async with self.__lo:
-            if key not in self.__ld or (t := self.__c.get(key)) is None or t.loading: return
-            t.loading = True
+            if (e := self.__ca.get(key)) is None or e.loading or key in self.__if or not self._has_loader(key): return
+            e.loading = True
         try: await self.load_item(key)
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
-        except BaseException as e: t.loading = False; await self._process_error(e, False)
+        except BaseException as e:
+            async with self.__lo:
+                if self.__ca.get(key) is e and key not in self.__if: e.loading = False
+            if isinstance(e, I.CancelledError): raise
+            await self._process_error(e, False)
     async def refresh_loop(self):
-        r, t = self.__r, []
         while True:
-            await I.sleep(r)
+            with A.ignore_timeout: await I.wait_for(self.__ev.wait(), timeout=self.__rf); return
             try:
-                async with self.__lo: d, f = self.__ti()-self.__ttl+self.__r, self.refresh_item; t.extend(self.make(f(k)) for k, v in self.__c.items() if not v.loading and d > v.timestamp)
-                if t: await I.gather(*t); t.clear()
-            except A.Critical: raise
+                async with self.__lo: t = self.__ti()-self.__tt+self.__rf; K = [k for k, v in self.__ca.items() if not v.loading and k not in self.__if and v.timestamp < t and self._has_loader(k)]
+                if K: await I.gather(*(self.make(self.refresh_item(k)) for k in K))
+            except (A.Critical, I.CancelledError): raise
             except A.CRITICAL: raise A.Critical
-            except I.CancelledError: raise
             except BaseException as e: await self._process_error(e, True)
     async def invalidate(self, key):
-        async with self.__lo: return self.__c.pop(key, None)
+        async with self.__lo: return self.__ca.pop(key, None)
     async def clear(self):
-        async with self.__lo: self.__c.clear()
+        async with self.__lo: self.__ca.clear()
     P.patch_method_signatures((__init__, 'ttl=None, refresh=None, *, processor=None, default_loader=None, timer={}'), (configure, 'ttl, refresh, processor=None'), (load_item, 'key'))

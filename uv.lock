@@ -1028,7 +1028,7 @@ wheels = [
 
 [[package]]
 name = "py-asyncutils"
-version = "1.3.10"
+version = "1.4.0"
 source = { editable = "." }
 
 [package.optional-dependencies]
@@ -1055,7 +1055,6 @@ dev = [
     { name = "py-asyncutils", extra = ["json5"] },
     { name = "pytest" },
     { name = "pytest-asyncio" },
-    { name = "pytest-asyncio-cooperative" },
     { name = "pytest-cov" },
     { name = "pytest-local-badge" },
     { name = "pytest-sugar" },
@@ -1096,7 +1095,6 @@ test = [
     { name = "py-asyncutils", extra = ["json5"] },
     { name = "pytest" },
     { name = "pytest-asyncio" },
-    { name = "pytest-asyncio-cooperative" },
     { name = "pytest-cov" },
     { name = "pytest-local-badge" },
     { name = "pytest-sugar" },
@@ -1275,15 +1273,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2c/de/80724f9b5b9eca1a654179cae6edc51aaa0a355a9834a736e2a188b91780/pytest_asyncio-1.5.0.tar.gz", hash = "sha256:92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7", size = 146227, upload-time = "2026-11-12T16:35:49.845Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/27/2d/e600d8f47597a803641704aba367c7266cd621f86561ec36da9888f160ec/pytest_asyncio-1.5.0-py3-none-any.whl", hash = "sha256:557f255ee03cc84f84a8d5f438bc9c6e0f714bf86970ae743c7ecb5a38d7e07d", size = 17215, upload-time = "2026-11-12T16:35:48.446Z" },
-]
-
-[[package]]
-name = "pytest-asyncio-cooperative"
-version = "0.40.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8d/66/0af1dfefdee9a7ac53cae4bea7317684143270e874d539cfe65ed856ddf7/pytest_asyncio_cooperative-0.40.0.tar.gz", hash = "sha256:5cb107867e237eef766f81754521a7214cd8e9ab6b4b1a4472716696598c804a", size = 7447, upload-time = "2025-06-24T11:17:18.037Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/83/40/a369988c22ea2b8091c011c886d8a436bddbd8cae878340412547d29dbfd/pytest_asyncio_cooperative-0.40.0-py3-none-any.whl", hash = "sha256:9d0a0985c04bff64d22c9ce8395c6d594896e08d2f0ac734f4e1054431e1991c", size = 10093, upload-time = "2025-06-24T11:17:17.054Z" },
 ]
 
 [[package]]
@@ -1772,11 +1761,11 @@ wheels = [
 
 [[package]]
 name = "termcolor"
-version = "3.3.0"
+version = "3.4.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/46/79/cf31d7a93a8fdc6aa0fbb665be84426a8c5a557d9240b6239e9e11e35fc5/termcolor-3.3.0.tar.gz", hash = "sha256:348871ca648ec6a9a983a13ab626c0acce02f515b9e1983332b17af7979521c5", size = 14434, upload-time = "2025-12-29T12:55:21.882Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/5c/8e81131dd555c64be29dd764533d6ad6ea716416f0c8818bf11d2ab87516/termcolor-3.4.0.tar.gz", hash = "sha256:06089fbd67abe6b4b3547771a2119880ddec0da03b2649c4462d2b9a94b05af5", size = 21903, upload-time = "2026-12-06T09:26:45.834Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/33/d1/8bb87d21e9aeb323cc03034f5eaf2c8f69841e40e4853c2627edf8111ed3/termcolor-3.3.0-py3-none-any.whl", hash = "sha256:cf642efadaf0a8ebbbf4bc7a31cec2f9b5f21a9f726f4ccbb08192c9c26f43a5", size = 7734, upload-time = "2025-12-29T12:55:20.718Z" },
+    { url = "https://files.pythonhosted.org/packages/af/8c/27924909b4745a90d931978b76d182b9fb3372e5b88dea6f0221e647ab7b/termcolor-3.4.0-py3-none-any.whl", hash = "sha256:eacb73868bc126e423bce347b91a8bbe437851dd2ac6adaf917bfcb087b44d76", size = 11620, upload-time = "2026-12-06T09:26:44.775Z" },
 ]
 
 [[package]]

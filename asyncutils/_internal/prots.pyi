@@ -18,7 +18,7 @@ from contextlib import AbstractAsyncContextManager, AbstractContextManager
 from contextvars import Context
 from io import TextIOWrapper
 from types import AsyncGeneratorType, CodeType, CoroutineType, FrameType, FunctionType, GenericAlias, NotImplementedType, TracebackType
-from typing import _ProtocolMeta, Any, Concatenate, Literal, NamedTuple, NewType, NoReturn, Protocol, Self, SupportsIndex, SupportsInt, final, overload, type_check_only
+from typing import _ProtocolMeta, Any, Concatenate, Literal, NamedTuple, NewType, NoReturn, Protocol, Self, SupportsIndex, SupportsInt, TypedDict, final, overload, type_check_only
 from _typeshed import Incomplete
 from typing_extensions import TypeForm
 from ..config import FaultyConfig
@@ -272,6 +272,14 @@ class CountItem[T, R](NamedTuple):
     '''The key of the item, as returned by the ``key`` function.'''
     item: T
     '''The item itself.'''
+@type_check_only
+class AdjustingMapEntry(TypedDict):
+    '''An entry in the leaky bucket adjusting map.'''
+    mincap: int
+    lbound: float
+    lfactor: float
+    ubound: float
+    ufactor: float
 @type_check_only
 class FaultyConfigA(FaultyConfig):
     '''For better type checking. Unstable.'''

@@ -7,7 +7,7 @@ descriptions unedited.-->
 - [] I have skimmed through the
   [contributing guide](https://asyncutils.readthedocs.io/en/latest/contributing.html)
   and followed relevant links.
-- [] All existing tests pass locally, according to `make test`.
+- [] All existing tests pass locally according to `make test`.
 - [] No lints or type checker complaints have emerged as a direct consequence of my
   change.
 - [] I have run `make links` to confirm that all links I added or modified are valid.

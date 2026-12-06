@@ -1,4 +1,5 @@
 from asyncutils.misc import *
+import pytest as pt
 from tests.conftest import mk
 from asyncio import sleep
 from time import monotonic
@@ -51,3 +52,16 @@ def test_add_appends_bound_attribute():
     assert len(acc) == 1
     acc(1, x=2)
     assert t.hits == [((1,), {'x': 2})]
+@mk
+async def test_cache():
+    async def default_loader(key): return key
+    async with CacheWithBackgroundRefresh(10.0, 0.02, default_loader=default_loader, timer=iter((0.0, 0.0, 0.0, 90.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0)).__next__) as cache:
+        async def loader(key): return key*2
+        cache.register_loader('a', loader)
+        assert cache.get_loader('a') is loader
+        assert await cache.get('a') == 'aa'
+        await cache.load_item('b')
+        assert cache.time_past('b') == pt.approx(10.0)
+        await cache.load_item('c')
+        assert not cache.expired('c')
+        assert not cache.should_refresh('c')

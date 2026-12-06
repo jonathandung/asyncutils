@@ -39,21 +39,21 @@ context:
     token_bucket_default_consume_tokens: 1
     leaky_bucket:
       adjmap:
-      - - 256
-        - - 0.15
-          - 1.1
-          - 0.85
-          - 0.9
-      - - 128
-        - - 0.23
-          - 1.2
-          - 0.77
-          - 0.81
-      - - 0
-        - - 0.3
-          - 1.4
-          - 0.7
-          - 0.73
+      - mincap: 256
+        lbound: 0.15
+        lfactor: 1.1
+        ubound: 0.85
+        ufactor: 0.9
+      - mincap: 128
+        lbound: 0.23
+        lfactor: 1.2
+        ubound: 0.77
+        ufactor: 0.81
+      - mincap: 0
+        lbound: 0.3
+        lfactor: 1.4
+        ubound: 0.7
+        ufactor: 0.73
       default_acquire_tokens: 1
       default_ext_can_set_factor: true
       default_max_factor: 10

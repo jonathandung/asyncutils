@@ -236,6 +236,7 @@ maxhist
 maxlife
 maxqsize
 maxtime
+mincap
 minversion
 mkhelp
 mkpream

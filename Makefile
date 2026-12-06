@@ -31,8 +31,7 @@ audit:
 	if command -v zizmor >/dev/null 2>&1; then if [ -z "$${GH_TOKEN+x}" ] && command -v gh >/dev/null 2>&1; then echo "Running zizmor..." && zizmor . --gh-token "$$(gh auth token)"; else echo "Running zizmor..." && zizmor .; fi; fi
 	if command -v betterleaks >/dev/null 2>&1; then echo "Running betterleaks..." && betterleaks git .; fi
 badges:
-	pytest -p asyncio-cooperative -p no:asyncio --no-cov --local-badge-output-dir badges --local-badge-duration-max 20 --local-badge-generate duration skipped status xfailed
-	pytest -p asyncio -p no:asyncio-cooperative --local-badge-output-dir badges --local-badge-generate last-run warnings
+	pytest --local-badge-output-dir badges --local-badge-duration-max 30 --local-badge-generate duration last-run skipped status warnings xfailed
 bug:
 	asyncutils bug -o "$(O)"
 build:
@@ -68,6 +67,6 @@ run:
 setup: .uv-stamp .prek-stamp
 	uv sync
 test:
-	pytest -p asyncio-cooperative -p no:asyncio --no-cov --no-local-badge --maxfail "$(AUTESTMAXFAIL)"
+	pytest --no-cov --no-local-badge --maxfail "$(AUTESTMAXFAIL)"
 %::
 	true

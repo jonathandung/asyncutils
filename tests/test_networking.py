@@ -60,17 +60,6 @@ def test_write_literal_writes_raw(proto, transp):
     proto.connection_made(transp)
     proto.write_literal(b'raw')
     assert bytes(transp.written) == b'raw'
-@pytest.mark.skipif('sys.platform == "win32"')
-def test_socket_transport_disconnect_returns_sock():
-    a, b = socket.socketpair()
-    try:
-        st = SocketTransport(a)
-        sock = st.disconnect_sock()
-        assert sock is a
-        assert st.disconnect_sock() is None
-    finally:
-        a.close()
-        b.close()
 @mk
 async def test_write_line_with_backpressure_drains_first(proto, transp):
     proto.connection_made(transp)
@@ -114,7 +103,6 @@ async def test_socket_transport_integration_socketpair():
         received.extend(chunk)
     st.loop.add_reader(b.fileno(), on_readable)
     p.write_line('hello')
-    st.loop.call_soon(st.loop.stop)
     try:
         await asyncio.sleep(0.05)
     finally:

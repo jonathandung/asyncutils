@@ -60,15 +60,13 @@ all_symbols: Final[list[str]]
 '''A :class:`list` of all symbols in this module, in alphabetical order. Does not include any dunder names.'''
 console_preloaded_submodules: Final[frozenset[Submodule]]
 '''
-A :class:`frozenset` of submodule names which are loaded when starting the interactive console of this module.
-
-.. note:: This is a strict superset of :data:`preloaded_submodules`.
+| A :class:`frozenset` of submodule names which are loaded when starting the interactive console of this module.
+| This is a strict superset of :data:`preloaded_submodules`.
 '''
 preloaded_submodules: Final[frozenset[Submodule]]
 '''A :class:`frozenset` of names of submodules which are preloaded when importing the library for essential initialization.'''
 submodules_map: Final[dict[Submodule, ModuleType]]
 '''
-A :class:`dict` mapping submodule names to the corresponding submodule objects.
-
-.. note:: For submodules that are already loaded, these are exact instances of :class:`~types.ModuleType`.
+| A :class:`dict` mapping submodule names to the corresponding submodule objects.
+| For submodules that are already loaded, these are exact instances of :class:`~types.ModuleType`.
 '''

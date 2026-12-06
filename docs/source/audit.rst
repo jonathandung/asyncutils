@@ -239,11 +239,6 @@ of triggering mass publications to async subscribers for audit events efficientl
       addresses of the locksmith instance and the lock being forced in that order as
       arguments. Audit hooks can choose to block the force by raising or take action in
       response.
-  * - asyncutils.misc.CacheWithBackgroundRefresh
-    - ``ttl``: :class:`float`, ``refresh``: :class:`float`
-    - Raised when :class:`misc.CacheWithBackgroundRefresh` is instantiated, with
-      ``ttl`` being the time to live of cache entries and ``refresh`` the time before
-      expiry at which background refreshes are triggered.
   * - asyncutils.networking.LineProtocol
     - \
     - Raised when :class:`networking.LineProtocol` is instantiated.

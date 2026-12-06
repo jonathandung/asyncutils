@@ -47,8 +47,8 @@ class LeakyBucket(AsyncContextMixin, LoopMixinBase):
     def factor(self): self.__fa = 1.0
     def _adjust(self):
         c = self.__c
-        for b, t in getcontext().LEAKY_BUCKET_ADJMAP:
-            if c >= b: return self._adjust_from_params(*t)
+        for d in getcontext().LEAKY_BUCKET_ADJMAP:
+            if c >= d['mincap']: return self._adjust_from_params(d['lbound'], d['lfactor'], d['ubound'], d['ufactor'])
     def __enter__(self):
         if self.__dr is None: self.__dr = self.make(self._drain())
         return self
