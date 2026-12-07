@@ -641,8 +641,8 @@ def areshape(mat: SupportsIteration[object], shape: SupportsIteration[int]) -> A
 def afactor(n: int) -> AsyncGeneratorType[int]: '''Generate the prime factors of ``n`` asynchronously. Do not rely on the resultant order.'''
 def arunning_median[T: (int, float)](it: SupportsIteration[T], *, maxlen: SliceItem=...) -> AsyncGeneratorType[T]: '''Yield the median of all the items seen from ``it`` within a window of size ``maxlen``, then advance it.'''
 async def arandom_derangement[T](it: SupportsIteration[T]) -> tuple[T, ...]: '''Generate a random derangement of items in the (async) iterable ``it``.'''
-def amatmul[T: (int, float, complex)](M: SupportsIteration[SupportsIteration[T]], N: SupportsIteration[SupportsIteration[T]]) -> AsyncGeneratorType[tuple[T, ...]]: '''Matrix multiplication of ``M`` and ``N``. O(n^3) time, since this library does not specialize in these operations.'''
-def mat_vec_mul(M: SupportsIteration[SupportsIteration[int]], V: SupportsIteration[int]) -> AsyncGeneratorType[int]: '''Multiplication of a matrix ``M`` and a vector ``V``. O(n^2).'''
+def amatmul[T: (int, float, complex)](M: SupportsIteration[SupportsIteration[T]], N: SupportsIteration[SupportsIteration[T]]) -> AsyncGeneratorType[tuple[T, ...]]: '''Naïve matrix multiplication of ``M`` and ``N``, which can be 2D sync or async iterables.'''
+def mat_vec_mul(M: SupportsIteration[SupportsIteration[int]], V: SupportsIteration[int]) -> AsyncGeneratorType[int]: '''Multiplication of a matrix ``M`` and a vector ``V``.'''
 async def vecs_eq[T](u: SupportsIteration[T], v: SupportsIteration[T], cmpeq: Callable[[T, T], object]=..., *, strict: bool=...) -> bool: '''Whether the vectors ``u`` and ``v`` are equal according to ``cmpeq`` called on each pair of items from iterating through them in parallel. If ``strict`` is ``False`` (default ``True``), may return ``True`` even for differently-sized vectors.'''
 async def afreivalds(A: SupportsIteration[SupportsIteration[int]], B: SupportsIteration[SupportsIteration[int]], C: SupportsIteration[SupportsIteration[int]], k: int=...) -> bool: '''Determine if the matrix product of ``A`` and ``B`` equals ``C``. This is the probabilistic Freivalds algorithm. O(kn^2) time, with a false positive rate of at most 2^(-k) and no false negatives.'''
 async def basic_collect[T](it: SupportsIteration[T], n: int=...) -> list[T]: '''Return a list of the first ``n`` items in the (async) iterable ``it``, signalling no error if there are not enough items.'''
@@ -693,9 +693,9 @@ async def aguessmin[T](it: SupportsIteration[T], estlen: int|None=..., *, key: C
 def apowers_of_two(*, init: int=..., init_shift: int=..., shift: int=...) -> AsyncGeneratorType[int]: '''Optimized version of :func:`apowers` using bit shift operations for powers of two, four, eight, etc. Yield ``init<<init_shift``, ``init<<init_shift+shift``, ``init<<init_shift+2*shift``, ...'''
 def areversed[T](it: SupportsIteration[T]|Reversible[T], /) -> AsyncGeneratorType[T]: '''Reverse an (async) iterable, calling its :meth:`~object.__reversed__` method and converting the result into an async generator if present, and fall back to consuming and saving all the items and yielding them in reverse order.'''
 async def to_list[T](it: SupportsIteration[T]) -> list[T]: '''Collect all items of an async iterable into a list. Faster than :func:`~asyncutils.base.collect`.'''
-async def aisprime(n: int) -> bool: '''Probabilistically test for primality of ``n``. O(log^3 n), with false-positive rate below 2^(-128) for integers above 10^24.'''
-def adft(xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The discrete Fourier transform. O(n^2), since this library does not specialize in these operations.''' # ruff: ignore[non-imperative-mood]
-def aidft(Xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The inverse discrete Fourier transform. O(n^2) just like :func:`adft`.''' # ruff: ignore[non-imperative-mood]
+async def aisprime(n: int) -> bool: '''O(log^3 n) probabilistic primality test, with false-positive rate below 2^(-128) for integers above 10^24.'''
+def adft(xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve discrete Fourier transform.''' # ruff: ignore[non-imperative-mood]
+def aidft(Xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve inverse discrete Fourier transform.''' # ruff: ignore[non-imperative-mood]
 def apowers[T: (int, float, complex)](base: T, start: T=...) -> AsyncGeneratorType[T]:
     '''
     Yield ``start``, ``start*base``, ``start*base*base``, ...

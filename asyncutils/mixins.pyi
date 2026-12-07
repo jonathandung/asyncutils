@@ -1,4 +1,4 @@
-'''Mixins classes for some common or specialized patterns that provide methods based on some abstract methods.'''
+'''Mixins classes for some patterns that provide methods based on some abstract methods.'''
 from abc import ABC, abstractmethod
 from asyncio import Future
 from collections.abc import Awaitable, Callable, Coroutine

@@ -1,5 +1,5 @@
 from sphinx.directives.code import CodeBlock
-def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.0')): app.add_directive('sub-code-block', type('SubCodeBlock', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
+def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.0')): app.add_directive('sub-code-block', type('', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
 project = 'asyncutils'
 author = 'Jonathan Dung'
 autoapi_dirs = [f'../../{project}']
@@ -21,11 +21,10 @@ if __import__('os').getenv('READTHEDOCS') == 'True':
 else: html_theme = 'sphinx_book_theme'
 html_short_title = f'{project} {release} docs'
 intersphinx_mapping = {'python': ('https://docs.python.org/3', None), 'anyio': ('https://anyio.readthedocs.io/en/stable', None), 'more-itertools': ('https://more-itertools.readthedocs.io/en/stable', None)}
-linkcheck_ignore = [r'https://stackoverflow\.com', r'https://github\.com/jonathandung/.*#.*']
+linkcheck_ignore = [r'https://github\.com/jonathandung/.*#.*']
 manpage_url = 'https://manpages.debian.org/{path}'
-maximum_signature_line_length = 120
 need_sphinx = '9.2.0'
-nitpick_ignore_regex = [('py:(class|obj)', '[TRVUSP]|Ts|_ProtocolMeta'), ('py:deco', r'types\.coroutine'), ('py:class', r'_typeshed\..*|[a-z]*\.Future|TypeForm|tuple\[\]|P\.(kw)?args|tyx\..*|Abstract(Async)?ContextManager|(types\.)?(Coroutine|Frame|Function|(Async)?Generator)Type|Ellipsis|Buffer|TextIOWrapper|collections\.abc\.Callable\[\[\]'), ('py:meth', '__ae(nter|xit)__|acquire|release|wait'), ('py:class', 'ty_extensions.JustFloat')] # cSpell:disable-line
+nitpick_ignore_regex = [('py:(class|obj)', '[APRSTUV]|_ProtocolMeta'), ('py:deco', r'types\.coroutine'), ('py:class', r'_typeshed\..*|[a-z]*\.Future|TypeForm|tuple\[\]|P\.(kw)?args|tyx\..*|Abstract(Async)?ContextManager|(types\.)?(Coroutine|Frame|Function|(Async)?Generator)Type|Ellipsis|Buffer|TextIOWrapper|collections\.abc\.Callable\[\[\]'), ('py:meth', '__ae(nter|xit)__|acquire|release|wait'), ('py:class', 'ty_extensions.JustFloat')] # cSpell:disable-line
 nitpicky = True
 rst_epilog = '.. _cURL: https://curl.se\n.. _ruff: https://docs.astral.sh/ruff\n.. _ty: https://docs.astral.sh/ty\n.. _uv: https://docs.astral.sh/uv\n.. _gh: https://cli.github.com'
 suppress_warnings = ['autoapi.python_import_resolution']
