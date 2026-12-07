@@ -34,7 +34,7 @@ jobs:
     - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
     - run: bunx markdownlint-cli2
     - run: bunx cspell .
-    - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd
+    - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1
     - run: .venv/bin/pytest -vv --no-local-badge --tb long --cov-report xml
     - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
       with:
