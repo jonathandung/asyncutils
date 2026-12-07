@@ -5,13 +5,12 @@ from threading import Lock as TLock
 from threading import Thread
 from time import monotonic
 from asyncutils._internal.helpers import LoopMixinBase, fullname, subscriptable
-from asyncutils._internal.py312 import PriorityQueue
 from asyncutils._internal.submodules import pools_all as __all__
 class AdvancedPool(LoopMixinBase):
     __slots__ = '__ct', '__cur', '__fs', '__kae', '__max', '__min', '__pe', '__q', '__sde', '__sh', '__stt', '__tl', '__wk', 'completed'
     @property
     def __tiebreak(self): return next(self.__ct)
-    def __init__(self, max_workers=None, min_workers=None, *, qsize=0, kill_at_exit=False): super().__init__(); C = A.getcontext(); self.__ct, self.__tl, self.__max, self.__q, self.__wk, self.__fs, self.__pe, self.__sde, self.__sh, self.__stt, self.completed, self.__kae, self.__cur, self.__min = count(), TLock(), C.ADVANCED_POOL_DEFAULT_MAX_WORKERS if max_workers is None else max_workers, PriorityQueue(qsize), set(), set(), 0, I.Event(), False, monotonic(), 0, kill_at_exit, 0, C.ADVANCED_POOL_DEFAULT_MIN_WORKERS if min_workers is None else min_workers
+    def __init__(self, max_workers=None, min_workers=None, *, qsize=0, kill_at_exit=False): super().__init__(); C = A.getcontext(); self.__ct, self.__tl, self.__max, self.__q, self.__wk, self.__fs, self.__pe, self.__sde, self.__sh, self.__stt, self.completed, self.__kae, self.__cur, self.__min = count(), TLock(), C.ADVANCED_POOL_DEFAULT_MAX_WORKERS if max_workers is None else max_workers, I.PriorityQueue(qsize), set(), set(), 0, I.Event(), False, monotonic(), 0, kill_at_exit, 0, C.ADVANCED_POOL_DEFAULT_MIN_WORKERS if min_workers is None else min_workers
     def __repr__(self): return f'{fullname(self)}({self.__max}, {self.__min}, qsize={self.__q.maxsize}, kill_at_exit={self.__kae})'
     def __ts_get(self): return self.__q.get()
     def __ts_task_done(self): self.loop.call_soon_threadsafe(self.__q.task_done)

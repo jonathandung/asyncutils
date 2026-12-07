@@ -1,8 +1,8 @@
 from asyncio import create_task, gather, sleep
 from functools import partial
-from itertools import count
+from itertools import count as _count
 from pytest import raises
-from asyncutils import count as acount, amap, arange, vecs_eq
+from asyncutils import count, amap, arange, vecs_eq
 from asyncutils.config import _randinst
 from asyncutils.func import *
 from tests.conftest import mk
@@ -14,8 +14,8 @@ async def test_areduce():
     assert await areduce(lambda *_: True, (), None, await_=False) is None
 @mk
 async def test_aiter_from_f():
-    assert [i async for i in aiter_from_f(to_async(count().__next__), 10)] == list(range(10))
-    f = acount(2, 2).__anext__
+    assert [i async for i in aiter_from_f(to_async(_count().__next__), 10)] == list(range(10))
+    f = count(2, 2).__anext__
     assert await vecs_eq(aiter_from_f(f, 10), range(2, 9, 2))
     assert await vecs_eq(aiter_from_f(f, 20, yield_sentinel=True), range(12, 21, 2))
 @mk

@@ -3,8 +3,7 @@
 from asyncio import AbstractEventLoop, Task
 from collections.abc import Awaitable, Callable
 from enum import IntEnum
-from typing import Any, ClassVar, Literal, final
-from typing_extensions import TypeIs
+from typing import Any, ClassVar, Literal, TypeIs, final
 from ._internal.prots import AsyncLockLike
 import abc
 __all__ = 'ForceResult', 'Locksmith', 'LocksmithBase', 'RecognitionResult', 'succeeded'

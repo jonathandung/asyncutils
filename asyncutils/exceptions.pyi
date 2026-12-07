@@ -1,10 +1,9 @@
 '''Exception handling utilities and exception classes used by this module.'''
 from collections.abc import Callable, Iterable
 from types import AsyncGeneratorType, GeneratorType, TracebackType
-from typing import Any, Final, Literal, NoReturn, Self, final, overload
+from typing import Any, Final, Literal, NoReturn, Self, TypeIs, final, overload
 from weakref import ref
 from ty_extensions import Not
-from typing_extensions import TypeIs
 from ._internal.prots import AsyncLockLike, CanExcept, ExceptionWrapper, ExcType, Middleware, NonGroupExc, QueueProtocolBase
 from .channels import EventBus
 from .locksmiths import LocksmithBase

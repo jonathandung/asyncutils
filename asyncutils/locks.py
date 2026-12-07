@@ -104,29 +104,29 @@ class KeyedCondition(LoopMixinBase, A.LockMixin):
         return l
 @subscriptable
 class MultiCountDownLatch:
-    __slots__ = '__cd', '__cts'
-    def __init__(self, counts): self.__cd, self.__cts = KeyedCondition(), {k: v for k, v in counts.items() if v > 0}
-    def _count_down_lock_held(self, key, strict):
-        if (c := (d := self.__cts).get(key)) is None:
-            if strict: raise KeyError(f'{fullname(self)}: cannot count down key {key!r} further')
+    __slots__ = '__cd', '__cs'
+    def __init__(self, counts): self.__cd, self.__cs = KeyedCondition(), {k: v for k, v in counts.items() if v > 0}
+    def _count_down_lock_held(self, k, s):
+        if (c := (d := self.__cs).get(k)) is None:
+            if s: raise KeyError(f'{fullname(self)}: cannot count down key {k!r} further')
             return
-        if c > 1: d[key] = c-1
-        else: del d[key]
-        if c == 1: self.__cd.notify_all(key)
+        if c > 1: d[k] = c-1
+        else: del d[k]
+        if c == 1: self.__cd.notify_all(k)
     async def count_down(self, key, strict=False):
         async with self.__cd: self._count_down_lock_held(key, strict)
     async def count_down_all(self):
         f = self._count_down_lock_held
         async with self.__cd:
-            for key in self.__cts: f(key, True)
+            for key in tuple(self.__cs): f(key, True)
     async def wait(self, key, strict=False):
-        if key in self.__cts:
-            async with (C := self.__cd): await C.wait(key)
-        elif strict: raise KeyError(f'{fullname(self)}: no count for key {key!r}')
+        async with (C := self.__cd):
+            if key not in (c := self.__cs) and strict: raise KeyError(f'{fullname(self)}: no count for key {key!r}')
+            while key in c: await C.wait(key)
     async def wait_all(self, timeout=None):
         async with (C := self.__cd): await C.wait_all(timeout)
     @property
-    def broken(self): return not self.__cts
+    def completed(self): return not self.__cs
 class RLock(A.LockWithOwnerMixin):
     __slots__ = '__c', '__l', '__o'
     def __init__(self, lock=None): self.__c, self.__o, self.__l = 0, None, lock or I.Lock()
@@ -144,18 +144,18 @@ class RLock(A.LockWithOwnerMixin):
     @property
     def is_owner(self): return self.__o is I.current_task()
 class PriorityLock(LoopMixinBase, A.LockWithOwnerMixin):
-    __slots__ = '__o', '__tiebreak', '__waiters'
-    def __init__(self): super().__init__(); self.__waiters, self.__tiebreak, self.__o = [], 0, None
+    __slots__ = '__o', '__t', '__w'
+    def __init__(self): super().__init__(); self.__w, self.__t, self.__o = [], 0, None
     async def acquire(self, priority=0, timeout=None):
-        heappush(self.__waiters, (priority, self.__tiebreak, F := self.loop.create_future())); self.__tiebreak += 1
+        heappush(self.__w, (priority, self.__t, F := self.loop.create_future())); self.__t += 1
         try:
-            if len(self.__waiters) == 1 and self.__o is None: F.set_result(True)
+            if len(self.__w) == 1 and self.__o is None: F.set_result(True)
             await I.wait_for(F, timeout); self.__o = I.current_task(); return True
         except TimeoutError: return False
         finally:
             if not F.done(): F.cancel()
     def _release(self, raise_=True):
-        self.__o, w = None, self.__waiters
+        self.__o, w = None, self.__w
         while w:
             if not (F := heappop(w)[-1]).done(): return F.set_result(True)
         if raise_: raise RuntimeError(f'{fullname(self)}: release called too many times')

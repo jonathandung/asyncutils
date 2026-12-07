@@ -61,7 +61,6 @@ def test_write_literal_writes_raw(proto, transp):
     proto.write_literal(b'raw')
     assert bytes(transp.written) == b'raw'
 @mk
-@pytest.mark.skipif('sys.version_info < (3, 13)')
 async def test_write_line_with_backpressure_drains_first(proto, transp):
     proto.connection_made(transp)
     proto.pause_writing()

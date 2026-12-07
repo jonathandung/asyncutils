@@ -5,7 +5,7 @@ from collections import defaultdict, deque, namedtuple
 from itertools import count, repeat, starmap
 from sys import addaudithook, audit
 from time import monotonic
-from asyncutils._internal import helpers as H, log as L, patch as P, py312 as C
+from asyncutils._internal import helpers as H, log as L, patch as P
 from asyncutils._internal.submodules import channels_all as __all__
 from asyncutils.constants import _NO_DEFAULT
 @H.subscriptable # ruff: ignore[too-many-public-methods]
@@ -45,18 +45,18 @@ class Observable(H.LoopMixinBase):
         if self.__q is None: return
         while True:
             try: await self._notify_helper(*self.__q.get_nowait())
-            except (I.QueueEmpty, C.QueueShutDown): break
+            except (I.QueueEmpty, I.QueueShutDown): break
     async def handle_unsubscriptions(self):
         async with self.__l: self.__d -= (s := self.__r); s.clear()
     async def _notify_helper(self, r, a, k): await I.gather(*(self.make(obs(*a, **k)) for obs in self.__d.copy()), return_exceptions=r)
-    def __init__(self, init_observers=(), maxsize=0): audit('asyncutils.channels.Observable', maxsize); self.__d, self.__l, self.__r, self.__q, self.__e = set(init_observers), I.Lock(), set(), None if maxsize is None else C.Queue(maxsize), I.Event()
+    def __init__(self, init_observers=(), maxsize=0): audit('asyncutils.channels.Observable', maxsize); self.__d, self.__l, self.__r, self.__q, self.__e = set(init_observers), I.Lock(), set(), None if maxsize is None else I.Queue(maxsize), I.Event()
     def __iter__(self): yield from self.__d
     async def __aenter__(self): self.__e.set(); return self
     async def __aexit__(self, /, *_): await I.gather(self.handle_notifications(), self.handle_unsubscriptions())
     def start_accumulation(self): return self.restart_accumulation() or True if self.__q is None else False
     async def restart_accumulation(self, flush=True):
         if flush: await self.handle_notifications()
-        self.__q = C.Queue()
+        self.__q = I.Queue()
     def subscribe_nowait(self, observer): self.__d.add(observer); return partial(self.unsubscribe_nowait, observer)
     def unsubscribe_eventually(self, observer, asap=True):
         if asap and self.__e.is_set(): self.unsubscribe_nowait(observer)
@@ -117,7 +117,7 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
         if max_concurrent is None: max_concurrent = A.getcontext().EVENT_BUS_DEFAULT_MAX_CONCURRENT
         def auditor(*a, f=self.is_auditing, _=self.sync_start_publish):
             if f(): _(*a)
-        audit('asyncutils.channels.EventBus', name, id(self)); self.auditor, self.__sub, self.__pd, self.__mw, self.__pub, self.name, self.__lo, self.__au, self.__hd, self.__sem, self.__sd, self.__tr, self.stream_queue, s[None] = auditor, (s := defaultdict(WeakSet)), defaultdict(int), [], set(), f'{type(self).__name__} {name or f'#{__class__.__inc_cnt()}'}', I.Lock(), False, handler or self._default_handler, I.Semaphore(max_concurrent), False, tracking_stats, C.Queue(A.getcontext().EVENT_BUS_STREAM_DEFAULT_BUFFER_SIZE if evs_bufsize is None else evs_bufsize), WeakSet()
+        audit('asyncutils.channels.EventBus', name, id(self)); self.auditor, self.__sub, self.__pd, self.__mw, self.__pub, self.name, self.__lo, self.__au, self.__hd, self.__sem, self.__sd, self.__tr, self.stream_queue, s[None] = auditor, (s := defaultdict(WeakSet)), defaultdict(int), [], set(), f'{type(self).__name__} {name or f'#{__class__.__inc_cnt()}'}', I.Lock(), False, handler or self._default_handler, I.Semaphore(max_concurrent), False, tracking_stats, I.Queue(A.getcontext().EVENT_BUS_STREAM_DEFAULT_BUFFER_SIZE if evs_bufsize is None else evs_bufsize), WeakSet()
     def _default_handler(self, e): L.error('Error occurred in callback of %s', self.name, exc_info=e)
     def __repr__(self): return self.name
     def raise_for_shutdown(self):
@@ -213,7 +213,7 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
     async def feed_event(self, *d, timeout=None):
         if (q := self.stream_queue).full(): L.warning('%s: event stream buffer full', self.name)
         try: await I.wait_for(q.put(d[0] if len(d) == 1 else d), timeout)
-        except C.QueueShutDown: L.info('%s: event stream is closing', self.name, exc_info=True)
+        except I.QueueShutDown: L.info('%s: event stream is closing', self.name, exc_info=True)
         except TimeoutError:
             if q.full(): L.warning('%s: event stream data lost', self.name, exc_info=True); q.get_nowait(); q.put_nowait(d)
     async def event_stream(self, event_type=None, *, timeout=_NO_DEFAULT, item_timeout=_NO_DEFAULT):
@@ -223,7 +223,7 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
         if item_timeout is _NO_DEFAULT: item_timeout = A.getcontext().EVENT_BUS_STREAM_DEFAULT_ITEM_TIMEOUT
         try:
             while True: yield await I.wait_for(g(), item_timeout)
-        except C.QueueShutDown: L.info('%s: event stream has been shut down', self.name, exc_info=True)
+        except I.QueueShutDown: L.info('%s: event stream has been shut down', self.name, exc_info=True)
         except TimeoutError: L.exception('%s: event stream is stopping because of timeout in waiting for item', self.name)
         finally: F.set_result(None); await t
     async def shutdown(self, immediate=False, *, timeout=None, preserve_stats=False):

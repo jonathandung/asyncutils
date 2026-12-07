@@ -1,6 +1,5 @@
-from asyncio import QueueEmpty, QueueFull, create_task, sleep
+from asyncio import QueueEmpty, QueueFull, QueueShutDown, create_task, sleep
 from pytest import fixture, raises
-from asyncutils._internal.py312 import QueueShutDown
 from asyncutils.config import _randinst
 from asyncutils.exceptions import *
 from asyncutils.queues import *

@@ -1,10 +1,10 @@
 from sphinx.directives.code import CodeBlock
-def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.0')): app.add_config_value('py313', __import__('sys').version_info >= (3, 13), 'env', 'whether to include parts of documentation that only apply to Python >=3.13'); app.add_directive('sub-code-block', type('SubCodeBlock', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
+def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.0')): app.add_directive('sub-code-block', type('SubCodeBlock', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
 project = 'asyncutils'
 author = 'Jonathan Dung'
 autoapi_dirs = [f'../../{project}']
 autoapi_file_patterns = ['*.pyi']
-autoapi_ignore = ['*/_internal/compat.pyi', '*/_internal/initialize.pyi', '*/_internal/log.pyi', '*/_internal/py312.pyi', '*/_internal/py313.pyi', '*/_internal/running_console.pyi', '*/_internal/submodules.pyi']
+autoapi_ignore = ['*/_internal/compat.pyi', '*/_internal/initialize.pyi', '*/_internal/log.pyi', '*/_internal/py313.pyi', '*/_internal/running_console.pyi', '*/_internal/submodules.pyi']
 autoapi_keep_files = True
 autoapi_member_order = 'groupwise'
 autoapi_options = ['members', 'undoc-members', 'private-members', 'show-inheritance', 'show-module-summary', 'special-members']
@@ -13,7 +13,7 @@ autoapi_root = 'api'
 copybutton_exclude = '.linenos, .gp, .go'
 copybutton_prompt_text = '>>> '
 copyright = '2026 Jonathan Dung'
-extensions = ['autoapi.extension', 'myst_parser', 'notfound.extension', 'sphinx_copybutton', 'sphinx.ext.ifconfig', 'sphinx.ext.intersphinx', 'sphinx.ext.viewcode']
+extensions = ['autoapi.extension', 'myst_parser', 'notfound.extension', 'sphinx_copybutton', 'sphinx.ext.intersphinx', 'sphinx.ext.viewcode']
 if __import__('os').getenv('READTHEDOCS') == 'True':
     html_theme = 'furo'
     html_theme_options = {'top_of_page_buttons': ['edit', 'view'], 'source_repository': f'https://github.com/jonathandung/{project}', 'source_branch': 'main', 'source_directory': 'docs/source/'}

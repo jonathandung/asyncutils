@@ -34,7 +34,7 @@ Takes pride in:
 
 ## Setup
 
-Make sure you have CPython 3.12 or above. GraalPy 25.0 or above is also acceptable.
+Make sure you have CPython 3.13 or above. GraalPy 25.3 or above is also acceptable.
 CPython free-threaded and debug builds are also supported.
 
 No setup is needed after installation. See the

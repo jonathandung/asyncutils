@@ -1,8 +1,6 @@
-from asyncio import QueueEmpty, QueueFull, create_task, sleep
 from io import StringIO
 from pytest import mark, raises
 from asyncutils import _internal as mod
-from tests.conftest import mk
 def test_helpers():
     helpers = mod.helpers
     for _ in helpers.filter_out(None, True, False): assert isinstance(_, bool)
@@ -44,43 +42,6 @@ def test_patch():
     assert f.__text_signature__ == '($self, exc_typ, exc_val, exc_tb, /)' # ty: ignore[missing-attribute]
     patch.patch_classmethod_signatures((f, ''))
     assert f.__text_signature__ == '($cls)' # ty: ignore[missing-attribute]
-@mark.skipif('sys.version_info >= (3, 13)')
-@mk
-async def test_py312():
-    Q = (m := mod.py312).Queue(2)
-    await Q.put(0)
-    await Q.put(1)
-    assert Q.full()
-    with raises(QueueFull): Q.put_nowait(-1)
-    t = create_task(Q.put(2))
-    assert await Q.get() == 0
-    assert Q.get_nowait() == 1
-    await sleep(0)
-    assert t.done()
-    assert await Q.get() == 2
-    t = create_task(Q.get())
-    Q.put_nowait(3)
-    Q.task_done()
-    await sleep(0)
-    assert t.done()
-    assert t.result() == 3
-    assert Q.empty()
-    with raises(QueueEmpty): Q.get_nowait()
-    Q.shutdown()
-    with raises(m.QueueShutDown): Q.put_nowait(-2)
-    with raises(m.QueueShutDown): await Q.put(-3)
-    with raises(m.QueueShutDown): Q.get_nowait()
-    with raises(m.QueueShutDown): await Q.get()
-    t = create_task(Q.join())
-    Q.task_done()
-    await sleep(0)
-    assert not t.done()
-    Q.task_done()
-    Q.shutdown(True)
-    Q.task_done()
-    await sleep(0)
-    assert t.done()
-    with raises(ValueError, match=r'task_done\(\) called too many times'): Q.task_done()
 @mark.skipif('sys.version_info >= (3, 14)')
 def test_py313():
     m = mod.py313

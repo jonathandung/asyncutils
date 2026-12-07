@@ -63,7 +63,7 @@ class MultiCountDownLatch[T: Hashable]:
     async def wait(self, key: T, strict: bool=...) -> None: '''Wait for the latch with the given key to reach zero. If ``strict`` is ``True`` and the key doesn't exist, :exc:`KeyError` is raised.'''
     async def wait_all(self, timeout: float|None=...) -> None: '''Wait until the count of all latches reach zero.'''
     @property
-    def broken(self) -> bool: '''If this returns ``True``, it means that :meth:`wait_all` will return immediately.'''
+    def completed(self) -> bool: '''If this returns ``True``, it means that :meth:`wait_all` will return immediately.'''
 class RLock(LockWithOwnerMixin[None]):
     '''An async re-entrant lock.'''
     def __init__(self, lock: AsyncContextManager[Any]|None=...): ...

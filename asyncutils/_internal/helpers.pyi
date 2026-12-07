@@ -2,9 +2,8 @@
 from asyncio import AbstractEventLoop, Task
 from collections.abc import Awaitable, Callable
 from types import GeneratorType, ModuleType
-from typing import Any, overload
+from typing import Any, TypeIs, overload
 from ty_extensions import Not
-from typing_extensions import TypeIs
 from ..config import Executor
 from .prots import CanClearAndCopy, Subscriptable
 def filter_out(*a: object, s: object=...) -> GeneratorType[Any]: '''Yield items in the positional arguments not identical to the sentinel ``s``, or ``None`` by default.'''

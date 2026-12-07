@@ -89,9 +89,6 @@ def password_queue(*, maxsize: int=..., protect_get: Literal[True], protect_put:
       the passwords used by the queue, from the memory address of the returned object alone, or worse still, access and modify the internal data
       structure that stores the items directly. Doing so is left as an exercise for the reader. Put more bluntly, the password protection offered is
       purely cosmetic.
-    .. note::
-      The excessive amount of overloads here cannot be helped due to accurate typing needs. When we drop support for Python 3.12, type parameters
-      here can use default values and this number will be cut in half.
     '''
 class PotentQueueBase[T](Queue[T], LoopMixinBase, ABC):
     '''A base class for queues with much more methods, async- and sync-compatible.'''

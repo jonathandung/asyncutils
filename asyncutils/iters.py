@@ -6,7 +6,7 @@ from itertools import count as _count, repeat
 from sys import audit, maxsize
 from time import monotonic
 from asyncutils import aenumerate, getcontext, iter_to_agen
-from asyncutils._internal import compat as C, helpers as H, patch as P, py312 as Z
+from asyncutils._internal import compat as C, helpers as H, patch as P
 from asyncutils._internal.submodules import iters_all as __all__
 from asyncutils.config import _randinst
 from asyncutils.constants import _NO_DEFAULT
@@ -33,7 +33,7 @@ def _ap(*_, f=_ao): return B.gather(*map(f, *_))
 class BaseConsumer:
     __slots__ = '_q',
     def __init_subclass__(cls, /, *, m): cls._m = m
-    def __init__(self): self._q = Z.Queue(self._m)
+    def __init__(self): self._q = B.Queue(self._m)
     def close(self): self._q.shutdown()
     __aiter__ = _id
 class FakeConsumer:
@@ -63,7 +63,7 @@ def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff
                             for q in Q: q._q.shutdown()
                             raise
             try: r = await s.get()
-            except Z.QueueShutDown: raise StopAsyncIteration from None
+            except B.QueueShutDown: raise StopAsyncIteration from None
             if r is x: raise StopAsyncIteration
             if p: A.raise_for(r)
             return r
@@ -102,7 +102,7 @@ async def aloops(n, i=1024):
         await A.yield_to_event_loop
     for _ in repeat(None, n): yield
 async def merge(*I, reverse=False, maxqsize=None, _=lambda p: lambda i: aconsume(amap(p, i, await_=True))):
-    audit('asyncutils.iters.merge', I); p, g, l, a = (q := (Z.LifoQueue if reverse else Z.Queue)(getcontext().MERGE_DEFAULT_MAX_QSIZE if maxqsize is None else maxqsize)).put, q.get, H.get_loop_and_set(), object()
+    audit('asyncutils.iters.merge', I); p, g, l, a = (q := (B.LifoQueue if reverse else B.Queue)(getcontext().MERGE_DEFAULT_MAX_QSIZE if maxqsize is None else maxqsize)).put, q.get, H.get_loop_and_set(), object()
     async def close():
         await B.gather(*map(_(p), I))
         if not reverse: await p(a)
@@ -232,7 +232,7 @@ async def _bc(g, d, f, t, c, /):
         yield await g(); d()
         if c() > x: await f(); x = t+c()
 def buffer(it, maxsize=0, *, timeout_get=None, timeout_put=None, cooldown=0.0, _=_bc):
-    q = Z.Queue(maxsize)
+    q = B.Queue(maxsize)
     async def cons():
         try:
             async for i in _(q.get, q.task_done, B.sleep.__get__(cooldown), float('inf') if timeout_get is None else timeout_get, monotonic): yield i

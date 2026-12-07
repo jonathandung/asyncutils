@@ -2,11 +2,11 @@ import asyncio, pytest
 from functools import partial
 from asyncutils import safe_cancel
 from asyncutils.futures import *
-from tests.conftest import mk
+from tests.conftest import mk, sw
 def dummy(): return asyncio.sleep(0, 42)
 async def dummy2(fut): fut.set_exception(ValueError('foo'))
 @mk
-@pytest.mark.skipif('sys.version_info < (3, 13) and sys.platform == "win32"')
+@sw
 async def test_time_aware():
     t1 = TimeAwareTask(dummy())
     t2 = TimeAwareTask(dummy())

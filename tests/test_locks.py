@@ -7,13 +7,13 @@ async def test_cond():
     cond = KeyedCondition[str]()
     async with cond:
         task = create_task(cond.wait('a'))
-        await sleep(0.01)
+        await sleep(0.005)
         assert not task.done()
         cond.notify('a', 2)
         await sleep(0.01)
         assert task.done()
         task = gather(cond.wait('b'), cond.wait('b'))
-        await sleep(0.01)
+        await sleep(0.005)
         cond.notify('b', 3)
         assert await task == [None, None]
         cond.notify('c')
@@ -22,6 +22,7 @@ async def test_cond():
         await cond.wait_all()
 @mk
 async def test_latch():
+    assert MultiCountDownLatch({}).completed
     latch = MultiCountDownLatch[str]({'a': 1, 'b': 2, 'c': 3})
     await latch.count_down('c', strict=True)
     await latch.count_down('a')
@@ -34,4 +35,4 @@ async def test_latch():
     await latch.wait('b')
     await latch.count_down('c')
     await latch.wait_all()
-    assert latch.broken
+    assert latch.completed

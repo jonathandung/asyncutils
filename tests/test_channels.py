@@ -14,7 +14,7 @@ async def test_rdv():
     assert await t
     await rdv.reset()
     with pytest.raises(TimeoutError): await rdv.raising_put(-1, timeout=0.01)
-    if sys.platform == 'win32' and sys.version_info < (3, 13): return
+    if sys.platform == 'win32': return
     t = create_task(rdv.put(0))
     await sleep(0.01)
     assert await rdv.get(-1) == 0

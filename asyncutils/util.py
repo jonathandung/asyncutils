@@ -4,8 +4,6 @@ from functools import partial, wraps
 from sys import audit, exc_info
 from asyncutils._internal.patch import patch_function_signatures
 from asyncutils._internal.submodules import util_all as __all__
-TYPE_CHECKING = False
-if TYPE_CHECKING: from typing import Any
 def avalify(v):
     async def g(*a, **k): return v # ruff: ignore[unused-async, unused-function-argument]
     return g
@@ -39,20 +37,19 @@ async def safe_cancel(t, /):
     try: await F
     finally: t.remove_done_callback(f)
 class DualContextManager:
-    __slots__ = '_aentered', '_ce', '_entered', '_gen', '_st', '_ue'
-    _gen: Any
-    def __init__(self, /, *_): self._gen, self._ce, self._ue, self._st = _; self._entered = self._aentered = False
+    __slots__ = '__ae', '__ce', '__gn', '__se', '__st', '__ux'
+    def __init__(self, /, *_): self.__gn, self.__ce, self.__ux, self.__st = _; self.__se = self.__ae = False
     def __enter__(self):
-        if self._aentered: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager already entered asynchronously')
-        if self._entered: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager already entered')
-        try: self._gen = g = A.aiter_to_gen(self._gen, strict=self._st, use_futures=True); self._entered = True; return next(g)
+        if self.__ae: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager already entered asynchronously')
+        if self.__se: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager already entered')
+        try: self.__gn = g = A.aiter_to_gen(self.__gn, strict=self.__st, use_futures=True); self.__se = True; return next(g)
         except StopIteration: raise RuntimeError("asyncutils.util.dualcontextmanager: generator didn't yield") from None
     def __exit__(self, t, v, b, /):
-        if self._aentered: raise RuntimeError('asyncutils.util.dualcontextmanager: cannot exit async context manager synchronously')
-        if not self._entered: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager was never entered')
-        g = self._gen
+        if self.__ae: raise RuntimeError('asyncutils.util.dualcontextmanager: cannot exit async context manager synchronously')
+        if not self.__se: raise RuntimeError('asyncutils.util.dualcontextmanager: context manager was never entered')
+        g = self.__gn
         if t is None:
-            try: next(g)
+            try: next(g) # ty: ignore[invalid-argument-type]
             except StopIteration: return False
             try: raise RuntimeError("asyncutils.util.dualcontextmanager: generator didn't stop")
             finally: g.close()
@@ -66,16 +63,16 @@ class DualContextManager:
         try: raise RuntimeError("asyncutils.util.dualcontextmanager: generator didn't stop after throw")
         finally: g.close()
     def __aenter__(self):
-        if self._aentered: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager already entered')
-        if self._entered: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager already entered synchronously')
-        try: self._gen = g = A.iter_to_agen(self._gen, strict=self._st, use_existing_executor=self._ue, create_executor=self._ce); self._aentered = True; return anext(g)
+        if self.__ae: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager already entered')
+        if self.__se: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager already entered synchronously')
+        try: self.__gn = g = A.iter_to_agen(self.__gn, strict=self.__st, use_existing_executor=self.__ux, create_executor=self.__ce); self.__ae = True; return anext(g)
         except StopAsyncIteration: raise RuntimeError("asyncutils.util.dualcontextmanager: async generator didn't yield") from None
     async def __aexit__(self, t, v, b, /):
-        if self._entered: raise RuntimeError('asyncutils.util.dualcontextmanager: cannot exit sync context manager asynchronously')
-        if not self._aentered: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager was never entered')
-        g = self._gen
+        if self.__se: raise RuntimeError('asyncutils.util.dualcontextmanager: cannot exit sync context manager asynchronously')
+        if not self.__ae: raise RuntimeError('asyncutils.util.dualcontextmanager: async context manager was never entered')
+        g = self.__gn
         if t is None:
-            try: await anext(g)
+            try: await anext(g) # ty: ignore[invalid-argument-type]
             except StopAsyncIteration: return False
             try: raise RuntimeError("asyncutils.util.dualcontextmanager: async generator didn't stop")
             finally: await g.aclose()

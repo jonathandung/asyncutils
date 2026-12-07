@@ -15,7 +15,7 @@ if not C.basic_repl:
 _s = object()
 _f = '',
 class ConsoleBase(B, metaclass=abc.ABCMeta):
-    LOCALS_HANDLERS, interrupt_hooks, memory_error_hooks, disallow_subclass_msg = __import__('collections').ChainMap(), (), (lambda self, f=getattr(S, '_clear_type_cache' if S.version_info < (3, 13) else '_clear_internal_caches', None) if S.version_info < (3, 16) else None, g=__import__('gc').collect, d=log.debug: (None if f is None else f()) or self.write('MemoryError\n') or d('Emergency garbage collection after MemoryError: %s objects collected in total', g()),), 'cannot subclass %s'; default_local_exit = _unsubclassable = False
+    LOCALS_HANDLERS, interrupt_hooks, memory_error_hooks, disallow_subclass_msg = __import__('collections').ChainMap(), (), (lambda self, f=getattr(S, '_clear_internal_caches', None) if S.version_info < (3, 16) else None, g=__import__('gc').collect, d=log.debug: (None if f is None else f()) or self.write('MemoryError\n') or d('Emergency garbage collection after MemoryError: %s objects collected in total', g()),), 'cannot subclass %s'; default_local_exit = _unsubclassable = False
     if C.basic_repl: CAN_USE_PYREPL, STATEMENT_FAILED = False, None # pragma: no cover
     else: from _pyrepl.main import CAN_USE_PYREPL # ty: ignore[import-not-found]
     def __init__(self, mod=None, modname=None, *, context_factory=__import__('contextvars').copy_context, _f=_f, _s=_s, _m='cannot %s event loop within REPL', g=globals().get, _={'__cached__': 'cached', '__file__': 'origin', '__package__': 'parent', '__loader__': 'submodule_search_locations'}, _r=E.raise_exc): # ruff: ignore[mutable-argument-default]
@@ -28,8 +28,8 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
         def s(p=None, /, _=l.stop):
             if p is not _s: raise RuntimeError(_m%'stop')
             l.call_soon_threadsafe(_) # ty: ignore[invalid-argument-type]
-        l.close, l.stop, self._internal_is_running, self.memory_errors, self._loop, self.context, self.exc, self._fut, (d := {})[modname] = c, s, False, 0, l, context_factory(), None, None, mod; super().__init__(d, '<stdin>', **({'local_exit': self.default_local_exit} if (v := S.version_info) >= (3, 13) else {})); self.compile.compiler.flags |= 0x2000; d.update(__name__='__main__', __doc__='A console with top-level await support, much like the asyncio REPL, and some preloaded names.', __spec__=__spec__, __annotations__={}, __builtins__=__builtins__)
-        if v >= (3, 14): d['__annotate__'] = g('__annotate__')
+        l.close, l.stop, self._internal_is_running, self.memory_errors, self._loop, self.context, self.exc, self._fut, (d := {})[modname] = c, s, False, 0, l, context_factory(), None, None, mod; super().__init__(d, '<stdin>', local_exit=self.default_local_exit); self.compile.compiler.flags |= 0x2000; d.update(__name__='__main__', __doc__='A console with top-level await support, much like the asyncio REPL, and some preloaded names.', __spec__=__spec__, __annotations__={}, __builtins__=__builtins__)
+        if (v := S.version_info) >= (3, 14): d['__annotate__'] = g('__annotate__')
         if v < (3, 15):
             for k in _: d[k] = g(k)
         if callable(h := self.LOCALS_HANDLERS.get(modname)): h(d)

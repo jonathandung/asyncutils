@@ -149,15 +149,16 @@ class DynamicThrottle:
     '''
     def __init__(self, init_rate: float, min_rate: float=..., max_rate: float=..., window: int|None=..., *, ubound: float|None=..., lbound: float|None=..., ufactor: float|None=..., lfactor: float|None=..., jitter: float|None=..., timer: Timer=..., rand: Callable[[float], float]=...):
         '''
-        * ``init_rate`` (required): The initial rate in calls per second.
+        All arguments beside ``init_rate``, the initial rate in calls per second, are optional.
+
         * ``min_rate``: The minimum rate; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_MIN_RATE`.
         * ``max_rate``: The maximum rate; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_MAX_RATE`.
         * ``window``: Number of calls, successful or unsuccessful, after which the rate is automatically adjusted; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_WINDOW`.
-        * ``ubound``: Lower bound of the ratio (successes: total calls) such that the rate is multiplied by ``ufactor`` (default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_UFACTOR`) and clamped to ``min_rate`` and ``max_rate``; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_UBOUND`.
+        * ``ubound``: Lower bound of the ratio of successes to total calls such that the rate is multiplied by ``ufactor`` (default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_UFACTOR`) and clamped to ``min_rate`` and ``max_rate``; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_UBOUND`.
         * ``lbound``: Upper bound of the above ratio such that the rate is multiplied by ``lfactor`` (default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_LFACTOR`) and clamped similarly; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_LBOUND`.
         * ``jitter``: The jitter in calculation of the wait time before the context can enter; default :const:`~asyncutils.context.Context.DYNAMIC_THROTTLE_DEFAULT_JITTER`.
         * ``timer``: Function to return current time as a float.
-        * ``rand``: Function that takes a float (the jitter) and returns a random number within the interval ``jitter`` and ``-jitter``.
+        * ``rand``: Function that takes the jitter as a float and returns a random number within the interval ``jitter`` and ``-jitter``.
         '''
     async def __aenter__(self) -> None: '''Wait for the time as computed by the throttler, with some jitter applied, to pass, such that the rate is maintained.'''
     @overload

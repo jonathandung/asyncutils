@@ -1,5 +1,4 @@
 '''Implementation of an :class:`interactive async console base class <ConsoleBase>`, as well as an :class:`AsyncUtilsConsole` class derived from it.'''
-import sys
 from abc import ABC, abstractmethod
 from code import InteractiveConsole
 from collections import ChainMap
@@ -16,14 +15,10 @@ class ConsoleBase(InteractiveConsole, ABC):
     '''A %-formattable string representing the template of the banner to be shown when the console starts.'''
     NAME: ClassVar[str]
     '''The name of the module implementing this console, detected from the class name if the keyword argument ``name`` is not provided to the subclass constructor.'''
-    if sys.version_info >= (3, 13):
-        CAN_USE_PYREPL: Final[bool]
-        '''Whether :mod:`!_pyrepl` enhancements are available and allowed.'''
-        STATEMENT_FAILED: Final[object]
-        '''This is present iff :class`!_pyrepl.console.InteractiveColoredConsole` is used as the parent of this class.''' # cspell: disable-line
-    else:
-        CAN_USE_PYREPL: Final = False
-        '''PyREPL is only supported on Python 3.13 and above.'''
+    CAN_USE_PYREPL: Final[bool]
+    '''Whether :mod:`!_pyrepl` enhancements are available and allowed.'''
+    STATEMENT_FAILED: Final[object]
+    '''This is present iff :class`!_pyrepl.console.InteractiveColoredConsole` is used as the parent of this class.''' # cspell: disable-line
     LOCALS_HANDLERS: ClassVar[ChainMap[str, Callable[[dict[str, Any]], Any]|None]]
     '''
     | Maps module names to a function taking locals of a console of the corresponding type. The return value is discarded.

@@ -124,7 +124,7 @@ async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, 
     # ruff: disable[yield-in-context-manager-in-async-generator]
     audit('asyncutils.base.iter_to_agen', a(it))
     if type(it) in Z.s:
-        for i in batched(it, d):
+        for i in batched(it, d, strict=False):
             for _ in i: yield _
             await A.yield_to_event_loop
         return

@@ -7,7 +7,7 @@ from collections import deque
 from collections.abc import AsyncGenerator, AsyncIterable, Awaitable, Callable, Hashable, Iterable, Mapping, MutableSequence, Reversible
 from types import AsyncGeneratorType
 from typing import Any, Concatenate, Literal, NamedTuple, Never, SupportsIndex, overload
-from typing_extensions import deprecated
+from warnings import deprecated
 from ._internal.prots import CanExcept, Consumer, CountItem, Diff, EventProtocol, IntCompatible, NoCoalesce, NotNone, Raise, SliceItem, SupportsCopy, SupportsIteration, SupportsMatMul, SupportsRichComparison, SupportsSlicing
 from .iterclasses import AChain
 __all__ = 'FirstMismatch', 'Longer', 'Shorter', 'aaccumulate', 'aadjacent', 'aall', 'aall_equal', 'aall_unique', 'aany', 'aappend', 'aargmax', 'aargmin', 'aargminmax', 'aawgenf2agenf', 'abefore_and_after', 'abfs', 'abrent', 'ac3merge', 'acanonical', 'acat', 'acollapse', 'acombinations', 'acombinations_with_replacement', 'acompress', 'aconsume', 'aconvolve', 'acycle', 'aderangements', 'adfs', 'adft', 'adifference', 'adistinct_permutations', 'adouble_starmap', 'adropuntil', 'adropuntil_exclusive', 'adropwhile', 'adropwhile_exclusive', 'advance_by', 'aevery', 'aevery_other', 'afactor', 'afilter', 'afilterfalse', 'afirst', 'afirstfalse', 'afirstfalse_or_first', 'afirstfalse_or_last', 'afirsttrue', 'afirsttrue_or_first', 'afirsttrue_or_last', 'aflatten', 'aflatten_tensor', 'aforever', 'afreivalds', 'agather', 'agives', 'agroupby', 'agroupby_transform', 'agrouper', 'aguessmax', 'aguessmin', 'aichunked', 'aidft', 'aiequals', 'ailen', 'ainterleave_evenly', 'ainterleave_randomly', 'ainterleave_stopearly', 'aintersend', 'aintersperse', 'aisempty', 'aislice', 'aisprime', 'aiter_idx', 'aiterate', 'aiterexcept', 'alast', 'all_max', 'all_min', 'aloops', 'amap', 'amapif', 'amatmul', 'amatprod', 'amax', 'amerge_sorted_by', 'amin', 'aminmax', 'aminmax_keyed', 'amultifilter', 'amultifilterfalse', 'amultimapif', 'amultistarfilter', 'amultistarfilterfalse', 'amultistarmapif', 'ancycles', 'anth', 'anth_combination', 'anth_combination_with_replacement', 'anth_or_last', 'anth_permutation', 'anth_product', 'aonline_sorter', 'aouter_product', 'apadded', 'apadnone', 'apairwise', 'apartition', 'apermutations', 'apowers', 'apowers_of_two', 'apowerset', 'apowerset_of_sets', 'aprepend', 'aprod', 'aproduct', 'aquantify', 'arandom_combination', 'arandom_combination_with_replacement', 'arandom_derangement', 'arandom_permutation', 'arandom_product', 'arange', 'arepeat', 'arepeat_each', 'arepeat_func', 'arepeat_last', 'areshape', 'areversed', 'aroundrobin', 'aroundrobin2', 'arunlength_decode', 'arunlength_encode', 'arunning_mean', 'arunning_median', 'asample_l', 'asample_weighted', 'asattolo', 'asendstream', 'aserialize', 'aside_effect', 'asieve', 'asliced', 'asorted', 'asplitat', 'aspy', 'astarfilter', 'astarfilterfalse', 'astarmap', 'astarmap_with_kwds', 'asubslices', 'asubstr_indices', 'asubstrings', 'asum', 'asum_of_squares', 'asumprod', 'at_most_one', 'atabulate', 'atabulate_finite', 'atakeuntil', 'atakeuntil_inclusive', 'atakewhile', 'atakewhile_inclusive', 'atranspose', 'atriplewise', 'aunique', 'aunique_everseen', 'aunique_justseen', 'aunique_to_each', 'aunzip', 'awindowed_complete', 'awrap', 'azip', 'azip_offset', 'aziplongest', 'basic_collect', 'batch', 'batch2', 'batch_process', 'buffer', 'circular_shifts', 'cloned', 'coalesce', 'count', 'count_cycle', 'countdown', 'counts', 'decreasing_runs', 'diff_with', 'distribute', 'duplicates', 'empty_agen', 'extract', 'extract_monotonic', 'filter_identical', 'flat_map', 'fmap', 'fmap_parallel', 'fmap_sequential', 'fuse', 'gray_product', 'group_from', 'hamming_dist', 'increasing_runs', 'is_sorted', 'iter_task', 'iterate_with_key', 'locate', 'longest_common_prefix', 'lstrip', 'map_if_else', 'map_on_map', 'map_windows', 'mark_ends', 'mat_vec_mul', 'merge', 'pad_using', 'partial_product', 'partitions', 'polynomial_derivative', 'polynomial_eval', 'polynomial_from_roots', 'product_index', 'rstrip', 'scan', 'sort_together', 'split_when', 'stagger', 'strip', 'tee', 'to_deque', 'to_list', 'to_set', 'to_tuple', 'vecs_eq', 'window', 'wrapf'
@@ -48,8 +48,14 @@ def tee[T](it: SupportsIteration[T], n: int, *, sentinel: T=..., maxqsize: int=.
     | If ``fail_fast`` is ``True`` (default :const:`~asyncutils.context.Context.TEE_DEFAULT_FAIL_FAST`), an exception raised by the source iterable will be propagated as late as possible; that is, only when the caller gets to that point. Slower consumers are not immediately affected.
     | Otherwise, :exc:`~asyncio.QueueShutDown` will be propagated to callers waiting on consumers.
     '''
-def adouble_starmap[T](f: Callable[..., T], it: SupportsIteration[Mapping[str, Any]], /) -> AsyncGeneratorType[T]: '''Like :func:`amap`, but the iterables should yield mappings that are unpacked as arguments to the function.'''
-def astarmap_with_kwds[T](f: Callable[..., T], it: SupportsIteration[tuple[Iterable[Any], Mapping[str, Any]]], /) -> AsyncGeneratorType[T]: '''Like :func:`amap`, but the iterable should yield tuples of the form ``(args, kwargs)``, where ``args`` is an iterable of positional arguments and ``kwargs`` is a mapping of keyword arguments.'''
+@overload
+def adouble_starmap[T](f: Callable[..., T], it: SupportsIteration[Mapping[str, Any]], /, await_: Literal[False]=...) -> AsyncGeneratorType[T]: ...
+@overload
+def adouble_starmap[T](f: Callable[..., Awaitable[T]], it: SupportsIteration[Mapping[str, Any]], /, await_: Literal[True]) -> AsyncGeneratorType[T]: '''Like :func:`amap`, but the iterables should yield mappings that are unpacked as arguments to the function.'''
+@overload
+def astarmap_with_kwds[T](f: Callable[..., T], it: SupportsIteration[tuple[Iterable[Any], Mapping[str, Any]]], /, await_: Literal[False]=...) -> AsyncGeneratorType[T]: ...
+@overload
+def astarmap_with_kwds[T](f: Callable[..., Awaitable[T]], it: SupportsIteration[tuple[Iterable[Any], Mapping[str, Any]]], /, await_: Literal[True]) -> AsyncGeneratorType[T]: '''Like :func:`amap`, but the iterable should yield tuples of the form ``(args, kwargs)``, where ``args`` is an iterable of positional arguments and ``kwargs`` is a mapping of keyword arguments.'''
 @overload
 async def aunzip(it: SupportsIteration[tuple[()]]) -> tuple[()]: ...
 @overload
@@ -109,7 +115,7 @@ def aside_effect[T](f: Callable[[T], object], it: SupportsIteration[T], /, size:
     | If ``size`` is specified, the side effect function is applied to batches of that size instead of individual items, but the items are still yielded separately.
     | The ``before`` and ``after`` parameters from :mod:`more_itertools` are not supported; it is straightforward to simply call the functions.
     '''
-def asliced[T: SupportsSlicing[Any]](seq: T, n: int, strict: bool=...) -> AsyncGeneratorType[T]:
+def asliced[T: SupportsSlicing[object]](seq: T, n: int, strict: bool=...) -> AsyncGeneratorType[T]:
     '''
     | Slice a sliceable object ``seq`` (so named because these are usually sequences) and yield slices of the size ``n``, which should be of the same type as ``seq``, from the start to the end.
     | If ``strict`` is ``True``, raise :exc:`ValueError` if the length of any slice is less than ``n`` (should only happen for the last slice unless the :meth:`~object.__getitem__` method is implemented incorrectly).
@@ -406,7 +412,7 @@ async def abrent[T](next_node: Callable[[T], Awaitable[T]], start: T, /) -> tupl
     | Brent's algorithm for cycle detection, assuming that a cycle is indeed present, given a function ``next_node`` returning the next node from the previous.
     | Return a tuple ``(node, la, mu)``, where ``node`` is the first node involved in a cycle, ``mu`` its index (the least number of times ``next_node`` was applied to get ``node``), and ``la`` the cycle length.
 
-    .. note:: ``next_node`` must be deterministic. Also, if no cycle exists, the algorithm hangs indefinitely, so call only on a function that takes its parameters and return values in a finite set.
+    .. note:: ``next_node`` must be deterministic. Also, if no cycle exists, the algorithm hangs indefinitely.
     '''
 async def hamming_dist[T](a: SupportsIteration[T], b: SupportsIteration[T], /, cmpeq: Callable[[T, T], object]=...) -> int: '''Return the Hamming distance between two (async) iterables, using ``cmpeq`` to check for equality if passed.'''
 @overload

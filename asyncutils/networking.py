@@ -5,7 +5,7 @@ ignore_os_and_value_errors = A.IgnoreErrors(OSError, ValueError)
 class LineProtocol(I.Protocol, M.helpers.LoopMixinBase):
     NEWLINE, CARRIAGE_RETURN, _h = __import__('os').linesep.encode(), b'\r', A.ignore_cancellation.combined(I.InvalidStateError),
     __slots__ = '__buf', '__cl', '__dw', '__er', '__es', '__ls', '__pa', 'transport'
-    def __init__(self): audit(M.helpers.fullname(self)); self.__buf, self.__ls = bytearray(), M.py312.Queue(); self.__cl = self.__pa = self.__er = self.__es = False; self.transport = self.__dw = None
+    def __init__(self): audit(M.helpers.fullname(self)); self.__buf, self.__ls = bytearray(), I.Queue(); self.__cl = self.__pa = self.__er = self.__es = False; self.transport = self.__dw = None
     @property
     def connected_transport(self):
         if (t := self.transport) is None: raise ConnectionError('asyncutils.networking.LineProtocol: no transport connected')

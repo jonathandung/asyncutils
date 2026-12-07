@@ -24,10 +24,6 @@ Current version: 1.4.0
 
 - Meet the promise to support all non-EOL Python versions
 
-## [5.0] - 2029-02
-
-- Drop support for Python 3.12 (adapt type parameters with defaults)
-
 ## [6.0] - 2029-10
 
 - Drop support for Python 3.13 (remove `functools.partial` compatibility layer)

@@ -138,3 +138,24 @@ async def test_peek():
     p.prepend(-1)
     assert await p.peek() == -1
     assert await vecs_eq(p, range(-1, 5))
+@mk
+async def test_fmap():
+    assert await fmap((amin, amax), (5, 2, 7, 8, 1)) == [1, 8]
+    assert await vecs_eq(fmap_sequential((amin, amax), (1, 8, 7, 2, 5)), (1, 8))
+    assert await vecs_eq(fmap_parallel((amin, amax), (7, 2, 8, 1, 5)), (1, 8))
+@mk
+async def test_starmap():
+    async def gen1():
+        yield {'a': 1, 'b': 2, 'c': 5}
+        yield {'a': 3, 'b': 4, 'c': 6}
+    async def gen2():
+        yield (3, 4, 6)
+        yield (1, 2, 5)
+    def f(*, a, b, c): return u(a, b, c)
+    async def g(*, a, b, c): return u(c, b, a)
+    def u(a, b, c, /): return a*49+b*7+c
+    async def v(a, b, c, /): return u(c, b, a)
+    assert await vecs_eq(adouble_starmap(f, gen1()), (68, 181))
+    assert await vecs_eq(adouble_starmap(g, gen1(), await_=True), (260, 325))
+    assert await vecs_eq(astarmap(u, gen2()), (181, 68))
+    assert await vecs_eq(astarmap(v, gen2(), await_=True), (325, 260))

@@ -31,16 +31,14 @@ console, and by extension, the command line:
 
   Force coloured output to be disabled; overrides :envvar:`FORCE_COLOR`.
 
-.. ifconfig:: py313
+.. envvar:: PYTHON_BASIC_REPL
 
-  .. envvar:: PYTHON_BASIC_REPL
+  Use the pre-3.13 REPL if set and not empty, even if the newer REPL may be
+  available.
 
-    Use the pre-3.13 REPL if set and not empty, even if the newer REPL may be
-    available.
-
-    .. important::
-      The console will set this variable to "1" when it sees TERM=dumb as long as
-      ``-E`` is not passed to the Python interpreter.
+  .. important::
+    The console will set this variable to "1" when it sees TERM=dumb as long as
+    ``-E`` is not passed to the Python interpreter.
 
 .. envvar:: PYTHONSTARTUP
 
@@ -67,16 +65,8 @@ Python interpreter arguments
 
 Some arguments consumed by the Python interpreter are also taken into account:
 
-*
-  .. ifconfig:: py313
-
-    ``-E`` - Omit the execution of :envvar:`PYTHONSTARTUP` in the console namespace and
+* ``-E`` - Omit the execution of :envvar:`PYTHONSTARTUP` in the console namespace and
     the query of :envvar:`PYTHON_BASIC_REPL`.
-
-  .. ifconfig:: not py313
-
-    ``-E`` - Omit the execution of :envvar:`PYTHONSTARTUP` in the console namespace.
-
 * ``-i`` - Always make the console interactive even if standard input is not a TTY.
 * ``-q`` - ``python -q`` implies ``asyncutils -q``.
 
@@ -168,14 +158,8 @@ This can be achieved by calling :meth:`Context.update`.
   :meth:`Context.replace_from_dct`
     It is advisable to call these methods, each of which leaves the original context alone and derives a new one from it.
 
-.. ifconfig:: py313
-
-  :meth:`~Context.__copy__` and :meth:`~object.__replace__` are also implemented to
-  help :func:`copy.copy` and :func:`copy.replace` respectively.
-
-.. ifconfig:: not py313
-
-  :meth:`Context.__copy__` is also implemented to help :func:`copy.copy`.
+:meth:`~Context.__copy__` and :meth:`~object.__replace__` are also implemented to
+help :func:`copy.copy` and :func:`copy.replace` respectively.
 
 It is even better to use :class:`NonReusableLocalContext`, which returns a one-time
 context manager, or the convenience method :meth:`Context.ascurctx` on context objects
