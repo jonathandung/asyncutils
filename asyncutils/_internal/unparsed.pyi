@@ -1,7 +1,6 @@
 '''
-Automatically read the config from the file whose path is specified by :envvar:`AUCFGPATH`.
-
-.. important:: Values will be overwritten by command-line arguments when this module runs as a script.
+| Automatically read the config from the file whose path is specified by :envvar:`AUCFGPATH`.
+| Values will be overwritten by command-line arguments when this module runs as a script.
 '''
 from typing import Any, Final, overload
 from .helpers import Bag

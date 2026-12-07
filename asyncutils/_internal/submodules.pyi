@@ -1,5 +1,5 @@
 '''
-| Exports the ``__all__`` attributes of all of `asyncutils`'s public submodules.
+| Exports the ``__all__`` attributes of all of :mod:`asyncutils`'s public submodules.
 | This is the single source of truth that the name exposure system needs.
 '''
 from typing import Final
