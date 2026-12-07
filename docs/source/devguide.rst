@@ -18,7 +18,7 @@ is the version control system used for this project. Run the following::
   git clone https://github.com/jonathandung/asyncutils.git
   cd asyncutils
   make setup
-  # installs prek v0.6.0, as well as the latest versions of uv, ruff, and ty, then
+  # installs prek v0.6.1, as well as the latest versions of uv, ruff, and ty, then
   # creates a virtual environment at .venv using uv and installs asyncutils in editable
   # mode along with its development dependencies into the environment
   . .venv/bin/activate

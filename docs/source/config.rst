@@ -111,7 +111,7 @@ as the comments below each key explain. ``asyncutils -?`` displays detailed CLI 
 
 The config file can be written in the below formats, listed with the third-party
 libraries they require if any. The schemas shown are located in the source code
-directory.
+directory, but all comments are in format.json5.
 
 ====== ============== =========== ================== ============
 Format File extension Module name PyPI package name  Schema

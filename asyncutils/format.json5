@@ -1,6 +1,7 @@
-/* This file describes the intended format of the json files whose paths can be set as AUCFGPATH to configure the behaviour of this module.
+/* This file describes the intended format of the .json, .jsonc and .json5 files whose
+paths can be set as AUCFGPATH to configure this module.
 The values associated with the keys are their defaults.
-Some keys can have various types, as detailed by the comments attached. */
+Some keys can have values of several types, as detailed by the comments attached. */
 {
 logging_to: "STDERR",
 // string file path or integer file descriptor, to which the logging is dumped
@@ -22,30 +23,33 @@ basic_repl: false,
 // run the console without any _pyrepl wrapping; not recommended
 // corresponds to -b/--basic-repl
 max_memory_errors: 3,
-// protect resource integrity by exiting the console on the MemoryError at the index after this
+// protect resource integrity by allowing only this many MemoryErrors in the console
 // corresponds to -m/--max-memory_errors
 debug: false,
 // turn on debug mode by entering the global debug context manager
-// incurs performance penalty due to excessive logging, so do not use outside testing
+// incurs performance penalty due to excessive logging; do not use outside testing
 // corresponds to -d/--debug
 load_all: false,
 // load all submodules when the console starts; corresponds to -p/--load-all
 seed: null,
-// string, integer, float or byte string literal to seed the module-global random device
+// string, integer, float or byte string literal to seed the random device
 // corresponds to -s/--seed
 pdb: false,
-// whether to bring the user into the pdb debugger on SystemExit with non-zero status from the console; corresponds to -P/--pdb
+// whether to bring the user into the pdb debugger on SystemExit with non-zero status
+// from the console; corresponds to -P/--pdb
 next_config: null,
-/* string file path to the json to be used for the next time this module is to be configured
-This key may be useful for temporary configurations that want to be automatically unset and replaced with a main configuration.
-If null, the environment variable is unset entirely after reading this config.
+/* string file path to the config to be used the next time this module reads config
+This key may be useful for temporary configurations that are to be automatically unset
+and replaced with a main configuration.
+If null, AUCFGPATH is unset after reading this config.
 Cycles can be created to switch between flags periodically.
-Ensure AUCFGPATH is set to a valid file path if you keep encountering errors, since it could have been incorrectly set
-in a previous config. By that logic, you should also remember to update this correctly when the config file is moved. */
+Ensure AUCFGPATH is set to a valid file path if you keep encountering errors, since it
+could have been incorrectly set in a previous config. */
 context: { // configures individual submodules (contextual constants)
-  /* Essentially maps submodule names to objects like {utility1: {key1: value1, key2: value2, ...}}, utility2: {...}};
-  or if the utility has only one configurable parameter, there will be a key at the top level of a mapping above,
-  and the keys will be sorted alphabetically. */
+  /* Essentially maps submodule names to objects like
+  {utility1: {key1: value1, key2: value2, ...}}, utility2: {...}}; or if the utility
+  has only one configurable parameter, there will be a key at the top level of a
+  mapping above. The keys will be sorted alphabetically. */
   altlocks: {
     circuit_breaker: {
       default_max_fails: 3,

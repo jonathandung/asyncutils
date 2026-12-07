@@ -1227,9 +1227,7 @@ async def adifference(it, func=O.sub, *, yield_initial=True, await_func=False):
     if yield_initial: yield i
     async for i in amap(func, u, v, await_=await_func): yield i
 async def aminmax(*I, default=_NO_DEFAULT):
-    if not I:
-        if default is _NO_DEFAULT: raise TypeError('asyncutils.iters.aminmax: expected at least 1 argument, got 0')
-        return default
+    if not I: raise TypeError('asyncutils.iters.aminmax: expected at least 1 iterable, got none')
     if len(I) == 1: I = I[0]
     I = iter_to_agen(I)
     try: l = h = await anext(I)
@@ -1239,9 +1237,7 @@ async def aminmax(*I, default=_NO_DEFAULT):
     async for x, y in aziplongest(I, I, fillvalue=l): l, h = (min(l, y), max(h, x)) if y < x else (min(l, x), max(h, y))
     return l, h
 async def aminmax_keyed(*I, key, await_key=False, default=_NO_DEFAULT):
-    if not I:
-        if default is _NO_DEFAULT: raise TypeError('asyncutils.iters.aminmax_keyed: expected at least 1 argument, got 0')
-        return default
+    if not I: raise TypeError('asyncutils.iters.aminmax_keyed: expected at least 1 iterable, got none')
     if len(I) == 1: I = I[0]
     I = iter_to_agen(I)
     try: l = h = await anext(I)

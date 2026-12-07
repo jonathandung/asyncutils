@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "uv_build"
-requires = ["uv_build>=0.13.12"]
+requires = ["uv_build>=0.13.13"]
 
 [dependency-groups]
 dev = [{include-group = "sbt"}, {include-group = "test"}]
@@ -133,7 +133,7 @@ overrides = [
 
 [tool.uv]
 preview = true
-required-version = ">=0.13.12"
+required-version = ">=0.13.13"
 
 [tool.uv.build-backend]
 module-name = "asyncutils"
