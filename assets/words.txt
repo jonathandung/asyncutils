@@ -19,7 +19,6 @@ aany
 aappend
 aargmax
 aargmin
-aargminmax
 aawcmf
 aawgenf
 abefore

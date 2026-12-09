@@ -42,7 +42,7 @@ clean:
 	find . -type f -name '*.py[co]' -delete
 dclean:
 	git clean -dxf
-	if command -v docker >/dev/null 2>&1; then docker rmi -f jonathandung/asyncutils:latest; fi
+	if command -v docker >/dev/null 2>&1; then docker rmi -f jonathandung/asyncutils:latest 2>nul || true; fi
 docs:
 	$(call d,html)
 help:

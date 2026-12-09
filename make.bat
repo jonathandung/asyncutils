@@ -93,7 +93,7 @@ goto :eof
 :dclean
 git clean -dxf
 where docker >nul 2>nul
-if %errorlevel% equ 0 docker rmi -f jonathandung/asyncutils:latest
+if %errorlevel% equ 0 docker rmi -f jonathandung/asyncutils:latest 2>nul
 goto :eof
 
 :docs

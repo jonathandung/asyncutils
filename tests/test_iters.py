@@ -3,17 +3,12 @@ from asyncio import CancelledError, create_task, gather, sleep
 from enum import IntEnum
 from operator import is_
 from random import choice, shuffle
-from pytest import fail, fixture, raises
+from pytest import fail, raises
 from asyncutils import ItemsExhausted, iterf
 from asyncutils.base import *
 from asyncutils.iterclasses import *
 from asyncutils.iters import *
 from tests.conftest import mk
-@fixture
-def bucket(): return ABucket((10, 20, 30, 11, 21, 31, 12, 22, 23, 33), 10 .__rfloordiv__)
-shuffle(l := list(Set := IntEnum('Set', 'A B C D E F G H I J', module=__name__)))
-d = dict(zip(Set, l, strict=True))
-async def next_node(x): return d[x]
 def test_aiter_to_gen(): assert all(i == j for i, j in zip(aiter_to_gen(arange(10)), range(10), strict=True))
 @mk
 async def test_iter_to_agen(): assert await vecs_eq(iter_to_agen(range(10)), arange(10))
@@ -75,30 +70,32 @@ async def test_aonline_sorter():
     assert await s.asend(5) == 3
     assert await vecs_eq(s, (5,))
 @mk
-async def test_bucket(bucket):
+async def test_bucket():
+    bucket = ABucket((10, 20, 30, 11, 21, 31, 12, 22, 23, 33), 10 .__rfloordiv__)
     assert await bucket.contains(1)
     assert not await bucket.contains(4)
     assert await bucket.contains(2)
     assert await anext(bucket[1]) == 10
-@mk
-async def test_bucket2(bucket):
-    assert await collect(bucket[1]) == [10, 11, 12]
+    assert await collect(bucket[1]) == [11, 12]
     assert await basic_collect(bucket[3]) == [30, 31, 33]
     assert await to_list(bucket[2]) == [20, 21, 22, 23]
     assert await to_tuple(bucket[0]) == ()
     assert await to_set(bucket) == set()
 @mk
 async def test_abrent():
-    cur = choice(l)
-    node, la, mu = await abrent(next_node, cur)
-    assert type(node) is Set
-    assert await iterf(mu)(next_node)(cur) is node
-    s = {cur}
+    shuffle(l := list(Set := IntEnum('Set', 'A B C D E F G H I J', module=__name__)))
+    d = dict(zip(Set, l, strict=True))
+    async def next_node(x): return d[x]
+    c = choice(l)
+    n, la, mu = await abrent(next_node, c)
+    assert type(n) is Set
+    assert await iterf(mu)(next_node)(c) is n
+    s = {c}
     for _ in range(la-1):
-        cur = d[cur]
-        assert cur not in s
-        s.add(cur)
-    assert d[cur] is node
+        c = d[c]
+        assert c not in s
+        s.add(c)
+    assert d[c] is n
 @mk
 async def test_tee():
     x, y, z = tee(arange(5), 3)
@@ -136,7 +133,9 @@ async def test_peek():
     assert await p.peek() == 0
     assert await p.can_peek()
     p.prepend(-1)
+    assert await p.can_peek()
     assert await p.peek() == -1
+    assert await p[3] == 2
     assert await vecs_eq(p, range(-1, 5))
 @mk
 async def test_fmap():
@@ -151,11 +150,57 @@ async def test_starmap():
     async def gen2():
         yield (3, 4, 6)
         yield (1, 2, 5)
+    async def gen3():
+        yield (1, 2, 3), {'a': 4, 'b': 5, 'c': 6}
+        yield (6, 5, 4), {'a': 3, 'b': 2, 'c': 1}
     def f(*, a, b, c): return u(a, b, c)
     async def g(*, a, b, c): return u(c, b, a)
     def u(a, b, c, /): return a*49+b*7+c
     async def v(a, b, c, /): return u(c, b, a)
+    def s(x, y, z, /, *, a, b, c): return x*16807+y*2401+z*343+a*49+b*7+c
+    async def t(x, y, z, /, *, a, b, c): return x+y*7+z*49+a*343+b*2401+c*16807
     assert await vecs_eq(adouble_starmap(f, gen1()), (68, 181))
     assert await vecs_eq(adouble_starmap(g, gen1(), await_=True), (260, 325))
     assert await vecs_eq(astarmap(u, gen2()), (181, 68))
     assert await vecs_eq(astarmap(v, gen2(), await_=True), (325, 260))
+    assert await vecs_eq(astarmap_with_kwds(s, gen3()), (22875, 114381))
+    assert await vecs_eq(astarmap_with_kwds(t, gen3(), await_=True), (114381, 22875))
+@mk
+async def test_aall_aany():
+    assert await aall(arange(1, 5))
+    assert await aany(arange(-1, 1))
+@mk
+async def test_iterate_with_key():
+    assert await vecs_eq(iterate_with_key(range(3), None), ((0, 0), (1, 1), (2, 2)))
+    assert await vecs_eq(iterate_with_key(arange(4), 2 .__mul__), ((0, 0), (2, 1), (4, 2), (6, 3)))
+@mk
+async def test_min_max():
+    assert await amin(6, -1, 7, 2) == -1
+    assert await amin((), default='a') == 'a'
+    assert await amax(-5, -4, 8, -3) == 8
+    assert await amax([], default='b') == 'b'
+    assert await amin({1, 5, -2, 0, float('inf')}) == -2
+    assert await amax(frozenset((4, 3, 9, float('-inf'), 7))) == 9
+    assert await aminmax(-8, -6, -7) == (-8, -6)
+    assert await aminmax([-10, 9, 10, -9]) == (-10, 10)
+    assert await aminmax([], default=None) is None
+    assert await aminmax_keyed((-8, -6, -7), key=int.__neg__) == (-6, -8)
+@mk
+async def test_arg_min_max():
+    assert await aargmin((6, -1, 7, 2)) == 1
+    assert await aargmin([], default=11) == 11
+    assert await aargmax((-5, -4, 8, -3)) == 2
+    assert await aargmax(()) == -1
+@mk
+async def test_all_unique():
+    assert await aall_unique(arange(6))
+    assert await aall_equal(arepeat(3, 5))
+@mk
+async def test_star_filter():
+    async def apred(x, y): return y%x == 0
+    def pred(x, y): return x%y == 0
+    t = ((5, 2), (7, 9), (8, 4), (1, 3), (9, 7), (15, 3), (5, 20), (2, 6), (2, 1))
+    assert await vecs_eq(astarfilter(pred, t), ((8, 4), (15, 3), (2, 1)))
+    assert await vecs_eq(astarfilterfalse(pred, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6)))
+    assert await vecs_eq(astarfilter(apred, t, True), ((1, 3), (5, 20), (2, 6)))
+    assert await vecs_eq(astarfilterfalse(apred, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1)))

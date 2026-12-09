@@ -281,7 +281,7 @@ async def _xt(I, K, a, c, d, /):
         if d is _NO_DEFAULT: raise ValueError('empty (async) iterable passed to asyncutils.iters.amax or asyncutils.iters.amin with no default value')
         return d
     async for i, x in I:
-        if c(x, k): k, r = x, i
+        if c(i, k): k, r = i, x
     return r
 def amax(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.gt, default)
 def amin(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.lt, default)
@@ -899,10 +899,9 @@ async def adft(a, /, _=_df):
 async def aidft(A, /, _=_df):
     R, N, A = await _(A, True)
     for k in range(N): yield M.sumprod(A, (R[k*n%N] for n in range(N)))/N
-async def _ax(i, k, d, f, a): return (await f(aenumerate(amap(k, i, await_=a)), key=_g1, default=d))[0]
+async def _ax(i, k, d, f, a): return (await f(aenumerate(amap(k, i, await_=a)), key=_g1, default=(d,)))[0]
 def aargmin(it, key=_id, default=-1, *, await_key=False, _=_ax): return _(it, key, default, amin, await_key)
 def aargmax(it, key=_id, default=-1, *, await_key=False, _=_ax): return _(it, key, default, amax, await_key)
-def aargminmax(it, key=_id, default=(-1, -1), *, await_key=False, _=_ax): return _(it, key, default, aminmax_keyed, await_key)
 (FirstMismatch := namedtuple('FirstMismatch', 'i lrem rrem', module=__name__)).collect_left = (Shorter := namedtuple('Shorter', 'i lrem', module=__name__)).collect = lambda self: A.collect(self.lrem) # ty: ignore[missing-attribute]
 FirstMismatch.collect_right = (Longer := namedtuple('Longer', 'i rrem', module=__name__)).collect = lambda self: A.collect(self.rrem) # ty: ignore[missing-attribute]
 FirstMismatch.remainder = lambda self, strict=False: azip(self.lrem, self.rrem, strict=strict) # ty: ignore[missing-attribute]
@@ -1247,7 +1246,7 @@ async def aminmax_keyed(*I, key, await_key=False, default=_NO_DEFAULT):
     L = key(l)
     if await_key: L = await L
     H = L
-    async for (X, x), (Y, y) in aziplongest(*(iterate_with_key(I, key, await_key) for _ in repeat(2)), fillvalue=(l, L)):
+    async for (X, x), (Y, y) in aziplongest(*(iterate_with_key(I, key, await_key) for _ in range(2)), fillvalue=(l, L)):
         if Y < X:
             if Y < L: l, L = y, Y
             if H < X: h, H = x, X

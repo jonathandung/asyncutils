@@ -60,14 +60,15 @@ class ABucket:
     def __init__(self, it, key, validator=None): super().__init__(); self.__i, self.__k, self.__c, self.__v = A.iter_to_agen(it), key, defaultdict(deque), validator or (lambda _: True)
     async def contains(self, k, /):
         if not self.__v(k): return False
+        if (C := self.__c).get(k): return True
         try: i = await anext(self[k])
         except StopAsyncIteration: return False
-        self.__c[k].append(i); return True
+        C[k].appendleft(i); return True
     async def __aiter__(self):
         K, V, C = self.__k, self.__v, self.__c
         async for i in self.__i:
             if V(k := K(i)): C[k].append(i)
-        for k in C: yield k
+        for k in tuple(C): yield k
     async def __getitem__(self, k, /):
         if not (V := self.__v)(k): return
         p, I, K = (a := (C := self.__c)[k]).popleft, self.__i, self.__k
@@ -76,7 +77,7 @@ class ABucket:
             while True:
                 try: i = await anext(I)
                 except StopAsyncIteration:
-                    if not a: del C[k]
+                    if not a: C.pop(k, None)
                     return
                 if (c := K(i)) == k: yield i; break
                 elif V(c): C[c].append(i)

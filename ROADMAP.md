@@ -12,7 +12,7 @@ Current version: 1.4.0
 
 - Increase coverage to 80%
 
-## [3.0] - 2027-10 or before
+## [3.0] - 2027-10
 
 - Increase coverage to 90%
 
@@ -27,4 +27,4 @@ Current version: 1.4.0
 ## [6.0] - 2029-10
 
 - Drop support for Python 3.13 (remove `functools.partial` compatibility layer)
-- Synchronize release schedule with Python's (major release every Python minor version)
+- Start making a major release every Python minor version
