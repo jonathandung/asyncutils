@@ -36,7 +36,17 @@ async def test_anth():
     assert await anth((), 1, default=0) == 0
     assert await anth(acycle(count()), 2) == 2
 @mk
-async def test_azip(): assert await vecs_eq(azip(arange(10), arange(10, 20)), ((0, 10), (1, 11), (2, 12), (3, 13), (4, 14), (5, 15), (6, 16), (7, 17), (8, 18), (9, 19)))
+async def test_azip():
+    I = azip([1], arange(3), strict=True)
+    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 1 longer than shortest iterable'): # ruff: ignore[pytest-raises-with-multiple-statements]
+        async for i in I: assert i == (1, 0)
+    assert await vecs_eq(azip(arange(5), arange(2, 5), arange(3, 9)), ((0, 2, 3), (1, 3, 4), (2, 4, 5)))
+    assert await vecs_eq(azip(arange(10), range(10, 20), strict=True), ((0, 10), (1, 11), (2, 12), (3, 13), (4, 14), (5, 15), (6, 16), (7, 17), (8, 18), (9, 19)), strict=True)
+    assert await vecs_eq(azip(arange(4, 8), arange(3), strict=False), ((4, 0), (5, 1), (6, 2)))
+    assert await vecs_eq(aziplongest(range(3), arange(1, 4)), apairwise(range(4)))
+    assert await vecs_eq(aziplongest(arange(4), range(2, 13, 2), [9, 6, 4, 3, 5]), ((0, 2, 9), (1, 4, 6), (2, 6, 4), (3, 8, 3), (None, 10, 5), (None, 12, None)))
+    assert await vecs_eq(aziplongest((b'g', b'd', b'b', b'h'), (b'c', b'f', b'e'), fillvalue=b'a'), ((b'g', b'c'), (b'd', b'f'), (b'b', b'e'), (b'h', b'a')))
+    assert await vecs_eq(azip_parallel(arange(7), arange(3, 8)), ((0, 3), (1, 4), (2, 5), (3, 6), (4, 7)))
 @mk
 async def test_sleep_forever():
     task = create_task(c := sleep_forever())
@@ -200,7 +210,7 @@ async def test_star_filter():
     async def apred(x, y): return y%x == 0
     def pred(x, y): return x%y == 0
     t = ((5, 2), (7, 9), (8, 4), (1, 3), (9, 7), (15, 3), (5, 20), (2, 6), (2, 1))
-    assert await vecs_eq(astarfilter(pred, t), ((8, 4), (15, 3), (2, 1)))
-    assert await vecs_eq(astarfilterfalse(pred, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6)))
-    assert await vecs_eq(astarfilter(apred, t, True), ((1, 3), (5, 20), (2, 6)))
-    assert await vecs_eq(astarfilterfalse(apred, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1)))
+    assert await vecs_eq(astarfilter(pred, t), ((8, 4), (15, 3), (2, 1))) # ty: ignore[invalid-argument-type]
+    assert await vecs_eq(astarfilterfalse(pred, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6))) # ty: ignore[invalid-argument-type]
+    assert await vecs_eq(astarfilter(apred, t, True), ((1, 3), (5, 20), (2, 6))) # ty: ignore[no-matching-overload]
+    assert await vecs_eq(astarfilterfalse(apred, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1))) # ty: ignore[no-matching-overload]

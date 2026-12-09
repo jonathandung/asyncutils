@@ -1,5 +1,5 @@
 from sphinx.directives.code import CodeBlock
-def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.0')): app.add_directive('sub-code-block', type('', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
+def setup(app, f=__import__('operator').methodcaller('replace', '|version|', release := '1.4.1')): app.add_directive('sub-code-block', type('', (CodeBlock,), {'run': lambda self: setattr(self, 'content', tuple(map(f, self.content))) or CodeBlock.run(self)}))
 project = 'asyncutils'
 author = 'Jonathan Dung'
 autoapi_dirs = [f'../../{project}']

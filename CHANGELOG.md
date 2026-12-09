@@ -7,7 +7,11 @@ Notable changes to this project are and will be documented in this file.
 The config format schema has changed. `context.buckets.leaky_bucket.adjmap` is now an
 array of objects as opposed to an array of heterogeneous arrays.
 
-### [1.4.0] - 2026-12-07; latest
+### [1.4.1] - 2026-12-09; latest
+
+Fixed `iters.azip` strict logic and implemented `iters.azip_parallel`.
+
+### [1.4.0] - 2026-12-07
 
 Dropped support for Python 3.12.
 

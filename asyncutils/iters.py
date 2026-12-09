@@ -285,14 +285,22 @@ async def _xt(I, K, a, c, d, /):
     return r
 def amax(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.gt, default)
 def amin(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.lt, default)
-async def azip(*I, strict=False, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-default-argument]
+async def azip(*I, strict=False):
+    if not I: return
+    I, j, a, c = tuple(map(iter_to_agen, I)), True, (r := []).append, r.clear
+    while j:
+        for x, y in enumerate(I):
+            try: i = await anext(y)
+            except StopAsyncIteration: j = False
+            else:
+                if strict and not j: raise ValueError(f'asyncutils.iters.azip: iterable {x} longer than shortest iterable')
+                a(i)
+        if j: yield tuple(r); c()
+async def azip_parallel(*I, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-default-argument]
     if not I: return
     I = tuple(map(iter_to_agen, I))
     with _:
         while True: yield tuple(await B.gather(*map(anext, I))) # ruff: ignore[yield-in-context-manager-in-async-generator]
-    if not strict: return
-    for x, y in enumerate(I):
-        with _: await anext(y); raise ValueError(f'asyncutils.iters.azip: iterable {x} longer than shortest iterable')
 async def amap(f, /, *i, await_=False, strict=False):
     it = azip(*i, strict=strict)
     if await_:
