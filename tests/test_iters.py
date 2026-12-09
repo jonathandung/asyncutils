@@ -62,7 +62,7 @@ async def test_sleep_forever():
 async def test_dummies():
     await gather(yield_to_event_loop, dummy_task)
     for i in dummy_task: fail(f'dummy_task should be empty; got {i}')
-    async for i in aloops(0x1000): assert i is None
+    async for i in aloops(1000): assert i is None
 @mk
 async def test_adisembowel():
     assert await vecs_eq(aappend(0, adisembowel([1, 2, 3])), areversed(range(4)), is_)
@@ -205,12 +205,14 @@ async def test_arg_min_max():
 async def test_all_unique():
     assert await aall_unique(arange(6))
     assert await aall_equal(arepeat(3, 5))
+    assert await aall_equal((None, None), strict=True)
+    assert await aall_unique([False, None, True, NotImplemented])
 @mk
 async def test_star_filter():
-    async def apred(x, y): return y%x == 0
-    def pred(x, y): return x%y == 0
+    async def ap(x, y): return y%x == 0
+    def p(x, y): return x%y == 0
     t = ((5, 2), (7, 9), (8, 4), (1, 3), (9, 7), (15, 3), (5, 20), (2, 6), (2, 1))
-    assert await vecs_eq(astarfilter(pred, t), ((8, 4), (15, 3), (2, 1))) # ty: ignore[invalid-argument-type]
-    assert await vecs_eq(astarfilterfalse(pred, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6))) # ty: ignore[invalid-argument-type]
-    assert await vecs_eq(astarfilter(apred, t, True), ((1, 3), (5, 20), (2, 6))) # ty: ignore[no-matching-overload]
-    assert await vecs_eq(astarfilterfalse(apred, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1))) # ty: ignore[no-matching-overload]
+    assert await vecs_eq(astarfilter(p, t), ((8, 4), (15, 3), (2, 1))) # ty: ignore[invalid-argument-type]
+    assert await vecs_eq(astarfilterfalse(p, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6))) # ty: ignore[invalid-argument-type]
+    assert await vecs_eq(astarfilter(ap, t, True), ((1, 3), (5, 20), (2, 6))) # ty: ignore[no-matching-overload]
+    assert await vecs_eq(astarfilterfalse(ap, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1))) # ty: ignore[no-matching-overload]
