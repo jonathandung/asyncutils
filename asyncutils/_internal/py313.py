@@ -6,7 +6,7 @@ def heappush(heap, item, /, _=H._siftdown_max): heap.append(item); _(heap, 0, le
 def heappushpop(heap, item, /, _=H._siftup_max):
     if heap and item < (m := heap[0]): item, heap[0] = m, item; _(heap, 0)
     return item
-def _get_merger(A, _=__import__('operator').itemgetter):
+def _(A, _=__import__('operator').itemgetter):
     if not A: return 0, None
     j = n = len(A); f = (O := []).append
     for i, a in enumerate(A):
@@ -19,7 +19,7 @@ class partial: # ruff: ignore[invalid-class-name]
     def __repr__(self): (f := (A := [repr(self.func)]).extend)(map(repr, self.args)); f(f'{k}={v!r}' for k, v in self.keywords.items()); return f'asyncutils._internal.py313.partial({', '.join(A)})'
     def __new__(cls, f, /, *a, **k): return cls._new(f, a, k)
     @classmethod
-    def _new(cls, f, a, k, g=_get_merger, r=__import__('itertools').repeat, /):
+    def _new(cls, f, a, k, g=_, r=__import__('itertools').repeat, /):
         if a and a[-1] is Placeholder: raise TypeError('trailing Placeholders are not allowed')
         if k is None: k = {}
         if any(v is Placeholder for v in k.values()): raise TypeError('Placeholder cannot be passed as a keyword argument')
@@ -44,4 +44,4 @@ class partial: # ruff: ignore[invalid-class-name]
         return self.func(*A, *a, **self.keywords, **k)
     def __get__(self, o, _=None): return self if o is None else type(self.__get__)(self, o)
     def __reduce__(self): return type(self)._new, (self.func, self.args, self.keywords or None)
-del _get_merger, H
+del _, H

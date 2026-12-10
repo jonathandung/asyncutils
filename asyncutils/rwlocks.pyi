@@ -5,7 +5,7 @@ from typing import Any, Concatenate, Literal, Self, final, overload
 from ._internal.prots import RWLockCM, RWLockRV
 __all__ = 'AgingRWLock', 'CoercedMethod', 'FairPriorityRWLock', 'FairRWLock', 'PriorityRWLock', 'RWLock', 'ReadPreferredRWLock', 'WritePreferredPriorityRWLock', 'WritePreferredRWLock'
 class RWLock(ABC):
-    '''Base class for all readers-writer locks. Subclasses must implement :meth:`reading`, :meth:`writing` and :meth:`setup`.'''
+    '''Base class for all readers-writer locks. Subclasses must implement :meth:`~RWLock.reading`, :meth:`~RWLock.writing` and :meth:`~RWLock.setup`.'''
     @overload
     def __new__(cls, /, prefer_writers: Literal[True]) -> WritePreferredRWLock: ...
     @overload

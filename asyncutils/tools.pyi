@@ -1,6 +1,6 @@
 '''Utilities related to the command-line interface and getting metadata for package configuration.'''
 from collections.abc import Callable, Sequence
-from typing import Any, Literal
+from typing import Any
 from _typeshed import FileDescriptorOrPath
 from ._internal.prots import CanWriteAndFlush, DumpType
 __all__ = 'argstr_to_cfg', 'argv_to_cfg', 'cfg_to_argstr', 'cfg_to_argv', 'find_help_url', 'get_cfg_json_format', 'get_cmd_help', 'loadf', 'open_help', 'print_cfg_json_format', 'print_cmd_help'
@@ -36,5 +36,5 @@ def get_cmd_help() -> str:
         A more useful function that prints the help to a file or the console.
     '''
 def print_cmd_help(file: CanWriteAndFlush[str]=..., *, flush: bool=...) -> None: '''Print the help, as returned by :func:`get_cmd_help`, into the specified file (default :data:`~sys.stdout`) and flush it.'''
-def find_help_url(obj: object=..., /, *, ver: Literal['latest', 'stable']=...) -> str: '''Get the URL of the :mod:`asyncutils` documentation page for ``obj``, assuming such a page exists. See the supported calling patterns `here <https://asyncutils.readthedocs.io/en/stable/examples.html>`__.'''
-def open_help(obj: object=..., /, *, ver: Literal['latest', 'stable']=...) -> bool: '''Open the URL to the documentation of the specified symbol defined in :mod:`asyncutils` via the default browser, returning success.'''
+def find_help_url(obj: object=..., /, *, stable: bool=...) -> str: '''Get the URL of the :mod:`asyncutils` documentation page for ``obj``, assuming such a page exists. See the supported calling patterns `here <https://asyncutils.readthedocs.io/en/stable/examples.html>`__.'''
+def open_help(obj: object=..., /, *, stable: bool=...) -> bool: '''Open the URL to the documentation of the specified symbol defined in :mod:`asyncutils` via the default browser, returning success.'''
