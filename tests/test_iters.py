@@ -1,5 +1,5 @@
-from _collections import deque
 from asyncio import CancelledError, create_task, gather, sleep
+from collections import Counter, deque
 from enum import IntEnum
 from operator import is_
 from random import choice, shuffle
@@ -70,6 +70,11 @@ async def test_adisembowel():
     async for i in AChain.from_iterable(amap(arange, arange(1, 4))): dq.append(i)
     assert await vecs_eq(adisembowel_left(dq), await agather(amap(sleep.__get__(0), (0, 0, 1, 0, 1, 2))), is_)
 @mk
+async def test_agather():
+    assert await agather(empty_agen(), return_exceptions=True) == []
+    assert await agather(empty_agen()) == []
+    assert await agather(sleep(0, i) async for i in arange(5)) == [0, 1, 2, 3, 4]
+@mk
 async def test_aaccumulate(): assert await vecs_eq(aaccumulate(range(10)), (0, 1, 3, 6, 10, 15, 21, 28, 36), strict=False)
 @mk
 async def test_aonline_sorter():
@@ -115,6 +120,11 @@ async def test_tee():
     assert await gather(anext(x), anext(z), anext(y), anext(z)) == [3, 1, 3, 2]
     assert await anext(z) == 3
     async for i in AChain(x, y, z): assert i == 4
+@mk
+async def test_merge():
+    assert await aisempty(merge())
+    assert await to_set(merge(arange(5), arange(5, 7), arange(7, 11))) == set(range(11))
+    assert Counter(await to_list(merge((1, 2, 3, 'a'), ['a', 'b', 'c', b'x'], {b'x', b'y', b'z', 1}))) == Counter({1: 2, 2: 1, 3: 1, 'a': 2, 'b': 1, 'c': 1, b'x': 2, b'y': 1, b'z': 1})
 @mk
 async def test_aunzip():
     x, y, z = await aunzip(tuple(range(i, i+3)) for i in range(1, 8, 3))
@@ -178,7 +188,11 @@ async def test_starmap():
 @mk
 async def test_aall_aany():
     assert await aall(arange(1, 5))
+    assert not await aall(arange(-1, 1))
     assert await aany(arange(-1, 1))
+    assert await aall(amap(1 .__and__, arange(3, 18, 2)))
+    assert await aall(())
+    assert not await aany(())
 @mk
 async def test_iterate_with_key():
     assert await vecs_eq(iterate_with_key(range(3), None), ((0, 0), (1, 1), (2, 2)))

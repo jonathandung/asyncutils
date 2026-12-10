@@ -1,3 +1,4 @@
+# comments are in format.json5
 logging_to: STDERR
 no_log: false
 V: 0
@@ -109,7 +110,7 @@ context:
     locksmith_base_default_timeouts:
     - 1
     - 0.1
-    -
+    - # empty item means null
   misc:
     gather_with_limited_concurrency_default_max_concurrent: 8
     background_refresh_cache:

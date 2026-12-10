@@ -28,9 +28,9 @@ A Python library abstracting many common async patterns.
 Takes pride in:
 
 - begin fast as far as C extensions are not concerned
-- providing detailed type checking via stub files
-- having a well-equipped command line interface taking many flags and options
-- ease of bug reporting in the form of an optionally interactive subcommand
+- providing accurate type stubs
+- having a well-equipped, first-class async command line interface
+- ease of bug reporting
 
 ## Setup
 

@@ -1,3 +1,4 @@
+# comments are in format.json5
 logging_to = "STDERR"
 no_log = false
 V = 0
