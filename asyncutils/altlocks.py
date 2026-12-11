@@ -114,7 +114,7 @@ class StatefulBarrier(A.AwaitableMixin):
     def n_waiting(self): return self.__cn
 class DynamicThrottle:
     __slots__ = '__fails', '__jitter', '__lb', '__lc', '__lf', '__lo', '__max', '__min', '__rate', '__rf', '__successes', '__timer', '__ub', '__uf', '__window'
-    def __init__(self, init_rate, min_rate=None, max_rate=None, window=None, *, ubound=None, lbound=None, ufactor=None, lfactor=None, jitter=None, timer=monotonic, rand=lambda j, u=_randinst.uniform: u(-j, j)): # ruff: ignore[too-many-arguments]
+    def __init__(self, init_rate, min_rate=None, max_rate=None, window=None, *, ubound=None, lbound=None, ufactor=None, lfactor=None, jitter=None, timer=monotonic, rand=lambda j, u=_randinst.uniform: u(-j, j)): # ruff: ignore[too-many-parameters]
         C = A.getcontext()
         if min_rate is None: min_rate = C.DYNAMIC_THROTTLE_DEFAULT_MIN_RATE
         if max_rate is None: max_rate = C.DYNAMIC_THROTTLE_DEFAULT_MAX_RATE

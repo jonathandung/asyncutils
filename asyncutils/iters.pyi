@@ -698,8 +698,8 @@ def apowers_of_two(*, init: int=..., init_shift: int=..., shift: int=...) -> Asy
 def areversed[T](it: SupportsIteration[T]|Reversible[T], /) -> AsyncGeneratorType[T]: '''Reverse an (async) iterable, calling its :meth:`~object.__reversed__` method and converting the result into an async generator if present, and fall back to consuming and saving all the items and yielding them in reverse order.'''
 async def to_list[T](it: SupportsIteration[T]) -> list[T]: '''Collect all items of an async iterable into a list. Faster than :func:`~asyncutils.base.collect`.'''
 async def aisprime(n: int) -> bool: '''O(log^3 n) probabilistic primality test, with false-positive rate below 2^(-128) for integers above 10^24.'''
-def adft(xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve discrete Fourier transform.''' # ruff: ignore[non-imperative-mood]
-def aidft(Xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve inverse discrete Fourier transform.''' # ruff: ignore[non-imperative-mood]
+def adft(xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve discrete Fourier transform.''' # ruff: ignore[non-imperative-docstring-summary]
+def aidft(Xarr: SupportsIteration[complex], /) -> AsyncGeneratorType[complex]: '''The naïve inverse discrete Fourier transform.''' # ruff: ignore[non-imperative-docstring-summary]
 def apowers[T: (int, float, complex)](base: T, start: T=...) -> AsyncGeneratorType[T]:
     '''
     Yield ``start``, ``start*base``, ``start*base*base``, ...

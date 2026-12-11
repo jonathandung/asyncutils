@@ -34,7 +34,7 @@ class EventWithValue(A.EventMixin):
             f, w = (t := []).append, self.__w
             for _ in w: f(_) if _.done() else _.set_result(value)
             w.difference_update(t)
-    def remove_done_waiters(self, _=__import__('operator').methodcaller('done')): (W := self.__w).difference_update(filter(_, W)) # ruff: ignore[function-call-in-default-argument]
+    def remove_done_waiters(self, _=__import__('operator').methodcaller('done')): (W := self.__w).difference_update(filter(_, W)) # ruff: ignore[function-call-in-parameter-default]
     def set_once(self, value): v = self.__v; self.set(value); self.set(v)
     def clear(self): self.set(None, strict=False)
     def get(self, default=_NO_DEFAULT):

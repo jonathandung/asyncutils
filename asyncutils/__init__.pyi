@@ -1,4 +1,4 @@
-# ruff: file-ignore[undefined-local-with-import-star]
+# ruff: file-ignore[star-import]
 '''
 A feature-rich asynchronous utilities library with CLI and REPL support.
 
@@ -10,7 +10,7 @@ A feature-rich asynchronous utilities library with CLI and REPL support.
 .. autoapidata:: submodules_map
 .. autoapifunction:: time_since_boot
 '''
-__all__ = 'altlocks', 'base', 'buckets', 'channels', 'cli', 'compete', 'config', 'console', 'constants', 'context', 'events', 'exceptions', 'func', 'futures', 'iotools', 'iterclasses', 'iters', 'locks', 'locksmiths', 'misc', 'mixins', 'networking', 'pools', 'processors', 'properties', 'queues', 'rwlocks', 'signals', 'tools', 'util', 'version' # ruff: ignore[undefined-local-with-import-star-usage]
+__all__ = 'altlocks', 'base', 'buckets', 'channels', 'cli', 'compete', 'config', 'console', 'constants', 'context', 'events', 'exceptions', 'func', 'futures', 'iotools', 'iterclasses', 'iters', 'locks', 'locksmiths', 'misc', 'mixins', 'networking', 'pools', 'processors', 'properties', 'queues', 'rwlocks', 'signals', 'tools', 'util', 'version' # ruff: ignore[possibly-undefined-name-with-star-import]
 from ._internal.prots import Submodule
 from .altlocks import *
 from .base import *
@@ -47,7 +47,7 @@ from types import ModuleType
 from typing import Final
 from ty_extensions import JustFloat
 def time_since_boot() -> JustFloat: '''Return the time since the module was imported or invoked in the command line in milliseconds.'''
-__version__: Final[VersionInfo] # ruff: ignore[undefined-local-with-import-star-usage]
+__version__: Final[VersionInfo] # ruff: ignore[possibly-undefined-name-with-star-import]
 '''An instance of :class:`version.VersionInfo` representing the current pip/conda version of this library.'''
 __hexversion__: Final[int]
 '''

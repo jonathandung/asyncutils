@@ -71,7 +71,7 @@ class AsyncPropertyBase(LoopMixinBase, metaclass=type('AsyncPropertyMeta', (a.AB
         except A.CRITICAL: raise A.Critical
         except TypeError:
             if self.__ca: raise
-        except BaseException as e: self.__raise(f'failed to {c} attribute due to {fullname(e)}: {e}', a[0]) # ruff: ignore[blind-except]
+        except BaseException as e: self.__raise(f'failed to {c} attribute due to {fullname(e)}: {e}', a[0]) # ruff: ignore[catch-exception-or-base-exception]
     def getter(self, f, /): return type(self)(f, self.fset, self.fdel, doc=self.__doc__, strict=self.__st, mutable=self.__mu, assert_modifiers_return_none=self.__ca, hide=self.__hi)
     def setter(self, f, /): return type(self)(self.fget, f, self.fdel, doc=self.__doc__, strict=self.__st, mutable=self.__mu, assert_modifiers_return_none=self.__ca, hide=self.__hi)
     def deleter(self, f, /): return type(self)(self.fget, self.fset, f, doc=self.__doc__, strict=self.__st, mutable=self.__mu, assert_modifiers_return_none=self.__ca, hide=self.__hi)

@@ -40,7 +40,7 @@ class FakeConsumer:
     __slots__ = '_q', '_t'
     def __init__(self, q): self._q = q
     def close(self): self._t = t = H.get_loop_and_set().create_task(self._q.aclose); t.add_done_callback(lambda _: delattr(self, '_t'))
-def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff: ignore[too-many-arguments,too-many-positional-arguments]
+def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
     C = getcontext()
     if m is None: m = getattr(C, f'{z}_DEFAULT_MAX_QSIZE')
     if b is None: b = getattr(C, f'{z}_DEFAULT_PUT_BATCH')
@@ -48,7 +48,7 @@ def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff
     if m < b: raise ValueError(f'maxqsize={m} < put_batch={b}')
     class Consumer(c, m=m):
         __slots__ = ()
-        async def __anext__(self, l=B.Lock(), f=partial(A.take, i, b, default=A.RAISE)): # ruff: ignore[function-call-in-default-argument]
+        async def __anext__(self, l=B.Lock(), f=partial(A.take, i, b, default=A.RAISE)): # ruff: ignore[function-call-in-parameter-default]
             if (s := self._q).empty(): # ruff: ignore[too-many-nested-blocks]
                 async with l:
                     try:
@@ -153,7 +153,7 @@ async def asample_weighted(it, k, *, rrange=_rr, rand=_ra):
             W += w; yield i, w
     r = await A.collect(it := agen(it), k, A.RAISE)
     async for i, w in it:
-        w /= W; u -= w*p; p *= 1-w # ruff: ignore[redefined-loop-name]
+        w /= W; u -= w*p; p *= 1-w # ruff: ignore[redefined-for-or-with-target]
         if u <= 0: r[rrange(k)], u, p = i, rand(), 1.0
     return list(map(_g0, r))
 async def astarfilter(pred, it, await_pred=False):
@@ -296,7 +296,7 @@ async def azip(*I, strict=False):
                 if strict and not j: raise ValueError(f'asyncutils.iters.azip: iterable {x} longer than shortest iterable')
                 a(i)
         if j: yield tuple(r); c()
-async def azip_parallel(*I, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-default-argument]
+async def azip_parallel(*I, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-parameter-default]
     if not I: return
     I = tuple(map(iter_to_agen, I))
     with _:
@@ -526,7 +526,7 @@ async def apadded(it, fillvalue, n=None):
     if n is None:
         async for i in iter_to_agen(it): yield i
         while True: yield fillvalue
-    async for n, j in A.aenumerate(it, n-1, step=-1): yield j # ruff: ignore[loop-variable-overrides-iterator,redefined-argument-from-local,unused-loop-control-variable]
+    async for n, j in A.aenumerate(it, n-1, step=-1): yield j # ruff: ignore[loop-variable-overrides-iterator,redefined-parameter-from-local,unused-loop-control-variable]
     async for _ in aloops(n): yield fillvalue
 def apadnone(it, n=None): return apadded(it, None, n)
 def agrouper(it, n, fillvalue=_NO_DEFAULT): I = (iter_to_agen(it),)*n; return azip(*I, strict=fillvalue is A.RAISE) if isinstance(fillvalue, type(A.RAISE)) else aziplongest(*I, fillvalue=fillvalue)
@@ -549,7 +549,7 @@ async def aunique(it, key=None, reverse=False): return aunique_justseen(await as
 async def ancycles(it, n): return aflatten(arepeat(await to_tuple(it), n))
 def apartition(pred, it):
     if pred is None: pred = bool
-    async def agen(q, _=iter_to_agen(it).__anext__): # ruff: ignore[function-call-in-default-argument]
+    async def agen(q, _=iter_to_agen(it).__anext__): # ruff: ignore[function-call-in-parameter-default]
         p = q.popleft
         while True:
             while q: yield p()
@@ -611,7 +611,7 @@ async def adistinct_permutations(it, r=None, f=(_pp, _pf)):
     except TypeError:
         d = defaultdict(list)
         for i in I: d[I.index(i)].append(i)
-        return amap(lambda i, E={k: acycle(v) for k, v in d.items()}: to_tuple(await anext(E[_]) for _ in i), a(await asorted(amap(I.index, I)), _), await_=True) # ruff: ignore[function-call-in-default-argument]
+        return amap(lambda i, E={k: acycle(v) for k, v in d.items()}: to_tuple(await anext(E[_]) for _ in i), a(await asorted(amap(I.index, I)), _), await_=True) # ruff: ignore[function-call-in-parameter-default]
 async def aunique_to_each(*i):
     p = frozenset(await to_list(amap(to_tuple, i, await_=True)))
     for x, j in Counter(await to_list(aflatten(map(frozenset, p)))).items():
@@ -712,7 +712,7 @@ async def anth_combination(it, r, n):
 @aawgenf2agenf
 async def asubslices(it): return astarmap(O.getitem, azip(arepeat(s := await to_tuple(it)), astarmap(slice, acombinations(range(len(s)+1), 2))))
 async def arepeat_func(f, n=None, /, *a):
-    async def g(i=A.ignore_type_errors, _=partial(f, *a)): # ruff: ignore[function-call-in-default-argument]
+    async def g(i=A.ignore_type_errors, _=partial(f, *a)): # ruff: ignore[function-call-in-parameter-default]
         r = _()
         with i: r = await r
     async for _ in aloops(n): await g()
@@ -863,7 +863,7 @@ async def acat(first=None):
     while True: first = yield first
 async def aforever():
     while True: yield
-async def _gu(I, l, K, d, e, C, c, a, x, _=_xt, /): # ruff: ignore[too-many-arguments,too-many-positional-arguments]
+async def _gu(I, l, K, d, e, C, c, a, x, _=_xt, /): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
     if l is None and (l := O.length_hint(I, -1)) < 0: raise ValueError('asyncutils.iters.aguessmax or asyncutils.iters.aguessmin called with no estlen argument on iterable not implementing length (hint)')
     if (r := await _(A.take(aside_effect(c, I := iter_to_agen(I), await_=a), M.ceil(l*A.RECIPROCAL_E)), K, x, C, o := object())) is o:
         if d is _NO_DEFAULT: raise ValueError('empty (async) iterable passed to asyncutils.iters.aguessmax or asyncutils.iters.aguessmin with no default value')
@@ -1130,7 +1130,7 @@ async def aserialize(it):
     l, it = B.Lock(), iter_to_agen(it)
     while True:
         async with l: x = await anext(it)
-        yield x # ruff: ignore[unnecessary-assign-before-yield]
+        yield x
 async def aonline_sorter(it, key=None, reverse=False, *, await_key=False):
     audit('asyncutils.iters.aonline_sorter', id(it)); c = C if reverse else __import__('heapq')
     if key is None: it = [(x, i) async for i, x in aenumerate(it)]
@@ -1160,7 +1160,7 @@ async def count_cycle(it, n=None):
     async for i in azip(arepeat_each(c, len(s := tuple(s))), acycle(s)): yield i
 def arepeat_each(it, n=2): return aflatten(amap(arepeat, it, arepeat(n)))
 async def arepeat_last(it, default=_NO_DEFAULT):
-    async for default in iter_to_agen(it): yield default # ruff: ignore[redefined-argument-from-local]
+    async for default in iter_to_agen(it): yield default # ruff: ignore[redefined-parameter-from-local]
     if default is _NO_DEFAULT: return
     if default is A.RAISE: raise A.ItemsExhausted('asyncutils.iters.arepeat_last: (async) iterable exhausted and ``default`` was :const:`~asyncutils.constants.RAISE`')
     while True: yield default

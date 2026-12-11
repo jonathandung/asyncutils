@@ -120,7 +120,7 @@ async def safe_cancel_batch(t, /, *, callback=None, disembowel=False, raising=Fa
     async def f(a, /, _=callback): return (await x) if I.iscoroutine(x := _(a)) else x
     L = len(r := await I.gather(*map(f, r), return_exceptions=True))
     if raising and (E := tuple(A.unnest_reverse(*filter(BaseException.__instancecheck__, r)))): raise BaseExceptionGroup(f'asyncutils.base.safe_cancel_batch: {f'flattened {L} exception (groups)' if len(E) < L else f'collected {L} exceptions'} thrown by callback function {callback!r}', E)
-async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, create_executor=None, strict=None, a=c, b=b, c=H.check, s=H.create_executor, h=H.get_loop_and_set, w=L.debug, d=0x400, _=type('', (), {'__slots__': ('it',), '__init__': lambda self, it: setattr(self, 'it', it), '__bool__': lambda self, _=b: _(self.it, 'send', 'throw', 'close'), '__enter__': lambda self: None, '__exit__': lambda self, t, v, _, /, e=frozenset((StopAsyncIteration, StopIteration)), f=frozenset(('StopIteration interacts badly with generators and cannot be raised into a Future', 'async generator raised StopIteration')): False if t is None else str(v) in f if t is RuntimeError else (((True if (C := getattr(self.it, 'close', None)) is None else C()) if t in e else (True if (T := getattr(self.it, 'throw', None)) is None else T(v))) or True)})): # ruff: ignore[complex-structure,too-many-arguments,too-many-branches,too-many-statements,unused-lambda-argument]
+async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, create_executor=None, strict=None, a=c, b=b, c=H.check, s=H.create_executor, h=H.get_loop_and_set, w=L.debug, d=0x400, _=type('', (), {'__slots__': ('it',), '__init__': lambda self, it: setattr(self, 'it', it), '__bool__': lambda self, _=b: _(self.it, 'send', 'throw', 'close'), '__enter__': lambda self: None, '__exit__': lambda self, t, v, _, /, e=frozenset((StopAsyncIteration, StopIteration)), f=frozenset(('StopIteration interacts badly with generators and cannot be raised into a Future', 'async generator raised StopIteration')): False if t is None else str(v) in f if t is RuntimeError else (((True if (C := getattr(self.it, 'close', None)) is None else C()) if t in e else (True if (T := getattr(self.it, 'throw', None)) is None else T(v))) or True)})): # ruff: ignore[complex-structure,too-many-parameters,too-many-branches,too-many-statements,unused-lambda-parameter]
     # ruff: disable[yield-in-context-manager-in-async-generator]
     audit('asyncutils.base.iter_to_agen', a(it))
     if type(it) in Z.s:
@@ -156,7 +156,7 @@ async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, 
             else:
                 while not c(l := next(it, sentinel), sentinel): yield l; await A.yield_to_event_loop
         else:
-            def r(*a, _=h().run_in_executor, e=e): return partial(_, e, *a) # ruff: ignore[function-call-in-default-argument]
+            def r(*a, _=h().run_in_executor, e=e): return partial(_, e, *a) # ruff: ignore[function-call-in-parameter-default]
             if g:
                 l = await (_ := r(it.send))(None)
                 while True:
@@ -198,7 +198,7 @@ async def take(it, n=None, default=_NO_DEFAULT, _=L.debug, m='asyncutils.base.ta
         if default is _NO_DEFAULT: return
         while True: yield default
     if n == 0: return
-    async for n, i in aenumerate(it, n-1, -1): # ruff: ignore[loop-variable-overrides-iterator,redefined-argument-from-local]
+    async for n, i in aenumerate(it, n-1, -1): # ruff: ignore[loop-variable-overrides-iterator,redefined-parameter-from-local]
         yield i
         if n == 0: return
     if default is RAISE: raise A.ItemsExhausted(m)

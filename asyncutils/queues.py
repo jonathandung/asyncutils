@@ -1,4 +1,4 @@
-# ruff: file-ignore[function-call-in-default-argument,no-self-use] # ty: ignore[invalid-argument-type]
+# ruff: file-ignore[function-call-in-parameter-default,unused-self] # ty: ignore[invalid-argument-type]
 from _collections import deque
 from _functools import partial
 from abc import ABCMeta, abstractmethod
@@ -26,11 +26,11 @@ class Q:
     def __init_subclass__(cls, e=exc('subclass'), /, **_): raise e
     def _get(self, _=exc('call _get() on')): raise _
     def _put(self, _=exc('call _put() on')): raise _
-    def _init(self, maxsize, _=exc('call _init() on')): raise _ # ruff: ignore[unused-method-argument]
+    def _init(self, maxsize, _=exc('call _init() on')): raise _ # ruff: ignore[unused-method-parameter]
     @property
     def maxsize(self): return self._ms
     P.patch_method_signatures((_get, ''), (_put, ''), (_init, 'maxsize')); P.patch_classmethod_signatures((__init_subclass__, '**k'), (__new__, 'maxsize, cancel_extend, change_get_password, change_put_password, empty, full, get, get_nowait, join, put, put_nowait, qsize, shutdown, task_done, /'))
-def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0, *, protect_get=False, protect_put=True, can_change_get=False, can_change_put=False, priority=False, lifo=False, init_items=(), strict=True, get_from=None, put_from=None, gettyp=object, puttyp=object, _=Q): # ruff: ignore[complex-structure,too-many-arguments,too-many-statements]
+def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0, *, protect_get=False, protect_put=True, can_change_get=False, can_change_put=False, priority=False, lifo=False, init_items=(), strict=True, get_from=None, put_from=None, gettyp=object, puttyp=object, _=Q): # ruff: ignore[complex-structure,too-many-parameters,too-many-statements]
     audit('asyncutils.queues.password_queue', get_from if protect_get else None, put_from if protect_put else None); C, E, y, z, U, S, m, b = A.getcontext(), A.done_evt(), (G := deque()).append, (P := deque()).append, 0, False, (L := H.get_loop_and_set()).create_future, object()
     try: F = _getframe(1)
     except ValueError: F = None
@@ -125,7 +125,7 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
             f = d.popleft
             while d:
                 if not (F := f()).done(): F.set_result(None)
-    q = _(maxsize, lambda msg=None: False, change_get_password, change_put_password, lambda: not l, full := lambda: 0 < maxsize <= len(l), get, get_nowait, A.discard_retval(E.wait), put, put_nowait, lambda: len(l), shutdown, task_done) # ruff: ignore[unused-lambda-argument]
+    q = _(maxsize, lambda msg=None: False, change_get_password, change_put_password, lambda: not l, full := lambda: 0 < maxsize <= len(l), get, get_nowait, A.discard_retval(E.wait), put, put_nowait, lambda: len(l), shutdown, task_done) # ruff: ignore[unused-lambda-parameter]
     if init_items:
         async def extend(f=Z.partial(put, Z.Placeholder, password_put)):
             async for i in A.iter_to_agen(init_items): await f(i)
@@ -310,7 +310,7 @@ class SmartQueue(PotentQueueBase):
     def __bool__(self): return bool(self.__queue)
     def empty(self): return not self
 class SmartLifoQueue(PotentQueueBase):
-    def _init(self, maxsize): self.__queue = [] # ruff: ignore[unused-method-argument]
+    def _init(self, maxsize): self.__queue = [] # ruff: ignore[unused-method-parameter]
     def _get(self): return self.__queue.pop()
     def _put(self, item): self.__queue.append(item)
     def peek(self, i=-1, /):

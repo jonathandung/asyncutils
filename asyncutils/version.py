@@ -1,4 +1,4 @@
-# ruff: file-ignore[function-call-in-default-argument, magic-value-comparison]
+# ruff: file-ignore[function-call-in-parameter-default, magic-value-comparison]
 import asyncutils._internal.patch as P, asyncutils.exceptions as E
 from asyncutils._internal.helpers import check_methods
 from asyncutils._internal.submodules import version_all as __all__
@@ -102,7 +102,7 @@ def normalize_allow_unimplemented(o, /, E=E, p=p, c=check_methods, s=frozenset((
         try:
             if (o := f(o)) is None: return None
         except E.CRITICAL: raise E.Critical
-        except BaseException as e: unregister_normalizer(o, type); raise E.VersionNormalizerFault(f, o, e) from None # ruff: ignore[blind-except]
+        except BaseException as e: unregister_normalizer(o, type); raise E.VersionNormalizerFault(f, o, e) from None # ruff: ignore[catch-exception-or-base-exception]
         else:
             if not c(o, '__iter__'): raise E.VersionNormalizerTypeError(f, o)
     elif not c(o, '__iter__'): return None

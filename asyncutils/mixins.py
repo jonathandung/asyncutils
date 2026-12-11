@@ -45,7 +45,7 @@ class LockMixin(metaclass=ABCMeta):
         raise RuntimeError('asyncutils.mixins.LockMixin: failed to acquire lock')
     async def __aexit__(self, *_):
         if iscoroutine(a := self.release()): await a
-    def acknowledge_locksmith_lock_held(self, _, /): return True # ruff: ignore[no-self-use]
+    def acknowledge_locksmith_lock_held(self, _, /): return True # ruff: ignore[unused-self]
 class LockWithOwnerMixin(LockMixin):
     __slots__ = ()
     @property

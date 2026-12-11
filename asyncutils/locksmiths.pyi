@@ -1,4 +1,4 @@
-# ruff: file-ignore[non-imperative-mood]
+# ruff: file-ignore[non-imperative-docstring-summary]
 '''Implementation of a base class for locksmiths, magical entities that can compel not intentionally uncooperative locks to be released while limiting collateral damage and hindrance of the control flow of the program as much as possible and allowing customization of behaviour in different steps regarding some locks.'''
 from asyncio import AbstractEventLoop, Task
 from collections.abc import Awaitable, Callable

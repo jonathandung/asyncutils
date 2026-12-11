@@ -1,4 +1,4 @@
-# ruff: file-ignore[blind-except]
+# ruff: file-ignore[catch-exception-or-base-exception]
 import abc, sys as S
 from asyncio import iscoroutine
 from asyncio.futures import _chain_future
@@ -18,7 +18,7 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
     LOCALS_HANDLERS, interrupt_hooks, memory_error_hooks, disallow_subclass_msg = __import__('collections').ChainMap(), (), (lambda self, f=getattr(S, '_clear_internal_caches', None) if S.version_info < (3, 16) else None, g=__import__('gc').collect, d=log.debug: (None if f is None else f()) or self.write('MemoryError\n') or d('Emergency garbage collection after MemoryError: %s objects collected in total', g()),), 'cannot subclass %s'; default_local_exit = _unsubclassable = False
     if C.basic_repl: CAN_USE_PYREPL, STATEMENT_FAILED = False, None # pragma: no cover
     else: from _pyrepl.main import CAN_USE_PYREPL # ty: ignore[import-not-found]
-    def __init__(self, mod=None, modname=None, *, context_factory=__import__('contextvars').copy_context, _f=_f, _s=_s, _m='cannot %s event loop within REPL', g=globals().get, _={'__cached__': 'cached', '__file__': 'origin', '__package__': 'parent', '__loader__': 'submodule_search_locations'}, _r=E.raise_exc): # ruff: ignore[mutable-argument-default]
+    def __init__(self, mod=None, modname=None, *, context_factory=__import__('contextvars').copy_context, _f=_f, _s=_s, _m='cannot %s event loop within REPL', g=globals().get, _={'__cached__': 'cached', '__file__': 'origin', '__package__': 'parent', '__loader__': 'submodule_search_locations'}, _r=E.raise_exc): # ruff: ignore[mutable-parameter-default]
         S.audit(fullname(type(self)), l := get_loop_and_set())
         if modname is None: modname = self.NAME
         if mod is None: mod = __import__(modname, fromlist=_f if '.' in modname else ())
@@ -55,12 +55,12 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
         except BaseException as e:
             if not isinstance(e, no_traceback): self.showtraceback()
             return self.STATEMENT_FAILED
-    def interact(self, banner=None, *, ps1='>>> ', _f=_f, _s=_s, _q=C.silent, _o=type('', (), {'write': lambda *_: None, 'flush': lambda _, /: None})(), p=g('PYTHONSTARTUP')): # ruff: ignore[function-call-in-default-argument]
+    def interact(self, banner=None, *, ps1='>>> ', _f=_f, _s=_s, _q=C.silent, _o=type('', (), {'write': lambda *_: None, 'flush': lambda _, /: None})(), p=g('PYTHONSTARTUP')): # ruff: ignore[function-call-in-parameter-default]
         x = False; self.write_special(self.BANNER if banner is None else banner)
         if not (p is None or S.flags.ignore_environment): # pragma: no cover
             with __import__('tokenize').open(p) as f:
                 if _q: S.stdout, _o = _o, S.stdout
-                S.audit('cpython.run_startup', p); exec(compile(f.read(), p, 'exec'), self.locals) # ruff: ignore[exec-builtin]
+                S.audit('cpython.run_startup', p); exec(compile(f.read(), p, 'exec'), self.locals) # ruff: ignore[exec]
                 if _q: S.stdout = _o
         if (p := getattr(S, 'ps1', None)) is None: p, x = ps1, True
         self._interact_hook(*((f'{(t := __import__('_colorize').get_theme().syntax).prompt}{p}{(r := t.reset)}', t.keyword, r, t.builtin) if (c := self.CAN_USE_PYREPL) and S.version_info >= (3, 14) else (p, '', '', '')))

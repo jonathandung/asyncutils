@@ -19,7 +19,7 @@ async def race_with_callback(*C, winner=None, loser=None, timeout=None):
         if winner is not None and I.iscoroutine(r := winner(w)): await r
         return w
     finally: audit('asyncutils.compete.race_with_callback/end', L); await A.safe_cancel_batch(p, callback=loser)
-async def multi_winner_race_with_callback(*C, timeout, winner=None, loser=None, _=__import__('operator').methodcaller('result')): # ruff: ignore[function-call-in-default-argument]
+async def multi_winner_race_with_callback(*C, timeout, winner=None, loser=None, _=__import__('operator').methodcaller('result')): # ruff: ignore[function-call-in-parameter-default]
     if not C: raise TypeError('asyncutils.compete.multi_winner_race_with_callback: pass in at least one coroutine')
     audit('asyncutils.compete.multi_winner_race_with_callback/start', L := len(C)); d, p = await I.wait(A.new_eager_tasks(*C), timeout=timeout); d = map(_, d)
     try:
@@ -37,7 +37,7 @@ def convert_to_coro_iter(cfs, *, loop=None, skip_invalid=None, corocheck=I.iscor
     if skip_invalid is None: skip_invalid = A.context.CONVERT_TO_CORO_ITER_DEFAULT_SKIP_INVALID
     for i in A.aiter_to_gen(cfs, loop=loop):
         if corocheck(i): yield i; continue
-        try: i = futwrap(i, loop=loop) # ruff: ignore[redefined-loop-name]
+        try: i = futwrap(i, loop=loop) # ruff: ignore[redefined-for-or-with-target]
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except (AssertionError, TypeError): ...

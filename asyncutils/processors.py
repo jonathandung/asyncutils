@@ -10,7 +10,7 @@ class BoundedBatchProcessor:
         f, p, s = partial(A.collect, A.iter_to_agen(items), self.__b), self.__p, self.__s
         while b := await f():
             async with s: x = await p(b)
-            yield x # ruff: ignore[unnecessary-assign-before-yield]
+            yield x
 @H.subscriptable
 class BatchProcessor(H.LoopMixinBase):
     __slots__ = '__b', '__lo', '__lp', '__ms', '__p', '__s', '__ta', '__ti'

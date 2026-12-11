@@ -1,4 +1,4 @@
-# ruff: file-ignore[no-self-use]
+# ruff: file-ignore[unused-self]
 import asyncio as I, asyncutils as A, asyncutils._internal.log as L, abc
 from enum import IntEnum as E
 from sys import audit
@@ -26,7 +26,7 @@ class LocksmithBase(metaclass=abc.ABCMeta):
             if (r := e.requester) is not self: await self.lock_busy(l, r, {})
             elif e is E: await self.task_propagated_request(l)
             else: return await self.already_forcing(l)
-        except BaseException as e: return self.task_raised_other(l, e) # ruff: ignore[blind-except]
+        except BaseException as e: return self.task_raised_other(l, e) # ruff: ignore[catch-exception-or-base-exception]
         else: await self.answer_received(l, await F)
     async def _wait_on(self, t, l, /):
         try: return await t

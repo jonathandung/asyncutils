@@ -1,4 +1,4 @@
-# ruff: file-ignore[bare-except, complex-structure, too-many-arguments] # ty: ignore[missing-attribute]
+# ruff: file-ignore[bare-except, complex-structure, too-many-parameters] # ty: ignore[missing-attribute]
 import asyncio as I, asyncutils as A
 from collections import deque, namedtuple
 from functools import partial, update_wrapper, wraps
@@ -194,7 +194,7 @@ async def benchmark(f, /, times=None, warmup=None, _f=namedtuple('BenchmarkResul
         async for _ in A.arepeat(None, warmup): await f()
     else: await I.gather(*(f() for _ in repeat(None, warmup)))
     return _f(min(t := [await g() async for _ in A.arepeat(None, times)] if sequential else await I.gather(*(g() for _ in repeat(None, times)))), max(t), S := sum(t), S/times, T)
-def lockf(f, /, lf=I.Lock, _lc=__import__('weakref').WeakKeyDictionary()): # ruff: ignore[function-call-in-default-argument]
+def lockf(f, /, lf=I.Lock, _lc=__import__('weakref').WeakKeyDictionary()): # ruff: ignore[function-call-in-parameter-default]
     if (l := _lc.get(f)) is None: _lc[f] = l = lf()
     async def r(*a, **k):
         async with l: return await f(*a, **k)

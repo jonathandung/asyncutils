@@ -21,12 +21,12 @@ class AdvancedPool(LoopMixinBase):
                 if (F := A.sync_await(G(), loop=L)[2]) is None: self.__ts_task_done(); break
                 f, a, k, F = F
                 try: r = f(*a, **k)
-                except BaseException as e: g(F.set_exception, e) # ruff: ignore[blind-except]
+                except BaseException as e: g(F.set_exception, e) # ruff: ignore[catch-exception-or-base-exception]
                 else: g(F.set_result, r)
                 finally:
                     self.__ts_task_done(); x += 1
                     with self.__tl: self.completed += 1; self.__pe -= 1
-        except BaseException as e: g(_.set_exception, A.Critical(e) if isinstance(e, A.CRITICAL) else e) # ruff: ignore[blind-except]
+        except BaseException as e: g(_.set_exception, A.Critical(e) if isinstance(e, A.CRITICAL) else e) # ruff: ignore[catch-exception-or-base-exception]
         else: g(_.set_result, x)
     def __st(self, new):
         if (d := new-self.__cur) > 0:

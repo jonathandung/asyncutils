@@ -7,7 +7,7 @@ if d := g('TERM') == 'dumb':
     if r and not b: E['PYTHON_BASIC_REPL'] = '1'
     (s := S.stdout).write('\x1b[?2004l'); s.flush()
 y = () if V < (3, 15) else (frozendict(),) # ruff: ignore[undefined-name]
-if V < (3, 14): j = {}; from asyncutils._internal.py313 import * # ruff: ignore[undefined-local-with-import-star]
+if V < (3, 14): j = {}; from asyncutils._internal.py313 import * # ruff: ignore[star-import]
 else: j = {'suggest_on_error': not d, 'color': c}; from _functools import Placeholder, partial; from heapq import heapify_max as heapify, heappop_max as heappop, heappush_max as heappush, heappushpop_max as heappushpop, heapreplace_max as heapreplace
 D, t = {'basic_repl': d or (r and b), 'quiet': F.quiet}, [[], (), b'', bytearray(), '', range(0), range(1<<31), __import__('array').array('b'), C.deque(), C.defaultdict(), C.Counter(), type.__dict__]
 if S.implementation.name == 'cpython': t.append((lambda _=S._getframe: _().f_locals)()) # ruff: ignore[unnecessary-direct-lambda-call]

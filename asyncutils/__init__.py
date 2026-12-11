@@ -8,7 +8,7 @@ match I.name:
         if I.version < (25, 3): raise ImportError('asyncutils: GraalPy 25.3 (Python 3.13) or above required')
     case s: raise ImportError(f'asyncutils is neither tested in {s} nor currently planned to be')
 from time import monotonic as T
-def time_since_boot(t=T(), T=T): return round(T()-t, 7)*1000 # ruff: ignore[function-call-in-default-argument]
+def time_since_boot(t=T(), T=T): return round(T()-t, 7)*1000 # ruff: ignore[function-call-in-parameter-default]
 M['asyncutils._internal.log'] = __import__('logging').getLogger('asyncutils') # ty: ignore[invalid-assignment]
 def __getattr__(n, /, _=globals()):
     from asyncutils._internal import initialize as I; _.update(__getattr__=I.Module, __all__=I.a, submodules_map=I.s, all_symbols=I.S)

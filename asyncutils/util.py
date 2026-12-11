@@ -5,7 +5,7 @@ from sys import audit, exc_info
 from asyncutils._internal.patch import patch_function_signatures
 from asyncutils._internal.submodules import util_all as __all__
 def avalify(v):
-    async def g(*a, **k): return v # ruff: ignore[unused-async, unused-function-argument]
+    async def g(*a, **k): return v # ruff: ignore[unused-async, unused-function-parameter]
     return g
 afalsify, atruthify, anullify = map(avalify, (False, True, None))
 anullcontext = object.__new__(type('anullcontext', (), {'__new__': lambda _, /: anullcontext, '__aenter__': anullify, '__aexit__': anullify}))
@@ -89,7 +89,7 @@ def dualcontextmanager(f=None, /, _=DualContextManager, *, use_existing_executor
     if f is None: return lambda f, /: dualcontextmanager(f, use_existing_executor=use_existing_executor, create_executor=create_executor, strict=strict)
     return wraps(f)(lambda *a, **k: (c := A.getcontext()) and _(f(*a, **k), c.DUAL_CONTEXT_MANAGER_DEFAULT_USE_EXISTING_EXECUTOR if use_existing_executor is None else use_existing_executor, c.DUAL_CONTEXT_MANAGER_DEFAULT_MAY_CREATE_EXECUTOR if create_executor is None else create_executor, c.DUAL_CONTEXT_MANAGER_DEFAULT_STRICT if strict is None else strict))
 def aawcmf2dcmff(**d):
-    def f(f, /, _=dualcontextmanager(**d)): # ruff: ignore[function-call-in-default-argument]
+    def f(f, /, _=dualcontextmanager(**d)): # ruff: ignore[function-call-in-parameter-default]
         async def g(*a, **k):
             c = f(*a, **k)
             with A.ignore_type_errors: c = await c

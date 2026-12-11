@@ -1,4 +1,4 @@
-# ruff: file-ignore[unused-function-argument]
+# ruff: file-ignore[unused-function-parameter]
 import pytest, asyncutils
 @(dec := pytest.fixture(scope='session'))
 def cfg_json_file(contents):

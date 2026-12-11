@@ -14,5 +14,5 @@ if v >= (3, 14):
     def heappushpop[C: SupportsRichComparison](heap: list[C], item: C, /) -> C: ...
     def heapreplace[C: SupportsRichComparison](heap: list[C], item: C, /) -> C: ...
 else:
-    from .py313 import * # ruff: ignore[undefined-local-with-import-star]
+    from .py313 import * # ruff: ignore[star-import]
 s: Final[frozenset[type[Iterable[Any]]]]

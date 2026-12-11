@@ -1,4 +1,4 @@
-# ruff: file-ignore[blind-except]
+# ruff: file-ignore[catch-exception-or-base-exception]
 import asyncio as I, collections as c, asyncutils as A
 from sys import exc_info, intern
 from time import monotonic
@@ -22,7 +22,7 @@ class StateMachine:
         async with _: await getattr(self, s[i])[self._st]()
     P.patch_method_signatures((_helper, 'attr'))
 async def gather_with_limited_concurrency(n=None, *a, ret_exc=False):
-    async def wrapped(c, s=I.Semaphore(A.getcontext().GATHER_WITH_LIMITED_CONCURRENCY_DEFAULT_MAX_CONCURRENT if n is None else n)): # ruff: ignore[function-call-in-default-argument]
+    async def wrapped(c, s=I.Semaphore(A.getcontext().GATHER_WITH_LIMITED_CONCURRENCY_DEFAULT_MAX_CONCURRENT if n is None else n)): # ruff: ignore[function-call-in-parameter-default]
         async with s: return await c
     return await I.gather(*map(wrapped, a), return_exceptions=ret_exc)
 class CallbackAccumulator(c.deque, A.ExecutorRequiredAsyncContextMixin):

@@ -1,4 +1,4 @@
-# ruff: file-ignore[global-statement,redefined-loop-name] # ty: ignore[missing-attribute]
+# ruff: file-ignore[global-statement,redefined-for-or-with-target] # ty: ignore[missing-attribute]
 import errno as E, os as O, sys as S, asyncutils as A
 from _functools import partial
 from asyncio import Lock, gather
@@ -43,7 +43,7 @@ class AsyncReadWriteCouple(H.LoopMixinBase):
     def isatty(self): self.__rx(E.ENOTSUP, 'isatty')
     readable = writable = lambda _, /: True
     def flush(self): return self._run(self.writer.flush)
-    def seekable(self): return False # ruff: ignore[no-self-use]
+    def seekable(self): return False # ruff: ignore[unused-self]
     def seek(self, *_): self.__rx(E.ESPIPE, 'seek')
     def tell(self): self.__rx(E.ESPIPE, 'tell')
     def truncate(self, s=None, /): return self._run(self.writer.truncate, s)

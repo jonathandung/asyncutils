@@ -1,4 +1,4 @@
-# ruff: file-ignore[compare-to-empty-string, magic-value-comparison, print, read-whole-file]
+# ruff: file-ignore[compare-to-empty-string, magic-value-comparison, print, manual-path-read]
 import asyncutils as A, asyncutils._internal as I, sys as S
 __all__ = 'bug', 'run'
 def _(d, /, timeout):

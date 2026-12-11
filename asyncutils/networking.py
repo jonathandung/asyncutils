@@ -145,7 +145,7 @@ class SocketTransport(I.Transport):
         if self.__b:
             if not self.__pe: self.__pe = True; self.loop.call_soon(self.__sw)
         else: self.__dsw()
-    def can_write_eof(self): return True # ruff: ignore[no-self-use]
+    def can_write_eof(self): return True # ruff: ignore[unused-self]
     def is_closing(self): return self.__c
     def close(self, e=None):
         if self.__c: return

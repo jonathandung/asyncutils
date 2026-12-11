@@ -2,7 +2,7 @@ from sys import audit, exception
 from asyncutils._internal import helpers as H, patch as P
 from asyncutils._internal.submodules import exceptions_all as __all__
 CRITICAL = SystemExit, SystemError, KeyboardInterrupt
-def u(f, g, h, s, /, *, raise_critical=True, keep=Exception, filter_out=(), predicate=lambda _, /: True, ack1=(a := lambda _, /: None), ack2=a, ack3=a, _=audit): # ruff: ignore[too-many-arguments]
+def u(f, g, h, s, /, *, raise_critical=True, keep=Exception, filter_out=(), predicate=lambda _, /: True, ack1=(a := lambda _, /: None), ack2=a, ack3=a, _=audit): # ruff: ignore[too-many-parameters]
     _('asyncutils.exceptions.unnest'+'_reverse'*isinstance(s, list), len(s))
     while s:
         if isinstance(group := f(), BaseExceptionGroup): g(group.exceptions)
@@ -48,7 +48,7 @@ def raise_for(e, /):
     if exception_occurred(e): raise unwrap_exc(e)
     return e
 @H.subscriptable
-class ref: # ruff: ignore[invalid-class-name]
+class ref: # ruff: ignore[non-camel-case-class-name]
     __slots__ = '__o',
     def __new__(cls, obj, r=__import__('_weakref').ref):
         if isinstance(obj, (cls, r)): return obj

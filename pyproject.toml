@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "uv_build"
-requires = ["uv_build>=0.13.13"]
+requires = ["uv_build>=0.13.14"]
 
 [dependency-groups]
 dev = [{include-group = "sbt"}, {include-group = "test"}]
@@ -63,10 +63,10 @@ pythonCommand = "${venv:.venv}"
 
 [tool.ruff]
 exclude = ["docs/source/conf.py"]
-required-version = ">=0.17.6"
+required-version = ">=0.17.7"
 
 [tool.ruff.lint]
-ignore = ["ambiguous-function-name", "ambiguous-variable-name", "async-function-with-timeout", "bad-exit-annotation", "blank-line-between-methods", "blank-lines-after-function-or-class", "blank-lines-before-nested-definition", "blank-lines-top-level", "boolean-positional-value-in-call", "boolean-default-value-positional-argument", "builtin-open", "constant-imported-as-non-constant", "docstring-in-stub", "docstring-missing-returns", "error-suffix-on-exception-name", "f-string-in-exception", "implicit-return", "import-outside-top-level", "import-private-name", "incorrect-blank-line-after-class", "incorrect-blank-line-before-class", "invalid-argument-name", "line-too-long", "lowercase-imported-as-non-lowercase", "missing-blank-line-after-summary", "missing-whitespace-around-arithmetic-operator", "missing-whitespace-around-bitwise-or-shift-operator", "missing-whitespace-around-modulo-operator", "missing-whitespace-around-parameter-equals", "multi-line-summary-first-line", "multiple-imports-on-one-line", "multiple-statements-on-one-line-colon", "multiple-statements-on-one-line-semicolon", "non-empty-init-module", "non-lowercase-variable-in-function", "overload-with-docstring", "private-member-access", "pytest-incorrect-pytest-import", "pytest-parametrize-values-wrong-type", "raise-vanilla-args", "raise-without-from-inside-except", "raw-string-in-exception", "subclass-builtin", "too-few-spaces-before-inline-comment", "trailing-comma-on-bare-tuple", "triple-single-quotes", "try-consider-else", "unsorted-imports"]
+ignore = ["ambiguous-function-name", "ambiguous-variable-name", "async-function-with-timeout", "bad-exit-annotation", "missing-blank-line-before-method", "missing-blank-lines-after-top-level-definition", "missing-blank-line-before-nested-definition", "missing-blank-lines-before-top-level-definition", "boolean-positional-value-in-call", "boolean-positional-parameter-default", "builtin-open", "constant-imported-as-non-constant", "docstring-in-stub", "missing-docstring-returns-section", "exception-class-without-error-suffix", "f-string-in-exception", "implicit-return", "import-outside-top-level", "import-private-name", "incorrect-blank-line-after-class-docstring", "incorrect-blank-line-before-class-docstring", "non-lowercase-parameter-name", "line-too-long", "lowercase-imported-as-non-lowercase", "incorrect-blank-line-after-docstring-summary", "missing-whitespace-around-arithmetic-operator", "missing-whitespace-around-bitwise-or-shift-operator", "missing-whitespace-around-modulo-operator", "missing-whitespace-around-parameter-equals", "multiline-docstring-summary-on-separate-line", "multiple-imports-on-one-line", "multiple-statements-on-one-line-colon", "multiple-statements-on-one-line-semicolon", "non-empty-init-module", "non-lowercase-variable-in-function", "overload-with-docstring", "private-member-access", "pytest-incorrect-pytest-import", "pytest-parametrize-values-wrong-type", "raise-exception-with-message", "raise-without-from-inside-except", "string-literal-in-exception", "subclass-builtin", "too-few-spaces-before-inline-comment", "trailing-comma-on-bare-tuple", "unconventional-docstring-quotes", "try-consider-else", "unsorted-imports"]
 logger-objects = ["asyncutils._internal.log"]
 preview = true
 select = ["ALL"]
@@ -75,7 +75,7 @@ typing-extensions = false
 [tool.ruff.lint.per-file-ignores]
 "**/*.py" = ["ANN", "D1", "collections-named-tuple", "meta-class-abc-meta"]
 "**/*.pyi" = ["relative-imports"]
-"tests/**" = ["N", "S", "assignment-in-assert", "import-private-name", "magic-value-comparison", "pytest-raises-ambiguous-pattern", "undefined-local-with-import-star", "undefined-local-with-import-star-usage", "unused-async"]
+"tests/**" = ["N", "S", "assignment-in-assert", "import-private-name", "magic-value-comparison", "pytest-raises-ambiguous-pattern", "star-import", "possibly-undefined-name-with-star-import", "unused-async"]
 "!tests/**" = ["PT"]
 "!asyncutils/__init__.py" = ["CPY"]
 
@@ -133,7 +133,7 @@ overrides = [
 
 [tool.uv]
 preview = true
-required-version = ">=0.13.13"
+required-version = ">=0.13.14"
 
 [tool.uv.build-backend]
 module-name = "asyncutils"

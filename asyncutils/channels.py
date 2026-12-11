@@ -192,7 +192,7 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
                     if I.iscoroutine(D := m(event_type, D)): D = await D
                 except A.Critical: raise
                 except A.CRITICAL: raise A.Critical
-                except (ExceptionGroup, Exception) as e: C(e) # ruff: ignore[blind-except]
+                except (ExceptionGroup, Exception) as e: C(e) # ruff: ignore[catch-exception-or-base-exception]
                 except BaseException as e: raise A.BusPublishingError(self, m) from e # ty: ignore[invalid-argument-type]
             U = self.__sub
             if self.__tr: self.__pd[event_type] += 1
@@ -205,10 +205,9 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
             if I.iscoroutine(c := condition(d)): c = await c
             if c: F.set_result(d)
         return self.make(I.wait_for(await self.subscribe_until(F := self.loop.create_future(), handler, event_type), timeout))
-    def subscribe_until(self, f, s, /, event_type=None, *, till_permanent=None, _=A.ignore_cancellation.combined(TimeoutError)): # ruff: ignore[function-call-in-default-argument]
+    def subscribe_until(self, f, s, /, event_type=None, *, till_permanent=None):
         if f.done(): raise RuntimeError('asyncutils.channels.EventBus.subscribe_until: future is already done')
-        async def g():
-            with _: r = await I.wait_for(f, till_permanent); self.unsubscribe(s, event_type); return r
+        async def g(): r = await I.wait_for(f, till_permanent); self.unsubscribe(s, event_type); return r
         self.subscribe(s, event_type); return self.make(g())
     async def feed_event(self, *d, timeout=None):
         if (q := self.stream_queue).full(): L.warning('%s: event stream buffer full', self.name)
@@ -252,11 +251,11 @@ class EventBus(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
         except TimeoutError: L.warning('%s: callback %s timed out', self.name, H.fullname(c), exc_info=True)
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
-        except BaseException as e: await self.handle_exception(e) # ruff: ignore[blind-except]
+        except BaseException as e: await self.handle_exception(e) # ruff: ignore[catch-exception-or-base-exception]
     async def __aenter__(self): return self
     def __aexit__(self, *_): return self.shutdown(True)
     __inc_cnt = count(1).__next__
-    P.patch_classmethod_signatures((_ := lambda _, /, f='#%d', c=count(1).__next__: f%c(), '')); P.patch_method_signatures((__init__, 'name=None, *, handler=None, max_concurrent=128, tracking_stats=False'), (subscribe_until, 'fut, subscriber, /, event_type=None, *, till_permanent=None')); WILDCARD, _inc_cnt = None, classmethod(_); del _, c # ruff: ignore[function-call-in-default-argument]
+    P.patch_classmethod_signatures((_ := lambda _, /, f='#%d', c=count(1).__next__: f%c(), '')); P.patch_method_signatures((__init__, 'name=None, *, handler=None, max_concurrent=128, tracking_stats=False'), (subscribe_until, 'fut, subscriber, /, event_type=None, *, till_permanent=None')); WILDCARD, _inc_cnt = None, classmethod(_); del _, c # ruff: ignore[function-call-in-parameter-default]
 @H.subscriptable
 class Rendezvous:
     __slots__ = '_getters', '_lock', '_loop', '_putters', '_task'
