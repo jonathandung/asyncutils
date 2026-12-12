@@ -57,13 +57,14 @@ def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff
                     except A.CRITICAL: raise A.Critical
                     except A.ItemsExhausted:
                         for q in Q: q.close()
-                    except BaseException as e:
+                    except BaseException as e: # ruff: ignore[catch-exception-or-base-exception]
                         if p: await h(Q, A.wrap_exc(e))
                         else:
-                            for q in Q: q._q.shutdown()
-                            raise
+                            try:
+                                for q in Q: q._q.shutdown()
+                            finally: raise e from None
             try: r = await s.get()
-            except B.QueueShutDown: raise StopAsyncIteration from None
+            except B.QueueShutDown: r = x
             if r is x: raise StopAsyncIteration
             if p: A.raise_for(r)
             return r
@@ -93,12 +94,12 @@ async def astarmap_with_kwds(f, it, /, await_=False):
         async for a, k in it: yield await f(*a, **k)
     else:
         async for a, k in it: yield f(*a, **k)
-async def aloops(n, i=1024):
+async def aloops(n, _i=1024):
     if n is None: n = maxsize
     elif n <= 0: return
-    m, n = divmod(n, i)
+    m, n = divmod(n, _i)
     for _ in repeat(None, m):
-        for _ in repeat(None, i): yield
+        for _ in repeat(None, _i): yield
         await A.yield_to_event_loop
     for _ in repeat(None, n): yield
 async def merge(*I, reverse=False, maxqsize=None, _=lambda p: lambda i: aconsume(amap(p, i, await_=True))):

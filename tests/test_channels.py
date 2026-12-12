@@ -1,7 +1,7 @@
 from asyncio import create_task, gather, sleep, wait_for
 from asyncutils.channels import *
 from tests.conftest import mk
-import pytest, sys
+import pytest as pt, sys
 @mk
 async def test_rdv():
     rdv = Rendezvous()
@@ -13,7 +13,7 @@ async def test_rdv():
     assert await rdv.get('default') == 'default'
     assert await t
     await rdv.reset()
-    with pytest.raises(TimeoutError): await rdv.raising_put(-1, timeout=0.01)
+    with pt.raises(TimeoutError): await rdv.raising_put(-1, timeout=0.01)
     if sys.platform == 'win32': return
     t = create_task(rdv.put(0))
     await sleep(0.01)
@@ -31,3 +31,15 @@ async def test_evt_bus():
     await bus.publish('a', 4, safe=False, timeout=0.09)
     assert r == [('a', 0), 2, ('a', 3), 5]
     assert bus.get_event_stats() == {'a': 2}
+@mk
+async def test_obs():
+    l = []
+    async def f(*a, **k): l.append((a, k))
+    async with Observable() as obs:
+        s = await obs.subscribe(f)
+        s(strict=True)
+        await obs.subscribe(f)
+        await obs.notify(2)
+        await obs.notify(x=None)
+        await obs.notify(b'z', 'z', y='y', z=b'z')
+    assert l == [((2,), {}), ((), {'x': None}), ((b'z', 'z'), {'y': 'y', 'z': b'z'})]

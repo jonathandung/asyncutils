@@ -6,7 +6,7 @@ match I.name:
         if I.version < (3, 13): raise ImportError('asyncutils: CPython 3.13 or above required')
     case 'graalpy': # pragma: no cover
         if I.version < (25, 3): raise ImportError('asyncutils: GraalPy 25.3 (Python 3.13) or above required')
-    case s: raise ImportError(f'asyncutils is neither tested in {s} nor currently planned to be')
+    case s: raise ImportError(f'asyncutils: CPython or GraalPy required; cannot run on {s}') # pragma: no cover
 from time import monotonic as T
 def time_since_boot(t=T(), T=T): return round(T()-t, 7)*1000 # ruff: ignore[function-call-in-parameter-default]
 M['asyncutils._internal.log'] = __import__('logging').getLogger('asyncutils') # ty: ignore[invalid-assignment]

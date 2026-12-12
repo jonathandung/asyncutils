@@ -10,13 +10,13 @@ from asyncutils._internal import log, patch as P, running_console as R
 from asyncutils._internal.helpers import fullname, get_loop_and_set
 from asyncutils._internal.submodules import console_all as __all__
 if not C.basic_repl:
-    try: from _pyrepl.console import InteractiveColoredConsole as B # ty: ignore[import-not-found] # cspell: disable-line
+    try: from _pyrepl.console import InteractiveColoredConsole as B # ty: ignore[import-not-found]
     except ImportError: C.basic_repl = True
 _s = object()
 _f = '',
 class ConsoleBase(B, metaclass=abc.ABCMeta):
     LOCALS_HANDLERS, interrupt_hooks, memory_error_hooks, disallow_subclass_msg = __import__('collections').ChainMap(), (), (lambda self, f=getattr(S, '_clear_internal_caches', None) if S.version_info < (3, 16) else None, g=__import__('gc').collect, d=log.debug: (None if f is None else f()) or self.write('MemoryError\n') or d('Emergency garbage collection after MemoryError: %s objects collected in total', g()),), 'cannot subclass %s'; default_local_exit = _unsubclassable = False
-    if C.basic_repl: CAN_USE_PYREPL, STATEMENT_FAILED = False, None # pragma: no cover
+    if C.basic_repl: CAN_USE_PYREPL, STATEMENT_FAILED = False, None
     else: from _pyrepl.main import CAN_USE_PYREPL # ty: ignore[import-not-found]
     def __init__(self, mod=None, modname=None, *, context_factory=__import__('contextvars').copy_context, _f=_f, _s=_s, _m='cannot %s event loop within REPL', g=globals().get, _={'__cached__': 'cached', '__file__': 'origin', '__package__': 'parent', '__loader__': 'submodule_search_locations'}, _r=E.raise_exc): # ruff: ignore[mutable-parameter-default]
         S.audit(fullname(type(self)), l := get_loop_and_set())
@@ -57,7 +57,7 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
             return self.STATEMENT_FAILED
     def interact(self, banner=None, *, ps1='>>> ', _f=_f, _s=_s, _q=C.silent, _o=type('', (), {'write': lambda *_: None, 'flush': lambda _, /: None})(), p=g('PYTHONSTARTUP')): # ruff: ignore[function-call-in-parameter-default]
         x = False; self.write_special(self.BANNER if banner is None else banner)
-        if not (p is None or S.flags.ignore_environment): # pragma: no cover
+        if not (p is None or S.flags.ignore_environment):
             with __import__('tokenize').open(p) as f:
                 if _q: S.stdout, _o = _o, S.stdout
                 S.audit('cpython.run_startup', p); exec(compile(f.read(), p, 'exec'), self.locals) # ruff: ignore[exec]
@@ -95,7 +95,7 @@ class ConsoleBase(B, metaclass=abc.ABCMeta):
         self.before_run(max_memory_errors); S.audit(f'{fullname(self)}.run', id(self)); l, w, n = self._loop, S.stderr.write, self.NAME
         if always_run_interactive or S.stdin.isatty():
             S.audit('cpython.run_stdin'); __import__('threading').Thread(name=thread_name%n, target=self.interact, daemon=True).start()
-            if callable(h := getattr(S, i := '__interactivehook__', None)): # pragma: no cover
+            if callable(h := getattr(S, i := '__interactivehook__', None)):
                 S.audit('cpython.run_interactivehook', h)
                 try: h()
                 except: w(f'Error running {self!r}!\nFailed calling sys.__interactivehook__\n'); __import__('traceback').print_exc() # ruff: ignore[bare-except]

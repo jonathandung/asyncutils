@@ -31,8 +31,8 @@ def afcopy(f, /, t=type(print)):
     if type(f) is t: raise TypeError('asyncutils.func.afcopy: cannot copy built-in function without causing confusing method binding behaviour')
     return wraps(f)(lambda *a, **k: A.wrap_in_coro(f(*a, **k)))
 def to_sync(f, /, loop=None, *, timeout=None):
-    if (f := getattr(f, '__sync__', f)) is not f: return f
-    (g := afcopy(f)).__sync__ = r = wraps(f)(lambda *a, **k: A.sync_await(f(*a, **k), timeout=timeout, loop=loop)); audit('asyncutils.func.to_sync', H.fullname(f)); r.__async__ = g; return r
+    if f is not (f := getattr(f, '__sync__', f)): return f
+    (g := afcopy(f)).__sync__ = r = wraps(f)(lambda *a, **k: A.sync_await(f(*a, **k), timeout=timeout, loop=loop)); audit('asyncutils.func.to_sync', H.fullname(f)); r.__async__ = g; return r # pragma: no cover
 def to_sync_from_loop(loop): return partial(to_sync, loop=loop)
 def discard_retval(f, /): return evaluate_and_return(f, None)
 def evaluate_and_return(f, r, /):

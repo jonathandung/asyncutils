@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-concurrency: {group: pages}
+concurrency:
+  group: pages
 jobs:
   build:
     permissions:

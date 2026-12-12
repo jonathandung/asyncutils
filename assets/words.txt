@@ -5,6 +5,7 @@ ETYP
 FIPS
 FURB
 Freivalds
+InteractiveColoredConsole
 Levenstein
 Mersenne
 Numberphile

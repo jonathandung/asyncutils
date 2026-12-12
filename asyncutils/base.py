@@ -37,14 +37,14 @@ class EventLoop:
         if k: A.raise_exc(TypeError, 'asyncutils.base.EventLoop: got unexpected keyword arguments; shown below', notes=k) # pragma: no cover
         return cls.from_flags(F)
     def __hash__(self): return self._fl
-    def __enter__(self, _='asyncutils.base.EventLoop: context already entered'): # ruff: ignore[complex-structure]
+    def __enter__(self, _='asyncutils.base.EventLoop: context already entered'): # ruff: ignore[complex-structure] # cover: off
         q, S = (f := self._fl)&(c := self.Flags).FAIL_SILENT, self.State
-        if (s := self._st)&S.ENTERED: # pragma: no cover
+        if (s := self._st)&S.ENTERED:
             if q: return self._loop
             raise RuntimeError(_)
         if (l := I._get_running_loop()) is None: I.set_event_loop(l := self._get_unclosed_loop())
         else: s |= S.CREATED_LOOP
-        if not f&c.NEVER_ENTER and callable(g := getattr(l, '__enter__', None)): # pragma: no cover
+        if not f&c.NEVER_ENTER and callable(g := getattr(l, '__enter__', None)):
             try: g(); s |= S.ENTERED_INNER
             except A.Critical: raise
             except A.CRITICAL: raise A.Critical
@@ -67,7 +67,7 @@ class EventLoop:
         if not ((c := s&S.CREATED_LOOP) and f&d.SOMETIMES_CONTINUE_ON_EXIT):
             with _i: l.stop()
         q, r, self._st = t is not None and issubclass(t, RuntimeError), False, s-S.ENTERED
-        if s&S.ENTERED_INNER: # pragma: no cover
+        if s&S.ENTERED_INNER:
             if callable(g := getattr(l, '__exit__', None)):
                 try: r = g(None, None, None) if f&d.SUPPRESS_INNER_EXIT_ON_RUNTIME_ERROR and q else g(t, v, b)
                 except (*A.CRITICAL, A.Critical): _l.critical('%s: critical error while calling __exit__ of associated event loop', n, exc_info=True)
@@ -76,7 +76,7 @@ class EventLoop:
                 except:
                     if a: _l.exception('%s: exception occurred while calling __exit__ of associated event loop', n)
             elif a: _l.error('%s: __enter__ already called but __exit__ is not present', n)
-        if s&S.AENTERED_INNER: # pragma: no cover
+        if s&S.AENTERED_INNER:
             if callable(g := getattr(l, '__aexit__', None)) and not r:
                 l.stop(); l.run_forever()
                 try: r = l.run_until_complete(g(None, None, None) if f&d.SUPPRESS_INNER_AEXIT_ON_RUNTIME_ERROR and q else g(t, v, b)) or r
@@ -91,14 +91,14 @@ class EventLoop:
             I.set_event_loop(None)
         if not f&d.KEEP_LOOP: del self._loop
         return r or (q and not z)
-    def __del__(self, _f=L.debug, _g=L.warning, _m='%s: garbage-collecting entered context; you are advised to refactor your code', _w='%s: cannot suppress exceptions from within destructor', _d='destroyed %s'): # pragma: no cover
+    def __del__(self, _f=L.debug, _g=L.warning, _m='%s: garbage-collecting entered context; you are advised to refactor your code', _w='%s: cannot suppress exceptions from within destructor', _d='destroyed %s'):
         b, n = not (f := self._fl)&(c := self.Flags).SILENT_ON_FINALIZE, self._is
         if not self._st&self.State.ENTERED:
             if b: _f(_d, n)
             return
         if b: _g(_m, n)
         if f&c.FLIP_RELEASE_LOOP_ON_FINALIZATION: self._fl = f^c.DISALLOW_REUSE
-        if self.__exit__(*exc_info()) and b: _g(_w, n)
+        if self.__exit__(*exc_info()) and b: _g(_w, n) # cover: on
     def __reduce__(self, /): return self.from_flags, (self._fl,)
     def __repr__(self, _=c): return f'{_(self)}.from_flags({self._fl:#4x})'
     P.patch_method_signatures((__enter__, ''), (__exit__, P.exit_sig), (__del__, ''), (_get_unclosed_loop, 'factory={}')); P.patch_classmethod_signatures((from_flags, 'flags, /'), (__new__, f'*, {'={0}, '.join(Flags._member_names_)}={{0}}'))

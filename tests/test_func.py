@@ -25,6 +25,9 @@ async def test_easy():
     c = afcopy(create_task)(sleep(0, 1))
     assert not c.cr_running
     assert await c == 1
+    async def f(): ...
+    f.__sync__ = print # ty: ignore[missing-attribute]
+    assert to_sync(f) is print
 @mk
 async def test_acompose():
     assert await vecs_eq(amap(acompose(1 .__lshift__, 8 .__rshift__, wrap_last=False), range(4), await_=True), (256, 16, 4, 2), strict=True)

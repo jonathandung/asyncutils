@@ -62,13 +62,14 @@ async def test_sleep_forever():
 async def test_dummies():
     await gather(yield_to_event_loop, dummy_task)
     for i in dummy_task: fail(f'dummy_task should be empty; got {i}')
-    async for i in aloops(1000): assert i is None
+    async for i in aloops(2048): assert i is None
+    assert await aall_equal(aloops(3000), strict=True)
 @mk
 async def test_adisembowel():
     assert await vecs_eq(aappend(0, adisembowel([1, 2, 3])), areversed(range(4)), is_)
-    dq = deque()
-    async for i in AChain.from_iterable(amap(arange, arange(1, 4))): dq.append(i)
-    assert await vecs_eq(adisembowel_left(dq), await agather(amap(sleep.__get__(0), (0, 0, 1, 0, 1, 2))), is_)
+    d = deque()
+    async for i in AChain.from_iterable(amap(arange, arange(1, 4))): d.append(i)
+    assert await vecs_eq(adisembowel_left(d), await agather(amap(sleep.__get__(0), (0, 0, 1, 0, 1, 2))), is_)
 @mk
 async def test_agather():
     assert await agather(empty_agen(), return_exceptions=True) == []
@@ -127,6 +128,7 @@ async def test_merge():
     assert Counter(await to_list(merge((1, 2, 3, 'a'), ['a', 'b', 'c', b'x'], {b'x', b'y', b'z', 1}))) == Counter({1: 2, 2: 1, 3: 1, 'a': 2, 'b': 1, 'c': 1, b'x': 2, b'y': 1, b'z': 1})
 @mk
 async def test_aunzip():
+    with raises(ItemsExhausted, match=r'asyncutils\.iters\.aunzip: no items in iterable to unzip'): await aunzip([])
     x, y, z = await aunzip(tuple(range(i, i+3)) for i in range(1, 8, 3))
     assert await vecs_eq(x, (1, 4, 7), strict=True)
     assert await anext(z) == 3
@@ -146,7 +148,18 @@ async def test_side_effects():
     async def f(_):
         nonlocal c
         c += 1
+    def h(_):
+        nonlocal c
+        c += 1
     assert await vecs_eq(range(10), aside_effect(f, arange(10)))
+    assert await vecs_eq(range(10), aside_effect(h, arange(10), await_=False))
+    l = []
+    async def g(_): l.extend(_)
+    def j(_): l.extend(_)
+    assert await vecs_eq(range(12), aside_effect(g, arange(12), size=3))
+    l.clear()
+    assert await vecs_eq(range(12), aside_effect(j, arange(12), size=3, await_=False))
+    assert l == list(range(12))
 @mk
 async def test_peek():
     p = APeekable(arange(5))
@@ -252,10 +265,26 @@ async def test_asliced():
     assert await vecs_eq(asliced(b'abcdefghijkl', 5), (b'abcde', b'fghij', b'kl'))
     with raises(ValueError, match=r"asyncutils\.iters\.asliced: length of 'abcdefg' is not divisible by 3"): await aconsume(asliced('abcdefg', 3, strict=True))
 @mk
-async def test_buffer():
+async def test_split_at():
     assert await vecs_eq(asplitat(arange(11), lambda _: _%3 == 0), ([], [1, 2], [4, 5], [7, 8], [10]))
     assert await vecs_eq(asplitat(arange(1, 13), lambda _: _%6 == 0), ([1, 2, 3, 4, 5], [7, 8, 9, 10, 11]))
     assert await vecs_eq(asplitat(arange(13), lambda _: _%4 == 0, keep_sep=True), ([], [0], [1, 2, 3], [4], [5, 6, 7], [8], [9, 10, 11], [12], []))
     assert await vecs_eq(asplitat(arange(14), lambda _: _%5 == 0, keep_sep=True), ([], [0], [1, 2, 3, 4], [5], [6, 7, 8, 9], [10], [11, 12, 13]))
     assert await vecs_eq(asplitat(arange(12), lambda _: _&1, maxsplit=4), ([0], [2], [4], [6], [8, 9, 10, 11]))
     assert await vecs_eq(asplitat(arange(15), lambda _: _&1, maxsplit=6, keep_sep=True), ([0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12, 13, 14]))
+@mk
+async def test_bfs_dfs():
+    simple = {'A': 'BC', 'B': 'D', 'C': 'D', 'D': ''}
+    disconnected = {'A': 'B', 'B': 'A', 'C': 'D', 'D': 'C'}
+    assert await vecs_eq(abfs('A', simple.__getitem__), 'ACBD') # cspell: disable-line
+    assert await vecs_eq(abfs('A', simple.__getitem__, include_start=False), 'CBD')
+    assert await vecs_eq(abfs('A', lambda _: ()), 'A')
+    assert await aisempty(abfs('A', lambda _: (), include_start=False))
+    assert await vecs_eq(abfs('B', disconnected.__getitem__, include_start=False), 'A')
+    assert await vecs_eq(abfs('C', disconnected.__getitem__), 'CD')
+    assert await vecs_eq(adfs('A', simple.__getitem__), 'ABCD')
+    assert await vecs_eq(adfs('A', simple.__getitem__, include_start=False), 'BCD')
+    assert await vecs_eq(adfs('A', lambda _: ()), 'A')
+    assert await aisempty(adfs('A', lambda _: (), include_start=False))
+    assert await vecs_eq(adfs('B', disconnected.__getitem__, include_start=False), 'A')
+    assert await vecs_eq(adfs('C', disconnected.__getitem__), 'CD')
