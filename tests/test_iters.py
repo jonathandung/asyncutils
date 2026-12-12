@@ -230,3 +230,32 @@ async def test_star_filter():
     assert await vecs_eq(astarfilterfalse(p, t), ((5, 2), (7, 9), (1, 3), (9, 7), (5, 20), (2, 6))) # ty: ignore[invalid-argument-type]
     assert await vecs_eq(astarfilter(ap, t, True), ((1, 3), (5, 20), (2, 6))) # ty: ignore[no-matching-overload]
     assert await vecs_eq(astarfilterfalse(ap, t, True), ((5, 2), (7, 9), (8, 4), (9, 7), (15, 3), (2, 1))) # ty: ignore[no-matching-overload]
+@mk
+async def test_asattolo():
+    x = await asattolo(arange(34))
+    assert len(x) == 34
+    assert frozenset(x) == frozenset(range(34))
+    assert await asattolo(()) == []
+    assert await asattolo((1,)) == [1]
+@mk
+async def test_batch():
+    with raises(ItemsExhausted): await aconsume(batch(arange(32), 3, strict=True))
+    assert await vecs_eq(batch(arange(20), 5, strict=True), ([0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]))
+    assert await vecs_eq(batch(arange(18), 6), ([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16, 17]))
+    assert await vecs_eq(batch(arange(14), 4), ([0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13]))
+    assert await vecs_eq(batch2(arange(18), 6), ([0, 1, 2, 3, 4, 5], [6, 7, 8, 9, 10, 11], [12, 13, 14, 15, 16, 17]))
+    assert await vecs_eq(batch2(arange(14), 4), ([0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13]))
+@mk
+async def test_asliced():
+    assert await vecs_eq(asliced('abcdef', 3), ('abc', 'def'))
+    assert await vecs_eq(asliced(b'abcd', 2, strict=True), (b'ab', b'cd'))
+    assert await vecs_eq(asliced(b'abcdefghijkl', 5), (b'abcde', b'fghij', b'kl'))
+    with raises(ValueError, match=r"asyncutils\.iters\.asliced: length of 'abcdefg' is not divisible by 3"): await aconsume(asliced('abcdefg', 3, strict=True))
+@mk
+async def test_buffer():
+    assert await vecs_eq(asplitat(arange(11), lambda _: _%3 == 0), ([], [1, 2], [4, 5], [7, 8], [10]))
+    assert await vecs_eq(asplitat(arange(1, 13), lambda _: _%6 == 0), ([1, 2, 3, 4, 5], [7, 8, 9, 10, 11]))
+    assert await vecs_eq(asplitat(arange(13), lambda _: _%4 == 0, keep_sep=True), ([], [0], [1, 2, 3], [4], [5, 6, 7], [8], [9, 10, 11], [12], []))
+    assert await vecs_eq(asplitat(arange(14), lambda _: _%5 == 0, keep_sep=True), ([], [0], [1, 2, 3, 4], [5], [6, 7, 8, 9], [10], [11, 12, 13]))
+    assert await vecs_eq(asplitat(arange(12), lambda _: _&1, maxsplit=4), ([0], [2], [4], [6], [8, 9, 10, 11]))
+    assert await vecs_eq(asplitat(arange(15), lambda _: _&1, maxsplit=6, keep_sep=True), ([0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12, 13, 14]))

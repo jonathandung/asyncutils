@@ -12,7 +12,7 @@ class BoundedBatchProcessor[T, R]:
     def process(self, items: SupportsIteration[T]) -> AsyncGeneratorType[R]: '''Call the processor on batches of items from the source and yield the results as they arrive.'''
 class BatchProcessor[T](LoopMixinBase):
     '''
-    Call a processor with items batched to a certain size from different sources, with an optional time limit for batches.
+    Call a processor with items batched to a certain size from different sources, with an optional time limit for batches. This differs from :func:`~asyncutils.iters.batch_process`, which only accepts one iterable upfront and does not support flushing.
 
     .. caution:: Use instances of this class as async context managers to ensure proper cleanup.
     '''

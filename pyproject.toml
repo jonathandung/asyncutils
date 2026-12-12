@@ -40,7 +40,7 @@ Repository = "https://github.com/jonathandung/asyncutils.git"
 asyncutils = "asyncutils.cli:run"
 
 [tool.pytest]
-addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "64"]
+addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "65"]
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 filterwarnings = ["error", "ignore:coroutine '.*' was never awaited:RuntimeWarning", 'ignore:unclosed (<socket\.socket.*>|event loop .*):ResourceWarning']

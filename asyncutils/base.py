@@ -2,7 +2,7 @@
 import asyncio as I, asyncutils as A
 from _functools import partial
 from enum import IntFlag as E
-from itertools import batched, repeat
+from itertools import repeat
 from sys import audit, exc_info
 from asyncutils._internal import compat as Z, helpers as H, log as L, patch as P
 from asyncutils._internal.submodules import base_all as __all__
@@ -120,13 +120,11 @@ async def safe_cancel_batch(t, /, *, callback=None, disembowel=False, raising=Fa
     async def f(a, /, _=callback): return (await x) if I.iscoroutine(x := _(a)) else x
     L = len(r := await I.gather(*map(f, r), return_exceptions=True))
     if raising and (E := tuple(A.unnest_reverse(*filter(BaseException.__instancecheck__, r)))): raise BaseExceptionGroup(f'asyncutils.base.safe_cancel_batch: {f'flattened {L} exception (groups)' if len(E) < L else f'collected {L} exceptions'} thrown by callback function {callback!r}', E)
-async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, create_executor=None, strict=None, a=c, b=b, c=H.check, s=H.create_executor, h=H.get_loop_and_set, w=L.debug, d=0x400, _=type('', (), {'__slots__': ('it',), '__init__': lambda self, it: setattr(self, 'it', it), '__bool__': lambda self, _=b: _(self.it, 'send', 'throw', 'close'), '__enter__': lambda self: None, '__exit__': lambda self, t, v, _, /, e=frozenset((StopAsyncIteration, StopIteration)), f=frozenset(('StopIteration interacts badly with generators and cannot be raised into a Future', 'async generator raised StopIteration')): False if t is None else str(v) in f if t is RuntimeError else (((True if (C := getattr(self.it, 'close', None)) is None else C()) if t in e else (True if (T := getattr(self.it, 'throw', None)) is None else T(v))) or True)})): # ruff: ignore[complex-structure,too-many-parameters,too-many-branches,too-many-statements,unused-lambda-parameter]
+async def iter_to_agen(it, sentinel=_NO_DEFAULT, *, use_existing_executor=None, create_executor=None, strict=None, a=c, b=b, c=H.check, s=H.create_executor, h=H.get_loop_and_set, w=L.debug, _=type('', (), {'__slots__': ('it',), '__init__': lambda self, it: setattr(self, 'it', it), '__bool__': lambda self, _=b: _(self.it, 'send', 'throw', 'close'), '__enter__': lambda self: None, '__exit__': lambda self, t, v, _, /, e=frozenset((StopAsyncIteration, StopIteration)), f=frozenset(('StopIteration interacts badly with generators and cannot be raised into a Future', 'async generator raised StopIteration')): False if t is None else str(v) in f if t is RuntimeError else (((True if (C := getattr(self.it, 'close', None)) is None else C()) if t in e else (True if (T := getattr(self.it, 'throw', None)) is None else T(v))) or True)})): # ruff: ignore[complex-structure,too-many-parameters,too-many-branches,too-many-statements,unused-lambda-parameter]
     # ruff: disable[yield-in-context-manager-in-async-generator]
     audit('asyncutils.base.iter_to_agen', a(it))
     if type(it) in Z.s:
-        for i in batched(it, d, strict=False):
-            for _ in i: yield _
-            await A.yield_to_event_loop
+        for i in it: yield i
         return
     C = A.getcontext()
     if b(it, '__aiter__') and not (C.ITER_TO_AGEN_DEFAULT_STRICT if strict is None else strict):

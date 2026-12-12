@@ -181,14 +181,6 @@ async def amultistarfilterfalse(p, /, *i, strict=False, await_pred=False): retur
 def amultifilter(p, /, *i, strict=False, await_pred=False): return afilter(p, azip(*i, strict=strict), await_pred)
 def amultifilterfalse(p, /, *i, strict=False, await_pred=False): return afilterfalse(p, azip(*i, strict=strict), await_pred)
 def hamming_dist(u, v, cmpeq=H.check): return ailen(amultistarfilterfalse(cmpeq, u, v))
-async def amerge_sorted_by(its, *, key=None, await_key=False, reverse=False, _=A.ignore_stop_async_iteration):
-    f, a, b, c = (h := []).append, (m := C if reverse else __import__('heapq')).heapify, m.heappop, m.heappush
-    for i, it in enumerate(its := await to_tuple(amap(partial(iterate_with_key, key=key, await_key=await_key), its))):
-        with _: k, v = await anext(it); f((k, i, v))
-    a(h)
-    while h:
-        k, i, v = b(h); yield v
-        with _: k, v = await anext(its[i]); c(h, (k, i, v))
 async def batch(it, n, *, item_timeout=None, strict=False):
     f, g, _ = iter_to_agen(it).__anext__, (b := []).append, 0
     while True:
@@ -197,10 +189,11 @@ async def batch(it, n, *, item_timeout=None, strict=False):
             except StopAsyncIteration: break
             except TimeoutError:
                 if b: break
-        if b:
-            if strict and _ < n-1: raise ValueError('asyncutils.iters.batch: incomplete batch')
-            yield H.copy_and_clear(b)
-def batch2(it, n, strict=False): return A.aiter_from_f(partial(A.collect, it, n, default=A.RAISE if strict else _NO_DEFAULT), [])
+        else: _ += 1
+        if not b: break
+        if strict and _ < n: raise A.ItemsExhausted('asyncutils.iters.batch: incomplete batch')
+        yield H.copy_and_clear(b)
+def batch2(it, n): return A.aiter_from_f(partial(A.collect, it, n), [])
 async def aside_effect(f, it, /, size=None, *, await_=True):
     if size is None:
         it = iter_to_agen(it)
@@ -233,25 +226,25 @@ async def _bc(g, d, f, t, c, /):
         if c() > x: await f(); x = t+c()
 def buffer(it, maxsize=0, *, timeout_get=None, timeout_put=None, cooldown=0.0, _=_bc):
     q = B.Queue(maxsize)
-    async def cons():
+    async def f():
         try:
             async for i in _(q.get, q.task_done, B.sleep.__get__(cooldown), float('inf') if timeout_get is None else timeout_get, monotonic): yield i
         finally: await A.safe_cancel(t)
-    async def prod(p=q.put):
+    async def g(p=q.put):
         try:
             async for _ in iter_to_agen(it):
                 try: await B.wait_for(p(_), timeout_put)
                 except TimeoutError: break
         finally: c.close()
-    c, t = cons(), H.get_loop_and_set().create_task(prod()); return c
+    c, t = f(), H.get_loop_and_set().create_task(g()); return c
 async def asplitat(it, pred, maxsplit=-1, keep_sep=False):
-    I, f = iter_to_agen(it), (b := []).append
-    if not maxsplit: yield await to_list(I); return
-    async for i in I:
+    it, f = iter_to_agen(it), (b := []).append
+    if not maxsplit: yield await to_list(it); return
+    async for i in it:
         if not pred(i): f(i); continue
         yield b
         if keep_sep: yield [i]
-        if maxsplit == 1: yield await to_list(I); return
+        if maxsplit == 1: yield await to_list(it); return
         f = (b := []).append; maxsplit -= 1
     yield b
 def batch_process(items, size, processor): return amap(processor, batch(items, size), await_=True)
@@ -1264,5 +1257,5 @@ async def aminmax_keyed(*I, key, await_key=False, default=_NO_DEFAULT):
     return l, h
 @aawgenf2agenf
 async def aouter_product(f, X, Y, /, *a, **k): return batch(astarmap(C.partial(f, C.Placeholder, C.Placeholder, *a, **k), aproduct(X, Y := await to_tuple(Y)), True), len(Y))
-P.patch_function_signatures((aunzip, 'it, *, fillvalue={0}, put_batch=None, maxqsize=None, fail_fast=None'), (adifference, 'it, func={}, *, yield_initial=True, await_func=False'), (agroupby_transform, 'it, kf={}, vf=None, rf=None, *, await_kf=False, await_vf=False, await_rf=False'), (tee, 'it, n=2, *, sentinel={0}, maxqsize=None, fail_fast=None, put_batch=None'), (aonline_sorter, 'it, *, key={}, reverse=False, slow=None'), (aside_effect, 'f, it, /, *, size=None, before=None, after=None'), (polynomial_from_roots, 'roots'), (adistinct_permutations, 'it, r=None'), (abfs, _ := 'start, neighbours, *, include_start=True'), (adfs, _), (aaccumulate, 'it, func={}, *, initial=None'), (aconvolve, 'signal, kernel'), (aislice, 'it, /, *a'), (ainterleave_randomly, 'its'), (hamming_dist, 'i1, i2, /, cmpeq={}'), (aiter_idx, 'it, value, start=0, stop=None'), (amerge_sorted_by, 'its, *, key={}, await_=False, reverse=False'), (amax, _ := '*it, key={}, default=_NO_DEFAULT'), (amin, _), (asample_weighted, _ := 'it, k, *, rrange={0}, rand={0}'), (asample_l, _), (arandom_combination, _ := 'it, r'), (arandom_combination_with_replacement, _), (asorted, 'it, *, key={}, reverse=False'), (aunique_justseen, _ := 'it, key={}'), (aunique_everseen, _), (agroupby, _), (vecs_eq, 'u, v, cmpeq={}, *, strict=True'), (adft, 'xarr, /'), (aidft, 'Xarr, /'), (aconsume, 'it, n=None'), (aall_equal, 'it, key={}, strict=False'), (aprepend, 'val, it'), (arandom_product, '*a, n=1'), (asattolo, 'it, /'), (aargmin, _ := 'it, key={}, default=-1'), (aargmax, _), (afactor, _ := 'n'), (extract, 'it, indices, fut=None, finish=False'), (alast, 'it, default=_NO_DEFAULT'), (aisprime, _), (aguessmax, _ := 'it, estlen, *, key={}, default=_NO_DEFAULT, finish_event=None'), (aguessmin, _), (aflatten, _ := 'it'), (arandom_derangement, _), (afreivalds, 'A, B, C, k=None'), (basic_collect, 'it, n'), (iter_task, 'it, summaryf={}'), (apadnone, 'it'), (aunzip, 'ait, put_batch=None, fillvalue={}'), (aflatten_tensor, 'tensor, base_typ={}'), (arandom_permutation, 'it, r=None')) # ty: ignore[invalid-argument-type]
+P.patch_function_signatures((aunzip, 'it, *, fillvalue={0}, put_batch=None, maxqsize=None, fail_fast=None'), (adifference, 'it, func={}, *, yield_initial=True, await_func=False'), (agroupby_transform, 'it, kf={}, vf=None, rf=None, *, await_kf=False, await_vf=False, await_rf=False'), (tee, 'it, n=2, *, sentinel={0}, maxqsize=None, fail_fast=None, put_batch=None'), (aonline_sorter, 'it, *, key={}, reverse=False, slow=None'), (aside_effect, 'f, it, /, *, size=None, before=None, after=None'), (polynomial_from_roots, 'roots'), (adistinct_permutations, 'it, r=None'), (abfs, _ := 'start, neighbours, *, include_start=True'), (adfs, _), (aaccumulate, 'it, func={}, *, initial=None'), (aconvolve, 'signal, kernel'), (aislice, 'it, /, *a'), (ainterleave_randomly, 'its'), (hamming_dist, 'i1, i2, /, cmpeq={}'), (aiter_idx, 'it, value, start=0, stop=None'), (amax, _ := '*it, key={}, default=_NO_DEFAULT'), (amin, _), (asample_weighted, _ := 'it, k, *, rrange={0}, rand={0}'), (asample_l, _), (arandom_combination, _ := 'it, r'), (arandom_combination_with_replacement, _), (asorted, 'it, *, key={}, reverse=False'), (aunique_justseen, _ := 'it, key={}'), (aunique_everseen, _), (agroupby, _), (vecs_eq, 'u, v, cmpeq={}, *, strict=True'), (adft, 'xarr, /'), (aidft, 'Xarr, /'), (aconsume, 'it, n=None'), (aall_equal, 'it, key={}, strict=False'), (aprepend, 'val, it'), (arandom_product, '*a, n=1'), (asattolo, 'it, /'), (aargmin, _ := 'it, key={}, default=-1'), (aargmax, _), (afactor, _ := 'n'), (extract, 'it, indices, fut=None, finish=False'), (alast, 'it, default=_NO_DEFAULT'), (aisprime, _), (aguessmax, _ := 'it, estlen, *, key={}, default=_NO_DEFAULT, finish_event=None'), (aguessmin, _), (aflatten, _ := 'it'), (arandom_derangement, _), (afreivalds, 'A, B, C, k=None'), (basic_collect, 'it, n'), (iter_task, 'it, summaryf={}'), (apadnone, 'it'), (aunzip, 'ait, put_batch=None, fillvalue={}'), (aflatten_tensor, 'tensor, base_typ={}'), (arandom_permutation, 'it, r=None')) # ty: ignore[invalid-argument-type]
 del P, BaseConsumer, FakeConsumer, _th, _pp, _pf, _tr, _ao, _ap, _gu, _ax, _xt, _bc, _fp, _so, _pr, _df, _lp, _rr, _sa, _sp, _pt, _ra, _randinst, _id, _
