@@ -1,6 +1,6 @@
 from math import ceil, floor, trunc
 from pytest import fixture, raises
-from asyncutils import VersionValueError, __version__
+from asyncutils import VersionNormalizerMissing, VersionValueError, __version__
 from asyncutils.version import *
 @fixture(scope='module')
 def ver(): from asyncutils.config import _randinst as _; return VersionInfo(*map(_.randrange, (10, 20)), _.randint(256, 300))
@@ -37,3 +37,11 @@ def test_cls():
     with raises(TypeError): type('', (VersionInfo,), {}) # ty: ignore[subclass-of-final-class]
     assert __version__ is VersionInfo.get_current_version()
     assert isinstance(__version__, str)
+def test_normalize():
+    assert normalize_allow_unimplemented(object()) is None
+    class cls:
+        __slots__ = 'x',
+        def __init__(self, *x): self.x = x or None
+    register_normalizer(cls, lambda c: c.x)
+    assert normalize(cls(3, 5, 2)) == (3, 5, 2)
+    with raises(VersionNormalizerMissing): normalize(cls())

@@ -113,34 +113,34 @@ class StatefulBarrier(A.AwaitableMixin):
     @property
     def n_waiting(self): return self.__cn
 class DynamicThrottle:
-    __slots__ = '__fails', '__jitter', '__lb', '__lc', '__lf', '__lo', '__max', '__min', '__rate', '__rf', '__successes', '__timer', '__ub', '__uf', '__window'
+    __slots__ = '__fs', '__jt', '__lb', '__lc', '__lf', '__lo', '__mn', '__mx', '__ra', '__rf', '__ss', '__tm', '__ub', '__uf', '__wd'
     def __init__(self, init_rate, min_rate=None, max_rate=None, window=None, *, ubound=None, lbound=None, ufactor=None, lfactor=None, jitter=None, timer=monotonic, rand=lambda j, u=_randinst.uniform: u(-j, j)): # ruff: ignore[too-many-parameters]
         C = A.getcontext()
         if min_rate is None: min_rate = C.DYNAMIC_THROTTLE_DEFAULT_MIN_RATE
         if max_rate is None: max_rate = C.DYNAMIC_THROTTLE_DEFAULT_MAX_RATE
         if not 0 < min_rate <= init_rate <= max_rate: raise ValueError('asyncutils.altlocks.DynamicThrottle: inconsistent rates after applying bounds')
-        self.__min, self.__max, self.__window, self.__lo, self.__timer, self.__ub, self.__lb, self.__uf, self.__lf, self.jitter, self.__rf, self.__rate, self.__lc = min_rate, max_rate, C.DYNAMIC_THROTTLE_DEFAULT_WINDOW if window is None else window, I.Lock(), timer, C.DYNAMIC_THROTTLE_DEFAULT_UBOUND if ubound is None else ubound, C.DYNAMIC_THROTTLE_DEFAULT_LBOUND if lbound is None else lbound, C.DYNAMIC_THROTTLE_DEFAULT_UFACTOR if ufactor is None else ufactor, C.DYNAMIC_THROTTLE_DEFAULT_LFACTOR if lfactor is None else lfactor, C.DYNAMIC_THROTTLE_DEFAULT_JITTER if jitter is None else jitter, rand, init_rate, timer()-1.0/init_rate; self.reset()
+        self.__mn, self.__mx, self.__wd, self.__lo, self.__tm, self.__ub, self.__lb, self.__uf, self.__lf, self.jitter, self.__rf, self.__ra, self.__lc = min_rate, max_rate, C.DYNAMIC_THROTTLE_DEFAULT_WINDOW if window is None else window, I.Lock(), timer, C.DYNAMIC_THROTTLE_DEFAULT_UBOUND if ubound is None else ubound, C.DYNAMIC_THROTTLE_DEFAULT_LBOUND if lbound is None else lbound, C.DYNAMIC_THROTTLE_DEFAULT_UFACTOR if ufactor is None else ufactor, C.DYNAMIC_THROTTLE_DEFAULT_LFACTOR if lfactor is None else lfactor, C.DYNAMIC_THROTTLE_DEFAULT_JITTER if jitter is None else jitter, rand, init_rate, timer()-1.0/init_rate; self.reset()
     @property
-    def rate(self): return self.__rate
+    def rate(self): return self.__ra
     @rate.setter
     def rate(self, rate, /, _=0.01):
-        if abs(1-self.__rate/(rate := max(self.__min, min(self.__max, rate)))) > _: self.__rate = rate
+        if abs(1-self.__ra/(rate := max(self.__mn, min(self.__mx, rate)))) > _: self.__ra = rate
     @property
-    def jitter(self): return self.__jitter
+    def jitter(self): return self.__jt
     @jitter.setter
-    def jitter(self, j, /): self.__jitter = max(0.0, float(j))
+    def jitter(self, j, /): self.__jt = max(0.0, float(j))
     @property
-    def ctime(self): return self.__timer()
+    def ctime(self): return self.__tm()
     @property
-    def successes(self): return self.__successes
+    def successes(self): return self.__ss
     @property
-    def fails(self): return self.__fails
-    async def __aenter__(self): await I.sleep((1.0/self.__rate-self.ctime+self.__lc)*(1.0+self.__rf(self.__jitter))); self.__lc = self.ctime
+    def fails(self): return self.__fs
+    async def __aenter__(self): await I.sleep((1.0/self.__ra-self.ctime+self.__lc)*(1.0+self.__rf(self.__jt))); self.__lc = self.ctime
     async def __aexit__(self, e, /, *_):
         async with self.__lo:
-            if (t := (s := self.__successes)+self.__fails) >= self.__window: self.rate *= self.__uf if (r := s/t) > self.__ub else self.__lf if r < self.__lb else 1.0; self.reset()
-            if e is None: self.__successes += 1
-            else: self.__fails += 1
-    def reset(self): self.__successes = self.__fails = 0
+            if (t := (s := self.__ss)+self.__fs) >= self.__wd: self.rate *= self.__uf if (r := s/t) > self.__ub else self.__lf if r < self.__lb else 1.0; self.reset()
+            if e is None: self.__ss += 1
+            else: self.__fs += 1
+    def reset(self): self.__ss = self.__fs = 0
     P.patch_method_signatures((__aexit__, P.exit_sig))
 del Resource, _randinst, count, P

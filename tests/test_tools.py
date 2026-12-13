@@ -25,5 +25,7 @@ def test_loadf(tmp_path):
     p.write_text('[sec1]\nkey1 = "value"\n"key 2" = [{a = true, b = [42]}]\n')
     assert loadf(p) == {'sec1': {'key1': 'value', 'key 2': [{'a': True, 'b': [42]}]}}
     with pt.raises(TypeError, match='did not expect extension'): loadf(p, 'ini')
-@pt.mark.parametrize(('obj', 'expected'), ((au.queues.SmartQueue, 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/queues/index.html#asyncutils.queues.SmartQueue'), ('properties', 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/properties/index.html#module-asyncutils.properties'), (au.util, 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/util/index.html#module-asyncutils.util')))
-def test_help(obj, expected): assert find_help_url(obj) == expected
+def test_help():
+    assert find_help_url(au.queues.SmartQueue) == 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/queues/index.html#asyncutils.queues.SmartQueue'
+    assert find_help_url('properties') == 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/properties/index.html#module-asyncutils.properties'
+    assert find_help_url(au.util) == 'https://asyncutils.readthedocs.io/en/stable/api/asyncutils/util/index.html#module-asyncutils.util'

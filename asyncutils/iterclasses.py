@@ -13,7 +13,7 @@ class AChain:
         async for i in A.iter_to_agen(I):
             if isinstance(i, cls):
                 async for _ in cls._flatten_it_of_its(i.__i): yield _
-            else: yield i
+            else: yield A.iter_to_agen(i)
     @classmethod
     def from_iterable(cls, it_of_its): (s := super().__new__(cls)).__i = cls._flatten_it_of_its(it_of_its); return s
     def __new__(cls, *its): return cls.from_iterable(its)

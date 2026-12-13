@@ -4,7 +4,7 @@ from enum import IntEnum
 from operator import is_
 from random import choice, shuffle
 from pytest import fail, raises
-from asyncutils import ItemsExhausted, iterf
+from asyncutils import ItemsExhausted, MoreThanOne, iterf
 from asyncutils.base import *
 from asyncutils.iterclasses import *
 from asyncutils.iters import *
@@ -36,9 +36,17 @@ async def test_anth():
     assert await anth((), 1, default=0) == 0
     assert await anth(acycle(count()), 2) == 2
 @mk
+async def test_count():
+    assert await aiequals(count(1, 2), count(1.0, 2), (1, 3, 5, 7), strict=False)
+    assert await vecs_eq(count(1, 1.5), (1.0, 2.5, 4.0, 5.5), strict=False)
+    assert await vecs_eq(count(1.5, 1.25), (1.5, 2.75, 4.0, 5.25), strict=False)
+    assert await vecs_eq(count(1.75, 3), (1.75, 4.75, 7.75, 10.75), strict=False)
+@mk
+async def test_cycle(): assert await vecs_eq(acycle(arange(4)), (0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0), strict=False)
+@mk
 async def test_azip():
     I = azip([1], arange(3), strict=True)
-    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 1 longer than shortest iterable'): # ruff: ignore[pytest-raises-with-multiple-statements]
+    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 2 longer than shortest iterable'): # ruff: ignore[pytest-raises-with-multiple-statements]
         async for i in I: assert i == (1, 0)
     assert await vecs_eq(azip(arange(5), arange(2, 5), arange(3, 9)), ((0, 2, 3), (1, 3, 4), (2, 4, 5)))
     assert await vecs_eq(azip(arange(10), range(10, 20), strict=True), ((0, 10), (1, 11), (2, 12), (3, 13), (4, 14), (5, 15), (6, 16), (7, 17), (8, 18), (9, 19)), strict=True)
@@ -50,7 +58,7 @@ async def test_azip():
 @mk
 async def test_sleep_forever():
     task = create_task(c := sleep_forever())
-    await sleep(0.2)
+    await sleep(0.1)
     assert not task.done()
     task.cancel('message')
     assert c.cr_suspended
@@ -273,6 +281,13 @@ async def test_split_at():
     assert await vecs_eq(asplitat(arange(12), lambda _: _&1, maxsplit=4), ([0], [2], [4], [6], [8, 9, 10, 11]))
     assert await vecs_eq(asplitat(arange(15), lambda _: _&1, maxsplit=6, keep_sep=True), ([0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12, 13, 14]))
 @mk
+async def test_aiequals():
+    assert not await aiequals([2, 4, 3], [2, 5, 3], [2, 8, 3], [2, 5, 3])
+    assert await aiequals()
+    assert await aiequals(range(5))
+    assert not await aiequals((), (1,))
+    assert await aiequals([32, 80, 109], (32, 80, 109), b' Pm')
+@mk
 async def test_bfs_dfs():
     simple = {'A': 'BC', 'B': 'D', 'C': 'D', 'D': ''}
     disconnected = {'A': 'B', 'B': 'A', 'C': 'D', 'D': 'C'}
@@ -288,3 +303,88 @@ async def test_bfs_dfs():
     assert await aisempty(adfs('A', lambda _: (), include_start=False))
     assert await vecs_eq(adfs('B', disconnected.__getitem__, include_start=False), 'A')
     assert await vecs_eq(adfs('C', disconnected.__getitem__), 'CD')
+@mk
+async def test_batch_process():
+    async def f(b): return b[0], b[-1], len(b)
+    assert await vecs_eq(batch_map(arange(13), 5, f), ((0, 4, 5), (5, 9, 5), (10, 12, 3)))
+@mk
+async def test_window():
+    assert await vecs_eq(window(arange(6), 3), ((0, 1, 2), (1, 2, 3), (2, 3, 4), (3, 4, 5)))
+    w = window(arange(11), 4, 2)
+    assert await anext(w) == (0, 1, 2, 3)
+    assert await w.asend((3, 2)) == (3, 4, 5)
+    assert await anext(w) == (5, 6, 7)
+    assert await w.asend((5, 1)) == (5, 6, 7, 8, 9)
+    assert await anext(w) == (6, 7, 8, 9, 10)
+    assert await aisempty(w)
+@mk
+async def test_filter():
+    assert await vecs_eq(afilter(None, range(-1, 2)), (-1, 1))
+    assert await vecs_eq(afilter(1 .__and__, arange(2, 18, 3)), (5, 11, 17))
+    assert await vecs_eq(afilter(print, ()), ())
+@mk
+async def test_map_if():
+    assert await vecs_eq(amapif(1 .__add__, 3 .__and__, arange(14)), (2, 3, 4, 6, 7, 8, 10, 11, 12, 14))
+    assert await vecs_eq(amapif(print, None, ()), ())
+@mk
+async def test_accumulate():
+    assert await vecs_eq(aaccumulate(arange(5)), (0, 1, 3, 6, 10))
+    assert await vecs_eq(aaccumulate(arange(1, 9, 3), int.__mul__, initial=-1), (-1, -1, -4, -28))
+@mk
+async def test_compress():
+    assert await vecs_eq(acompress(arange(10), ('', 1, False, True, 'False', {}, 'True', (), None, [])), (1, 3, 4, 6))
+    assert await vecs_eq(acompress((3, 1, 6, 0), ('None', 0, -1, 'NotImplemented', NotImplemented)), (3, 6, 0))
+@mk
+async def test_product():
+    assert await aproduct('ABCD', 'EFG') == [('A', 'E'), ('A', 'F'), ('A', 'G'), ('B', 'E'), ('B', 'F'), ('B', 'G'), ('C', 'E'), ('C', 'F'), ('C', 'G'), ('D', 'E'), ('D', 'F'), ('D', 'G')]
+    assert await aproduct('AB', 'CD', 'E', repeat=2) == [('A', 'C', 'E', 'A', 'C', 'E'), ('A', 'C', 'E', 'A', 'D', 'E'), ('A', 'C', 'E', 'B', 'C', 'E'), ('A', 'C', 'E', 'B', 'D', 'E'), ('A', 'D', 'E', 'A', 'C', 'E'), ('A', 'D', 'E', 'A', 'D', 'E'), ('A', 'D', 'E', 'B', 'C', 'E'), ('A', 'D', 'E', 'B', 'D', 'E'), ('B', 'C', 'E', 'A', 'C', 'E'), ('B', 'C', 'E', 'A', 'D', 'E'), ('B', 'C', 'E', 'B', 'C', 'E'), ('B', 'C', 'E', 'B', 'D', 'E'), ('B', 'D', 'E', 'A', 'C', 'E'), ('B', 'D', 'E', 'A', 'D', 'E'), ('B', 'D', 'E', 'B', 'C', 'E'), ('B', 'D', 'E', 'B', 'D', 'E')]
+    assert await aproduct(repeat=5) == [()]
+@mk
+async def test_ancycles():
+    assert await vecs_eq(ancycles(arange(5), 3), (0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4))
+    assert await aisempty(ancycles(empty_agen(), 10))
+@mk
+async def test_take_while_until():
+    d = [1, 3, 5, 20, 2, 4, 6, 8]
+    assert await vecs_eq(atakewhile(10 .__gt__, d), (1, 3, 5))
+    assert await vecs_eq(atakewhile_inclusive(10 .__gt__, d), (1, 3, 5, 20))
+    assert await aisempty(atakewhile(10 .__gt__, ()))
+    assert await aisempty(atakewhile_inclusive(10 .__gt__, ()))
+    assert await at_most_one(atakewhile_inclusive(10 .__gt__, (20,))) == 20
+    assert await vecs_eq(atakeuntil(10 .__le__, d), (1, 3, 5))
+    assert await vecs_eq(atakeuntil_inclusive(10 .__le__, d), (1, 3, 5, 20))
+    assert await aisempty(atakeuntil(10 .__le__, ()))
+    assert await aisempty(atakeuntil_inclusive(10 .__le__, ()))
+    assert await at_most_one(atakeuntil_inclusive(10 .__le__, (20,))) == 20
+    t = atakewhile(None, [1, 1, 1, 0, 0, 0])
+    assert await to_list(t) == [1, 1, 1]
+    with raises(StopAsyncIteration): await anext(t)
+@mk
+async def test_drop_while_until():
+    d = [1, 3, 5, 20, 2, 4, 6, 8]
+    assert await vecs_eq(adropwhile(10 .__gt__, d), (20, 2, 4, 6, 8))
+    assert await vecs_eq(adropwhile_exclusive(10 .__gt__, d), (2, 4, 6, 8))
+    assert await aisempty(adropwhile(10 .__gt__, ()))
+    assert await aisempty(adropwhile_exclusive(10 .__gt__, ()))
+    assert await aisempty(adropwhile_exclusive(10 .__gt__, (20,)))
+    assert await vecs_eq(adropuntil(10 .__le__, d), (20, 2, 4, 6, 8))
+    assert await vecs_eq(adropuntil_exclusive(10 .__le__, d), (2, 4, 6, 8))
+    assert await aisempty(adropuntil(10 .__le__, ()))
+    assert await aisempty(adropuntil_exclusive(10 .__le__, ()))
+    assert await aisempty(adropuntil_exclusive(10 .__le__, (20,)))
+    t = adropwhile(None, [1, 1, 1, 0, 0, 0])
+    assert await to_list(t) == [0, 0, 0]
+    with raises(StopAsyncIteration): await anext(t)
+@mk
+async def test_groupby():
+    assert await vecs_eq(((k, await to_list(g)) async for k, g in agroupby('AABA')), (('A', ['A', 'A']), ('B', ['B']), ('A', ['A'])))
+    assert await vecs_eq(((k, await to_list(g)) async for k, g in agroupby(('cat', 'dog', 'bird', 'fish', 'ant'), len)), ((3, ['cat', 'dog']), (4, ['bird', 'fish']), (3, ['ant'])))
+    assert await aisempty(agroupby(()))
+    assert await at_most_one(((k, await at_most_one(g)) async for k, g in agroupby([42]))) == (42, 42)
+@mk
+async def test_at_most_one():
+    assert await at_most_one(()) is None
+    assert await at_most_one((1,)) == 1
+    assert await at_most_one((), default=1) == 1
+    with raises(MoreThanOne) as e: await at_most_one(arange(5))
+    assert await vecs_eq(e.value.it, arange(5))

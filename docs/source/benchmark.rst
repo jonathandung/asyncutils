@@ -18,7 +18,7 @@ Environment
 -----------
 
 * ``python -VV`` gives
-  ``Python 3.15.2 (main, Oct 26 2026, 14:23:21) [MSC v.1951 64 bit (AMD64)]``
+  ``Python 3.15.3 (main, Dec 11 2026, 14:28:20) [MSC v.1952 64 bit (AMD64)]``
 * ``python -m platform`` gives ``Windows-11-10.0.26300-SP0``
 * ``__pycache__`` directories are persisted across runs
 

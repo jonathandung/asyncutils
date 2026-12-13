@@ -150,7 +150,7 @@ def normalize_allow_unimplemented(o: object, /) -> tuple[int, int, int]|None: ''
 @overload
 def register_normalizer[T](o: type[T], f: Callable[[T], Iterable[int]], /) -> bool: ...
 @overload
-def register_normalizer[T](o: T, f: Callable[[T], Iterable[int]], /) -> bool: '''Register a custom normalizer for the object or type; return whether the normalizer was newly registered. The registry is hidden and only accessible by invoking the public functions.'''
+def register_normalizer[T](o: T, f: Callable[[T], Iterable[int]], /) -> bool: '''Register a custom normalizer for the object or type; return whether the normalizer was newly registered.'''
 @overload
 def unregister_normalizer[T](o: type[T], /) -> Callable[[T], Iterable[int]]|None: ...
 @overload

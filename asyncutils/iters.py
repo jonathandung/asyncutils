@@ -40,7 +40,7 @@ class FakeConsumer:
     __slots__ = '_q', '_t'
     def __init__(self, q): self._q = q
     def close(self): self._t = t = H.get_loop_and_set().create_task(self._q.aclose); t.add_done_callback(lambda _: delattr(self, '_t'))
-def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
+def _mc(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
     C = getcontext()
     if m is None: m = getattr(C, f'{z}_DEFAULT_MAX_QSIZE')
     if b is None: b = getattr(C, f'{z}_DEFAULT_PUT_BATCH')
@@ -71,29 +71,29 @@ def _make_consumers(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff
         __anext__.__text_signature__ = t # ty: ignore[missing-attribute]
     return (Q := tuple(Consumer() for _ in repeat(None, n)))
 def _th(Q, i, /): return B.gather(*(q._q.put(i) for q in Q), return_exceptions=True)
-async def aunzip(it, *, fillvalue=_NO_DEFAULT, put_batch=None, maxqsize=None, fail_fast=None, _=_ap, f=FakeConsumer):
+async def aunzip(it, *, fillvalue=_NO_DEFAULT, put_batch=None, maxqsize=None, fail_fast=None, _=_ap, f=FakeConsumer, m=_mc):
     try: l = len(t := await anext(it := iter_to_agen(it)))
     except StopAsyncIteration: raise A.ItemsExhausted('asyncutils.iters.aunzip: no items in iterable to unzip') from None
     if l == 0: return ()
     if l == 1: return f(amap(_g0, it)),
-    await _(Q := _make_consumers(it, 'AUNZIP', fail_fast, put_batch, maxqsize, fillvalue, l, _), t); return Q
-def tee(it, n=2, *, sentinel=_NO_DEFAULT, maxqsize=None, fail_fast=None, put_batch=None, _=_th, f=FakeConsumer) -> tuple:
+    await _(Q := m(it, 'AUNZIP', fail_fast, put_batch, maxqsize, fillvalue, l, _), t); return Q
+def tee(it, n=2, *, sentinel=_NO_DEFAULT, maxqsize=None, fail_fast=None, put_batch=None, _=_th, f=FakeConsumer, m=_mc) -> tuple:
     if n < 0: raise ValueError('asyncutils.iters.tee: n cannot be negative')
     if n == 0: return ()
     if n == 1: return f(A.aiter_from_f(iter_to_agen(it).__anext__, sentinel)),
-    return _make_consumers(it, 'TEE', fail_fast, put_batch, maxqsize, sentinel, n, _)
-async def adouble_starmap(f, it, /, await_=False):
-    it = iter_to_agen(it)
+    return m(it, 'TEE', fail_fast, put_batch, maxqsize, sentinel, n, _)
+async def adouble_starmap(f, i, /, await_=False):
+    i = iter_to_agen(i)
     if await_:
-        async for k in it: yield await f(**k)
+        async for k in i: yield await f(**k)
     else:
-        async for k in it: yield f(**k)
-async def astarmap_with_kwds(f, it, /, await_=False):
-    it = iter_to_agen(it)
+        async for k in i: yield f(**k)
+async def astarmap_with_kwds(f, i, /, await_=False):
+    i = iter_to_agen(i)
     if await_:
-        async for a, k in it: yield await f(*a, **k)
+        async for a, k in i: yield await f(*a, **k)
     else:
-        async for a, k in it: yield f(*a, **k)
+        async for a, k in i: yield f(*a, **k)
 async def aloops(n, _i=1024):
     if n is None: n = maxsize
     elif n <= 0: return
@@ -248,14 +248,14 @@ async def asplitat(it, pred, maxsplit=-1, keep_sep=False):
         if maxsplit == 1: yield await to_list(it); return
         f = (b := []).append; maxsplit -= 1
     yield b
-def batch_process(items, size, processor): return amap(processor, batch(items, size), await_=True)
+def batch_map(items, size, func): return amap(func, batch(items, size), await_=True)
 async def window(it, size, step=1):
     if not size > 0 < step: raise ValueError('asyncutils.iters.window: size and step should both be positive')
     a, c = (b := deque(maxlen=size)).append, 0
     async for i in iter_to_agen(it):
         a(i)
         if len(b) == size:
-            if not c%step and (t := (yield tuple(b))) is not None: size, step = t
+            if not c%step and (t := (yield tuple(b))) is not None: size, step = t; a, c = (b := deque(b, maxlen=size)).append, 0
             c += 1
 async def aall(it):
     async for _ in iter_to_agen(it):
@@ -283,7 +283,7 @@ async def azip(*I, strict=False):
     if not I: return
     I, j, a, c = tuple(map(iter_to_agen, I)), True, (r := []).append, r.clear
     while j:
-        for x, y in enumerate(I):
+        for x, y in enumerate(I, 1):
             try: i = await anext(y)
             except StopAsyncIteration: j = False
             else:
@@ -327,8 +327,7 @@ async def acycle(it):
 async def arepeat(elem, n=None):
     if n is None or n < 0:
         while True: yield elem
-    else:
-        while n: yield elem; n -= 1
+    while n: yield elem; n -= 1
 async def aaccumulate(it, func=O.add, *, initial=None):
     it = iter_to_agen(it)
     if initial is None:
@@ -412,8 +411,8 @@ async def atriplewise(it): a, b, c = tee(iter_to_agen(it), 3, maxqsize=3); await
 async def aproduct(*i, repeat=1):
     if repeat < 0: raise ValueError('asyncutils.iters.aproduct: repeat cannot be negative')
     r = [()]
-    async for p in arepeat(amap(to_tuple, i, await_=True), repeat): r = [(*x, y) for x in r async for y in p]
-    for _ in r: yield _
+    async for p in ancycles(amap(to_list, i, await_=True), repeat): r = [(*x, y) for x in r for y in p]
+    return r
 async def astarmap(f, it, /, await_=False):
     it = iter_to_agen(it)
     if await_:
@@ -1259,4 +1258,4 @@ async def aminmax_keyed(*I, key, await_key=False, default=_NO_DEFAULT):
 @aawgenf2agenf
 async def aouter_product(f, X, Y, /, *a, **k): return batch(astarmap(C.partial(f, C.Placeholder, C.Placeholder, *a, **k), aproduct(X, Y := await to_tuple(Y)), True), len(Y))
 P.patch_function_signatures((aunzip, 'it, *, fillvalue={0}, put_batch=None, maxqsize=None, fail_fast=None'), (adifference, 'it, func={}, *, yield_initial=True, await_func=False'), (agroupby_transform, 'it, kf={}, vf=None, rf=None, *, await_kf=False, await_vf=False, await_rf=False'), (tee, 'it, n=2, *, sentinel={0}, maxqsize=None, fail_fast=None, put_batch=None'), (aonline_sorter, 'it, *, key={}, reverse=False, slow=None'), (aside_effect, 'f, it, /, *, size=None, before=None, after=None'), (polynomial_from_roots, 'roots'), (adistinct_permutations, 'it, r=None'), (abfs, _ := 'start, neighbours, *, include_start=True'), (adfs, _), (aaccumulate, 'it, func={}, *, initial=None'), (aconvolve, 'signal, kernel'), (aislice, 'it, /, *a'), (ainterleave_randomly, 'its'), (hamming_dist, 'i1, i2, /, cmpeq={}'), (aiter_idx, 'it, value, start=0, stop=None'), (amax, _ := '*it, key={}, default=_NO_DEFAULT'), (amin, _), (asample_weighted, _ := 'it, k, *, rrange={0}, rand={0}'), (asample_l, _), (arandom_combination, _ := 'it, r'), (arandom_combination_with_replacement, _), (asorted, 'it, *, key={}, reverse=False'), (aunique_justseen, _ := 'it, key={}'), (aunique_everseen, _), (agroupby, _), (vecs_eq, 'u, v, cmpeq={}, *, strict=True'), (adft, 'xarr, /'), (aidft, 'Xarr, /'), (aconsume, 'it, n=None'), (aall_equal, 'it, key={}, strict=False'), (aprepend, 'val, it'), (arandom_product, '*a, n=1'), (asattolo, 'it, /'), (aargmin, _ := 'it, key={}, default=-1'), (aargmax, _), (afactor, _ := 'n'), (extract, 'it, indices, fut=None, finish=False'), (alast, 'it, default=_NO_DEFAULT'), (aisprime, _), (aguessmax, _ := 'it, estlen, *, key={}, default=_NO_DEFAULT, finish_event=None'), (aguessmin, _), (aflatten, _ := 'it'), (arandom_derangement, _), (afreivalds, 'A, B, C, k=None'), (basic_collect, 'it, n'), (iter_task, 'it, summaryf={}'), (apadnone, 'it'), (aunzip, 'ait, put_batch=None, fillvalue={}'), (aflatten_tensor, 'tensor, base_typ={}'), (arandom_permutation, 'it, r=None')) # ty: ignore[invalid-argument-type]
-del P, BaseConsumer, FakeConsumer, _th, _pp, _pf, _tr, _ao, _ap, _gu, _ax, _xt, _bc, _fp, _so, _pr, _df, _lp, _rr, _sa, _sp, _pt, _ra, _randinst, _id, _
+del P, BaseConsumer, FakeConsumer, _th, _pp, _pf, _tr, _ao, _ap, _mc, _gu, _ax, _xt, _bc, _fp, _so, _pr, _df, _lp, _rr, _sa, _sp, _pt, _ra, _randinst, _id, _
