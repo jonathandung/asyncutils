@@ -377,7 +377,7 @@ async def test_drop_while_until():
     with raises(StopAsyncIteration): await anext(t)
 @mk
 async def test_groupby():
-    assert await vecs_eq(((k, await to_list(g)) async for k, g in agroupby('AABA')), (('A', ['A', 'A']), ('B', ['B']), ('A', ['A'])))
+    assert await vecs_eq(((k, await to_list(g)) async for k, g in agroupby('AABA')), (('A', ['A', 'A']), ('B', ['B']), ('A', ['A']))) # cspell: disable-line
     assert await vecs_eq(((k, await to_list(g)) async for k, g in agroupby(('cat', 'dog', 'bird', 'fish', 'ant'), len)), ((3, ['cat', 'dog']), (4, ['bird', 'fish']), (3, ['ant'])))
     assert await aisempty(agroupby(()))
     assert await at_most_one(((k, await at_most_one(g)) async for k, g in agroupby([42]))) == (42, 42)
@@ -388,3 +388,10 @@ async def test_at_most_one():
     assert await at_most_one((), default=1) == 1
     with raises(MoreThanOne) as e: await at_most_one(arange(5))
     assert await vecs_eq(e.value.it, arange(5))
+@mk
+async def test_countdown():
+    assert await vecs_eq(countdown(6, 3, include_zero=True), (6, 3, 0))
+    assert await vecs_eq(countdown(7, 2), (7, 5, 3, 1))
+    assert await vecs_eq(countdown(8, 5, include_zero=True), (8, 3))
+    assert await vecs_eq(countdown(9, include_zero=False), (9, 8, 7, 6, 5, 4, 3, 2, 1))
+    assert await vecs_eq(countdown(5, include_zero=True), (5, 4, 3, 2, 1, 0))

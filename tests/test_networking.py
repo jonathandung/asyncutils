@@ -93,18 +93,15 @@ async def test_socket_transport_integration_socketpair():
     p = st.get_protocol()
     received = bytearray()
     def on_readable():
-        try:
-            chunk = b.recv(4096)
-        except BlockingIOError:
-            return
+        try: chunk = b.recv(4096)
+        except BlockingIOError: return
         if not chunk:
             st.loop.remove_reader(b.fileno())
             return
         received.extend(chunk)
     st.loop.add_reader(b.fileno(), on_readable)
     p.write_line('hello')
-    try:
-        await asyncio.sleep(0.05)
+    try: await asyncio.sleep(0.05)
     finally:
         st.loop.remove_reader(b.fileno())
         st.close()
@@ -124,8 +121,7 @@ async def test_socket_transport_read_path_eof():
     try:
         while True:
             item = await asyncio.wait_for(p.read_line(), timeout=1.0)
-            if item is None:
-                break
+            if item is None: break
             lines.append(item)
     except TimeoutError: ...
     finally:
