@@ -2,15 +2,14 @@
 from _collections import deque
 from _functools import partial
 from abc import ABCMeta, abstractmethod
-from asyncio import Event, Queue, QueueEmpty, QueueFull, QueueShutDown, wait_for
 from itertools import count
 from sys import _getframe, audit
-import asyncutils as A
+import asyncutils as A, asyncio as B
 from asyncutils._internal import compat as Z, patch as P, helpers as H
 from asyncutils._internal.log import info
 from asyncutils._internal.submodules import queues_all as __all__
 from asyncutils.constants import _NO_DEFAULT
-ignore_qempty, ignore_qfull = map((f := (ignore_qshutdown := A.IgnoreErrors(QueueShutDown)).combined), _ := (QueueEmpty, QueueFull))
+ignore_qempty, ignore_qfull = map((f := (ignore_qshutdown := A.IgnoreErrors(B.QueueShutDown)).combined), _ := (B.QueueEmpty, B.QueueFull))
 ignore_qerrs, f = f(*_), object.__setattr__
 def _wakeup_next(W):
     P = W.popleft
@@ -64,7 +63,7 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
     async def get(*p):
         u(p)
         while not l:
-            if S: raise QueueShutDown
+            if S: raise B.QueueShutDown
             F = m()
             try: y(F); await F
             except:
@@ -74,13 +73,13 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
                 raise
         return get_nowait(_=b)
     def get_nowait(*p, _=None):
-        if not l: raise QueueShutDown if S else QueueEmpty
+        if not l: raise B.QueueShutDown if S else B.QueueEmpty
         if _ is not b: u(p)
         i = g(); _wakeup_next(P); return i
     async def put(i, /, *p):
         v(p)
         while full():
-            if S: raise QueueShutDown
+            if S: raise B.QueueShutDown
             z(F := m())
             try: await F
             except:
@@ -90,8 +89,8 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
                 raise
         return put_nowait(i, _=b)
     def put_nowait(i, /, *P, _=None):
-        if S: raise QueueShutDown
-        if full(): raise QueueFull
+        if S: raise B.QueueShutDown
+        if full(): raise B.QueueFull
         if _ is not b: v(P)
         p(i); nonlocal U; U += 1; E.clear(); _wakeup_next(G)
     def change_get_password(opw, npw):
@@ -131,7 +130,7 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
             async for i in A.iter_to_agen(init_items): await f(i)
         q.cancel_extend = L.create_task(extend()).cancel
     return q
-class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ignore[too-many-public-methods]
+class PotentQueueBase(B.Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ignore[too-many-public-methods]
     @abstractmethod
     def _init(self, maxsize): raise NotImplementedError
     @abstractmethod
@@ -142,23 +141,23 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
     def peek_all(self): raise NotImplementedError
     @abstractmethod
     def qsize(self): raise NotImplementedError
-    def __init__(self, maxsize=0): super().__init__(maxsize); self._event = Event()
+    def __init__(self, maxsize=0): super().__init__(maxsize); self._event = B.Event()
     def reset(self): super().__init__(self.maxsize); self._event.clear()
     async def smart_put(self, item, *, timeout=None, raising=True):
         try: self.put_nowait(item); return True
-        except QueueFull: ...
-        try: await wait_for(self.put(item), timeout)
+        except B.QueueFull: ...
+        try: await B.wait_for(self.put(item), timeout)
         except TimeoutError:
             if raising: raise
         return False
     async def smart_get(self, *, timeout=None, default=_NO_DEFAULT):
         f = default is _NO_DEFAULT
         try: return self.get_nowait()
-        except QueueShutDown:
+        except B.QueueShutDown:
             if f: raise
             return default
-        except QueueEmpty: ...
-        try: return await wait_for(self.get(), timeout)
+        except B.QueueEmpty: ...
+        try: return await B.wait_for(self.get(), timeout)
         except TimeoutError as e:
             if f: raise e from None
             return default
@@ -169,11 +168,11 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
         try:
             if self.full(): audit(f'{H.fullname(self)}.push', id(self), item, self.get_nowait())
             self.put_nowait(item); return True
-        except QueueShutDown: return False
+        except B.QueueShutDown: return False
     async def drain_persistent(self, max_items=None, timeout=None, _=ignore_qshutdown.combined(TimeoutError)):
         m, c = abs(max_items or float('inf')), 0; info(f'persistent draining of {H.fullname(self)} started')
         with _:
-            while c < m: yield await wait_for(self.get(), timeout); self.task_done(); c += 1 # ruff: ignore[yield-in-context-manager-in-async-generator]
+            while c < m: yield await B.wait_for(self.get(), timeout); self.task_done(); c += 1 # ruff: ignore[yield-in-context-manager-in-async-generator]
     def drain_until_empty(self, max_items=None):
         max_items, c, g = abs(max_items or float('inf')), 0, self.get_nowait; info(f'draining of {H.fullname(self)} started')
         with ignore_qempty:
@@ -200,18 +199,18 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
     @property
     def utilization_rate(self): return self.qsize()/self.maxsize
     def pushpop_nowait(self, item, raising=True):
-        if self.is_shutdown: raise QueueShutDown
+        if self.is_shutdown: raise B.QueueShutDown
         if self.empty():
-            if raising: raise QueueEmpty(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-empty queue with raising=True')
+            if raising: raise B.QueueEmpty(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-empty queue with raising=True')
             return self.put_nowait(item)
         if self.full():
-            if raising: raise QueueFull(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-full queue with raising=True')
+            if raising: raise B.QueueFull(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-full queue with raising=True')
             r = self.get_nowait(); self.put_nowait(item); return r
         self.put_nowait(item); return self.get_nowait()
     def poppush_nowait(self, item, raising=True):
-        if self.is_shutdown: raise QueueShutDown
+        if self.is_shutdown: raise B.QueueShutDown
         if self.empty():
-            if raising: raise QueueEmpty(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-empty queue with raising=True')
+            if raising: raise B.QueueEmpty(f'{H.fullname(self)}.pushpop_nowait on {item!r} expected non-empty queue with raising=True')
             return self.put_nowait(item)
         r = self.get_nowait(); self.put_nowait(item); return r
     async def pushpop(self, item): await self.put(item); return await self.get()
@@ -233,13 +232,13 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
     def map(self, f, stop_when=None, *, lifo=False):
         audit(f'{H.fullname(self)}.map', id(self), H.fullname(f))
         if stop_when is None:
-            stop_when, E = A.AsyncCallbacksFuture(loop=self.loop), (QueueShutDown, QueueEmpty)
+            stop_when, E = A.AsyncCallbacksFuture(loop=self.loop), (B.QueueShutDown, B.QueueEmpty)
             async def get(g=self.drain_until_empty, /): # ruff: ignore[unused-async]
                 try:
                     for i in g(): yield i
                 finally: stop_when.set_result(None)
         else:
-            E = (QueueShutDown,)
+            E = (B.QueueShutDown,)
             async def get(g=self.get, /):
                 with ignore_qshutdown:
                     while True: yield await g() # ruff: ignore[yield-in-context-manager-in-async-generator]
@@ -253,13 +252,13 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
     def starmap(self, f, stop_when=None, *, lifo=False):
         audit(f'{H.fullname(self)}.starmap', id(self), H.fullname(f))
         if stop_when is None:
-            stop_when, E = A.AsyncCallbacksFuture(loop=self.loop), (QueueShutDown, QueueEmpty)
+            stop_when, E = A.AsyncCallbacksFuture(loop=self.loop), (B.QueueShutDown, B.QueueEmpty)
             async def get(g=self.drain_until_empty, /): # ruff: ignore[unused-async]
                 try:
                     for i in g(): yield i
                 finally: stop_when.set_result(None)
         else:
-            E = QueueShutDown,
+            E = B.QueueShutDown,
             async def get(g=self.get, /):
                 while True: yield await g()
         async def feed(q, s, g, /, f=f):
@@ -291,7 +290,7 @@ class PotentQueueBase(Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: ign
         h, j = self.put_nowait, len(r)
         for i in k:
             try: h(i)
-            except QueueFull: g(i)
+            except B.QueueFull: g(i)
         return r, j
     def enumerate_nowait(self, start=0, *, step=1):
         with ignore_qempty:
@@ -303,7 +302,7 @@ class SmartQueue(PotentQueueBase):
     def _put(self, item): self.__queue.append(item)
     def peek(self):
         if q := self.__queue: return q[0]
-        raise QueueEmpty
+        raise B.QueueEmpty
     def peek_all(self): return list(self.__queue)
     def qsize(self): return len(self.__queue)
     def rotate(self, n=1, /): self.__queue.rotate(n)

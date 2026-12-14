@@ -249,6 +249,7 @@ pconf
 phcount
 pipefail
 poppush
+powerset
 pred
 prek
 prots

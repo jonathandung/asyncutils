@@ -1,28 +1,32 @@
 from asyncio import CancelledError, create_task, gather, sleep
 from collections import Counter, deque
 from enum import IntEnum
+from fractions import Fraction
 from operator import is_
-from random import choice, shuffle
+from random import choice, randint, random, shuffle
 from pytest import fail, raises
 from asyncutils import ItemsExhausted, MoreThanOne, iterf
 from asyncutils.base import *
 from asyncutils.iterclasses import *
 from asyncutils.iters import *
 from tests.conftest import mk
-def test_aiter_to_gen(): assert all(i == j for i, j in zip(aiter_to_gen(arange(10)), range(10), strict=True))
+def test_aiter_to_gen(): assert frozenset(map(len, map(frozenset, zip(aiter_to_gen(arange(10)), range(10), strict=True)))) == frozenset((1,))
 @mk
 async def test_iter_to_agen(): assert await vecs_eq(iter_to_agen(range(10)), arange(10))
 @mk
-async def test_amap(): assert await vecs_eq(amap(1 .__lshift__, arange(10)), apowers_of_two(), strict=False)
+async def test_amap():
+    assert await vecs_eq(amap(1 .__lshift__, arange(10)), apowers_of_two(), strict=False)
+    assert await vecs_eq(amap(int .__add__, arange(3), arange(1, 5)), arange(1, 6, 2))
+    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 2 longer than shortest iterable'): await aconsume(amap(int.__add__, arange(3), arange(1, 5), strict=True))
 @mk
 async def test_drop():
     assert await vecs_eq(aprepend(2, drop(arange(1, 8, 2), 1)), asieve(8))
     assert await vecs_eq(drop(arange(10), 0), arange(10))
-    assert await vecs_eq(drop(arange(10), 15), ())
+    assert await aisempty(drop(arange(10), 15))
 @mk
 async def test_take():
     assert await vecs_eq(take(atabulate(aisprime, await_=True), 10), (False, False, True, True, False, True, False, True, False, False))
-    assert await vecs_eq(take(arange(10), 0), ())
+    assert await aisempty(take(arange(10), 0))
     assert await vecs_eq(take(arange(10), 15), arange(10))
     assert await vecs_eq(take(arange(3), 5, 0), (0, 1, 2, 0, 0))
 @mk
@@ -34,7 +38,7 @@ async def test_agives(): assert await aall_equal(aenumerate(agives(0)), strict=T
 @mk
 async def test_anth():
     assert await anth((), 1, default=0) == 0
-    assert await anth(acycle(count()), 2) == 2
+    assert await anth(acycle(count()), 3) == 3
 @mk
 async def test_count():
     assert await aiequals(count(1, 2), count(1.0, 2), (1, 3, 5, 7), strict=False)
@@ -54,7 +58,6 @@ async def test_azip():
     assert await vecs_eq(aziplongest(range(3), arange(1, 4)), apairwise(range(4)))
     assert await vecs_eq(aziplongest(arange(4), range(2, 13, 2), [9, 6, 4, 3, 5]), ((0, 2, 9), (1, 4, 6), (2, 6, 4), (3, 8, 3), (None, 10, 5), (None, 12, None)))
     assert await vecs_eq(aziplongest((b'g', b'd', b'b', b'h'), (b'c', b'f', b'e'), fillvalue=b'a'), ((b'g', b'c'), (b'd', b'f'), (b'b', b'e'), (b'h', b'a')))
-    assert await vecs_eq(azip_parallel(arange(7), arange(3, 8)), ((0, 3), (1, 4), (2, 5), (3, 6), (4, 7)))
 @mk
 async def test_sleep_forever():
     task = create_task(c := sleep_forever())
@@ -104,7 +107,12 @@ async def test_bucket():
     assert await basic_collect(bucket[3]) == [30, 31, 33]
     assert await to_list(bucket[2]) == [20, 21, 22, 23]
     assert await to_tuple(bucket[0]) == ()
-    assert await to_set(bucket) == set()
+    assert await aisempty(bucket)
+@mk
+async def test_convert():
+    assert await to_deque(arange(4), 3) == await to_deque(range(-2, 4), 3) == deque(range(1, 4))
+    assert await to_set(amap(3 .__and__, arange(13))) == set(range(4))
+    assert await to_set(amap(5 .__and__, range(14)), True) == frozenset((0, 1, 4, 5))
 @mk
 async def test_abrent():
     shuffle(l := list(Set := IntEnum('Set', 'A B C D E F G H I J', module=__name__)))
@@ -275,7 +283,7 @@ async def test_asliced():
 @mk
 async def test_split_at():
     assert await vecs_eq(asplitat(arange(11), lambda _: _%3 == 0), ([], [1, 2], [4, 5], [7, 8], [10]))
-    assert await vecs_eq(asplitat(arange(1, 13), lambda _: _%6 == 0), ([1, 2, 3, 4, 5], [7, 8, 9, 10, 11]))
+    assert await vecs_eq(asplitat(arange(1, 13), lambda _: _%6 == 0), ([1, 2, 3, 4, 5], [7, 8, 9, 10, 11], []))
     assert await vecs_eq(asplitat(arange(13), lambda _: _%4 == 0, keep_sep=True), ([], [0], [1, 2, 3], [4], [5, 6, 7], [8], [9, 10, 11], [12], []))
     assert await vecs_eq(asplitat(arange(14), lambda _: _%5 == 0, keep_sep=True), ([], [0], [1, 2, 3, 4], [5], [6, 7, 8, 9], [10], [11, 12, 13]))
     assert await vecs_eq(asplitat(arange(12), lambda _: _&1, maxsplit=4), ([0], [2], [4], [6], [8, 9, 10, 11]))
@@ -395,3 +403,114 @@ async def test_countdown():
     assert await vecs_eq(countdown(8, 5, include_zero=True), (8, 3))
     assert await vecs_eq(countdown(9, include_zero=False), (9, 8, 7, 6, 5, 4, 3, 2, 1))
     assert await vecs_eq(countdown(5, include_zero=True), (5, 4, 3, 2, 1, 0))
+@mk
+async def test_triple_wise():
+    assert await vecs_eq(atriplewise(arange(10)), ((0, 1, 2), (1, 2, 3), (2, 3, 4), (3, 4, 5), (4, 5, 6), (5, 6, 7), (6, 7, 8), (7, 8, 9)))
+    assert await aisempty(atriplewise(()))
+    assert await aisempty(atriplewise((1,)))
+    assert await aisempty(atriplewise((1, 2)))
+@mk
+async def test_pairwise():
+    assert await vecs_eq(apairwise(arange(4)), ((0, 1), (1, 2), (2, 3)))
+    assert await aisempty(apairwise(()))
+    assert await aisempty(apairwise((1,)))
+@mk
+async def test_combinations():
+    assert await vecs_eq(acombinations('ABCDE', 3), (('A', 'B', 'C'), ('A', 'B', 'D'), ('A', 'B', 'E'), ('A', 'C', 'D'), ('A', 'C', 'E'), ('A', 'D', 'E'), ('B', 'C', 'D'), ('B', 'C', 'E'), ('B', 'D', 'E'), ('C', 'D', 'E')))
+    assert await at_most_one(acombinations('ABC', 3)) == ('A', 'B', 'C')
+    assert await aisempty(acombinations('ABC', 4))
+    assert await at_most_one(acombinations('', 0)) == ()
+    assert await aisempty(acombinations('', 1))
+@mk
+async def test_permutations():
+    assert await vecs_eq(apermutations('ABC'), (('A', 'B', 'C'), ('A', 'C', 'B'), ('B', 'A', 'C'), ('B', 'C', 'A'), ('C', 'A', 'B'), ('C', 'B', 'A')))
+    assert await vecs_eq(apermutations('ABC', 2), (('A', 'B'), ('A', 'C'), ('B', 'A'), ('B', 'C'), ('C', 'A'), ('C', 'B')))
+    assert await at_most_one(apermutations('')) == ()
+    assert await aisempty(apermutations('', 1))
+@mk
+async def test_combinations_with_replacements():
+    assert await vecs_eq(acombinations_with_replacement('ABC', 2), (('A', 'A'), ('A', 'B'), ('A', 'C'), ('B', 'B'), ('B', 'C'), ('C', 'C')))
+    assert await vecs_eq(acombinations_with_replacement('ABC', 3), (('A', 'A', 'A'), ('A', 'A', 'B'), ('A', 'A', 'C'), ('A', 'B', 'B'), ('A', 'B', 'C'), ('A', 'C', 'C'), ('B', 'B', 'B'), ('B', 'B', 'C'), ('B', 'C', 'C'), ('C', 'C', 'C')))
+    assert await vecs_eq(acombinations_with_replacement('ABC', 4), (('A', 'A', 'A', 'A'), ('A', 'A', 'A', 'B'), ('A', 'A', 'A', 'C'), ('A', 'A', 'B', 'B'), ('A', 'A', 'B', 'C'), ('A', 'A', 'C', 'C'), ('A', 'B', 'B', 'B'), ('A', 'B', 'B', 'C'), ('A', 'B', 'C', 'C'), ('A', 'C', 'C', 'C'), ('B', 'B', 'B', 'B'), ('B', 'B', 'B', 'C'), ('B', 'B', 'C', 'C'), ('B', 'C', 'C', 'C'), ('C', 'C', 'C', 'C')))
+    assert await at_most_one(acombinations_with_replacement('', 0)) == ()
+    assert await aisempty(acombinations_with_replacement('', 1))
+@mk
+async def test_powerset():
+    assert await at_most_one(apowerset(())) == ()
+    assert await vecs_eq(apowerset((5, 1, 1, 3, 5)), ((), (5,), (1,), (1,), (3,), (5,), (5, 1), (5, 1), (5, 3), (5, 5), (1, 1), (1, 3), (1, 5), (1, 3), (1, 5), (3, 5), (5, 1, 1), (5, 1, 3), (5, 1, 5), (5, 1, 3), (5, 1, 5), (5, 3, 5), (1, 1, 3), (1, 1, 5), (1, 3, 5), (1, 3, 5), (5, 1, 1, 3), (5, 1, 1, 5), (5, 1, 3, 5), (5, 1, 3, 5), (1, 1, 3, 5), (5, 1, 1, 3, 5)))
+    assert await vecs_eq(apowerset(arange(1, 4)), ((), (1,), (2,), (3,), (1, 2), (1, 3), (2, 3), (1, 2, 3)))
+    assert await at_most_one(apowerset_of_sets(())) == set()
+    assert await at_most_one(apowerset_of_sets((), frozen=True)) == frozenset()
+    assert await vecs_eq(apowerset_of_sets((5, 1, 1, 3, 5)), (set(), {5}, {1}, {3}, {5, 1}, {5, 3}, {1, 3}, {5, 1, 3}))
+    assert await vecs_eq(apowerset_of_sets(arange(1, 4), frozen=True), (frozenset(), frozenset((1,)), frozenset((2,)), frozenset((3,)), frozenset((1, 2)), frozenset((1, 3)), frozenset((2, 3)), frozenset((1, 2, 3))))
+@mk
+async def test_running():
+    assert await aisempty(arunning_mean_windowed((), 3))
+    assert await aisempty(arunning_mean(()))
+    assert await aisempty(arunning_median(()))
+    assert await vecs_eq((24, 30, 36, 42, 54, 66, 78, 90, 102, 114), arunning_mean_windowed(arange(24, 143, 12), 4))
+    assert await vecs_eq(arange(11), arunning_mean(arange(0, 21, 2)))
+    assert await vecs_eq((0, 3, 2, 3, 2, 3), arunning_median((0, 6, 2, 4, 1, 5)))
+    assert await vecs_eq((0, 3, 2, 3, 2, 3, 3, 3, 3), arunning_median((0, 6, 2, 4, 1, 5, 0, 7, 2), maxlen=6))
+@mk
+async def test_random_derangement():
+    l = await arandom_derangement(arange(15))
+    assert len(l) == 15
+    async for i in arange(15): assert l[i] != i
+@mk
+async def test_substrings():
+    assert await vecs_eq(amap(''.join, asubstrings('abcd')), ('a', 'b', 'c', 'd', 'ab', 'bc', 'cd', 'abc', 'bcd', 'abcd'))
+    assert await aisempty(asubstrings(''))
+@mk
+async def test_intersend():
+    assert await vecs_eq(aintersend(acat(), acat()), arepeat((None, None), 100), strict=False)
+    assert await vecs_eq(aintersend(acat(1), acat(2)), ancycles(((1, 2), (2, 1)), 100), strict=False)
+@mk
+async def test_powers():
+    assert await vecs_eq(apowers_of_two(init=5, init_shift=2, shift=3), (20, 160, 1280, 10240), strict=False)
+    assert await vecs_eq(apowers_of_two(), (1, 2, 4, 8, 16, 32), strict=False)
+    assert await vecs_eq(apowers(5, 3), (3, 15, 75, 375, 1875, 9375), strict=False)
+@mk
+async def test_reverse():
+    assert await vecs_eq(areversed((4, 3, 8, 12, 7)), (7, 12, 8, 3, 4))
+    assert await vecs_eq(areversed(arange(6)), (5, 4, 3, 2, 1, 0))
+@mk
+async def test_run_length():
+    assert await vecs_eq(arunlength_encode((3, 2, 2, 6, 5, 5, 5, 6, 1, 3, 3, 3, 3, 9)), ((3, 1), (2, 2), (6, 1), (5, 3), (6, 1), (1, 1), (3, 4), (9, 1)))
+    assert ''.join(await to_list(arunlength_decode((('a', 2), ('b', 7), ('c', 1), ('a', 3), ('b', 6), ('d', 4), ('b', 5))))) == 'aabbbbbbbcaaabbbbbbddddbbbbb'
+    l = [randint(2, 18) for i in range(1024)]
+    assert await to_list(arunlength_decode(arunlength_encode(l))) == l
+@mk
+async def test_flatten():
+    assert await vecs_eq(aflatten(arange(i, 4+i*3) async for i in arange(1, 5)), (1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 8, 9, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15))
+    assert await aisempty(aflatten(empty_agen()))
+@mk
+async def test_hamming_dist():
+    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 2 longer than shortest iterable'): await hamming_dist(b'a', b'ab')
+    assert await hamming_dist([], ()) == 0
+    assert await hamming_dist(range(97, 102), b'cbcee') == 2
+    assert await hamming_dist('at', 'at') == 0
+@mk
+async def test_convolution():
+    assert await basic_collect(aconvolve(count(2), (3, 7)), 100) == await basic_collect(aprepend(6, count(23, 10)), 100)
+    assert await vecs_eq(aconvolve((5, 3, 2), (2, 4, 7, 5)), (10, 26, 51, 54, 29, 10))
+@mk
+async def test_sum_prod():
+    assert await asum(arange(6)) == 15
+    assert await asum(empty_agen()) == 0
+    assert await aprod(arange(1, 6)) == 120
+    assert await aprod(empty_agen()) == 1
+    assert await asumprod((5, 2, 4), (2, 4, 5)) == 38
+    assert await asumprod((), ()) == 0
+    assert await asum_of_squares(arange(40)) == 20540
+    with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 1 longer than shortest iterable'): await asumprod((3, 7, 1), (2,))
+@mk
+async def test_mat_mul():
+    assert await vecs_eq(mat_vec_mul(((1, 1), (1, 0)), (5, 3)), (8, 5))
+    v = [randint(1, 10000)]
+    v.append(randint(1, v[0])) # ruff: ignore[repeated-append]
+    v.append(randint(1, v[1]))
+    assert await vecs_eq(mat_vec_mul(((1, 0, 0), (0, 1, 0), (0, 0, 1)), v), v)
+    assert await tensors_eq(amatmul(((1, 2, 0), (0, 1, 3), (0, 0, -1)), ((1, -2, -6), (0, 1, 3), (0, 0, -1))), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    x = Fraction(random())
+    assert await tensors_eq(amatmul(((x+1, x*x+x+1), (Fraction(1), x)), ((-x, x*x+x+1), (Fraction(1), -x-1))), ((Fraction(1), Fraction()), (Fraction(), Fraction(1))))

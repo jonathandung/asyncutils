@@ -26,12 +26,16 @@ async def test_easy():
     assert not c.cr_running
     assert await c == 1
     async def f(): ...
-    f.__sync__ = print # ty: ignore[missing-attribute]
-    assert to_sync(f) is print
+    def g(): ...
+    f.__sync__ = g # ty: ignore[missing-attribute]
+    assert to_sync(f).__name__ == 'g' # ty: ignore[missing-attribute]
+    g.__async__ = f # ty: ignore[missing-attribute]
+    assert to_async(g).__name__ == 'f' # ty: ignore[missing-attribute]
+    assert await afcopy(sleep)(0, 1) == 1
 @mk
 async def test_acompose():
-    assert await vecs_eq(amap(acompose(1 .__lshift__, 8 .__rshift__, wrap_last=False), range(4), await_=True), (256, 16, 4, 2), strict=True)
-    assert await vecs_eq(amap(acompose(2 .__add__, 3 .__mul__, wrap_last=True), range(5), await_=True), (2, 5, 8, 11, 14), strict=True)
+    assert await vecs_eq(amap(acompose(1 .__lshift__, 8 .__rshift__, wrap_last=False), range(4), await_=True), (256, 16, 4, 2))
+    assert await vecs_eq(amap(acompose(2 .__add__, 3 .__mul__, wrap_last=True), range(5), await_=True), (2, 5, 8, 11, 14))
 @mk
 async def test_star():
     f = star(func)
@@ -52,8 +56,3 @@ async def test_lockf():
     assert b.total > 0.05
     assert b.min < b.max
     assert await measure2(s) < 0.04
-@mk
-async def test_copy():
-    assert await afcopy(sleep)(0, 1) == 1
-    f = to_async(to_sync(sleep))
-    assert f.__name__ == 'sleep' # ty: ignore[missing-attribute]

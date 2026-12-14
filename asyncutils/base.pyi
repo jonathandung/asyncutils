@@ -83,9 +83,10 @@ def aiter_to_gen[T](ait: Iterable[T], *, use_futures: bool=..., loop: AbstractEv
     | Convert an async iterable ``ait`` to a sync generator.
     | If the event loop is currently running and ``use_futures`` is ``False`` (default :const:`~asyncutils.context.Context.AITER_TO_GEN_DEFAULT_ALLOW_FUTURES`), raise :exc:`RuntimeError` to clarify that :class:`concurrent.futures.Future` must be used in this case, one per item yielded, which is somewhat inefficient, but that can't be helped.
     | If ``strict`` is ``True`` (default :const:`~asyncutils.context.Context.AITER_TO_GEN_DEFAULT_STRICT`), only async iterables are accepted.
+    | Converting the resultant generator back to async using :func:`iter_to_agen` is not guaranteed to work.
     '''
-def adisembowel[T](it: SupportsPop[T], /) -> AsyncGeneratorType[T]: '''Asynchronously disembowel an iterable from the right using its pop method and yield its items from right to left.'''
-def adisembowel_left[T](it: SupportsPopLeft[T], /) -> AsyncGeneratorType[T]: '''Asynchronously disembowel an iterable from the left using its popleft method and yield its items from left to right.'''
+def adisembowel[T](it: SupportsPop[T], /) -> AsyncGeneratorType[T]: '''Asynchronously empty an iterable from the right using its :meth:`!pop` method and yield its items from right to left.'''
+def adisembowel_left[T](it: SupportsPopLeft[T], /) -> AsyncGeneratorType[T]: '''Asynchronously empty an iterable from the left using its :meth:`!popleft` method and yield its items from left to right.'''
 @overload
 async def safe_cancel_batch[T](batch: SupportsIteration[Future[T]], /, *, callback: Callable[[T|BaseException], object]|None=..., disembowel: Literal[False]=..., raising: bool=...) -> None: ...
 @overload
@@ -134,4 +135,4 @@ dummy_task: GeneratorCoroutine[Never, Any, Any]
 
   This is achieved by setting the :data:`inspect.CO_ITERABLE_COROUTINE` flag on the code of a generator function.'''
 yield_to_event_loop: Awaitable[None]
-'''An awaitable and picklable singleton that yields control to the event loop for exactly one iteration when awaited, much like ``asyncio.sleep(s)`` for non-positive ``s``.'''
+'''An awaitable and picklable singleton that yields control to the event loop for exactly one iteration when awaited, much like ``asyncio.sleep(0)``.'''

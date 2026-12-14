@@ -41,34 +41,35 @@ class FakeConsumer:
     def __init__(self, q): self._q = q
     def close(self): self._t = t = H.get_loop_and_set().create_task(self._q.aclose); t.add_done_callback(lambda _: delattr(self, '_t'))
 def _mc(i, z, p, b, m, x, n, h, c=BaseConsumer, t='($self)'): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
-    C = getcontext()
-    if m is None: m = getattr(C, f'{z}_DEFAULT_MAX_QSIZE')
-    if b is None: b = getattr(C, f'{z}_DEFAULT_PUT_BATCH')
-    if p is None: p = getattr(C, f'{z}_DEFAULT_FAIL_FAST')
-    if m < b: raise ValueError(f'maxqsize={m} < put_batch={b}')
+    C, i = getcontext(), iter_to_agen(i)
+    if m is None: m = getattr(C, z+'_DEFAULT_MAX_QSIZE')
+    if b is None: b = getattr(C, z+'_DEFAULT_PUT_BATCH')
+    if p is None: p = getattr(C, z+'_DEFAULT_FAIL_FAST')
+    if m < b: raise ValueError(f'asyncutils.iters: maxqsize={m} < put_batch={b}')
     class Consumer(c, m=m):
         __slots__ = ()
-        async def __anext__(self, l=B.Lock(), f=partial(A.take, i, b, default=A.RAISE)): # ruff: ignore[function-call-in-parameter-default]
-            if (s := self._q).empty(): # ruff: ignore[too-many-nested-blocks]
-                async with l:
-                    try:
-                        async for j in f(): await h(Q, j)
-                    except A.Critical: raise
-                    except A.CRITICAL: raise A.Critical
-                    except A.ItemsExhausted:
-                        for q in Q: q.close()
-                    except BaseException as e: # ruff: ignore[catch-exception-or-base-exception]
-                        if p: await h(Q, A.wrap_exc(e))
-                        else:
-                            try:
-                                for q in Q: q._q.shutdown()
-                            finally: raise e from None
+        async def __anext__(self):
+            if (s := self._q).empty(): await g()
             try: r = await s.get()
             except B.QueueShutDown: r = x
             if r is x: raise StopAsyncIteration
             if p: A.raise_for(r)
             return r
         __anext__.__text_signature__ = t # ty: ignore[missing-attribute]
+    @A.lockf
+    async def g(f=partial(A.take, i, b, default=A.RAISE)): # ruff: ignore[function-call-in-parameter-default]
+        try:
+            async for j in f(): await h(Q, j)
+        except A.Critical: raise
+        except A.CRITICAL: raise A.Critical
+        except A.ItemsExhausted:
+            for q in Q: q.close()
+        except BaseException as e: # ruff: ignore[catch-exception-or-base-exception]
+            if p: await h(Q, A.wrap_exc(e))
+            else:
+                try:
+                    for q in Q: q._q.shutdown()
+                finally: raise e from None
     return (Q := tuple(Consumer() for _ in repeat(None, n)))
 def _th(Q, i, /): return B.gather(*(q._q.put(i) for q in Q), return_exceptions=True)
 async def aunzip(it, *, fillvalue=_NO_DEFAULT, put_batch=None, maxqsize=None, fail_fast=None, _=_ap, f=FakeConsumer, m=_mc):
@@ -178,10 +179,10 @@ async def astarfilterfalse(pred, it, await_pred=False):
         async for i in it:
             if not pred(*await to_list(i)): yield i
 def amultistarfilter(p, /, *i, strict=False, await_pred=False): return astarfilter(p, azip(*i, strict=strict), await_pred)
-async def amultistarfilterfalse(p, /, *i, strict=False, await_pred=False): return astarfilterfalse(p, azip(*i, strict=strict), await_pred)
+def amultistarfilterfalse(p, /, *i, strict=False, await_pred=False): return astarfilterfalse(p, azip(*i, strict=strict), await_pred)
 def amultifilter(p, /, *i, strict=False, await_pred=False): return afilter(p, azip(*i, strict=strict), await_pred)
 def amultifilterfalse(p, /, *i, strict=False, await_pred=False): return afilterfalse(p, azip(*i, strict=strict), await_pred)
-def hamming_dist(u, v, cmpeq=H.check): return ailen(amultistarfilterfalse(cmpeq, u, v))
+def hamming_dist(u, v, cmpeq=H.check): return ailen(amultistarfilterfalse(cmpeq, u, v, strict=True))
 async def batch(it, n, *, item_timeout=None, strict=False):
     f, g, _ = iter_to_agen(it).__anext__, (b := []).append, 0
     while True:
@@ -279,28 +280,27 @@ async def _xt(I, K, a, c, d, /):
     return r
 def amax(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.gt, default)
 def amin(*i, key=None, default=_NO_DEFAULT, await_key=False, _=_xt): return _(i, key, await_key, O.lt, default)
-async def azip(*I, strict=False):
-    if not I: return
-    I, j, a, c = tuple(map(iter_to_agen, I)), True, (r := []).append, r.clear
-    while j:
-        for x, y in enumerate(I, 1):
-            try: i = await anext(y)
-            except StopAsyncIteration: j = False
-            else:
-                if strict and not j: raise ValueError(f'asyncutils.iters.azip: iterable {x} longer than shortest iterable')
-                a(i)
-        if j: yield tuple(r); c()
-async def azip_parallel(*I, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-parameter-default]
-    if not I: return
-    I = tuple(map(iter_to_agen, I))
+def azip(*I, strict=False): return (_az if strict else _zp)(tuple(map(iter_to_agen, I))) if I else empty_agen()
+async def _az(I):
+    a, c = (r := []).append, r.clear
+    while True:
+        for x, y in (J := enumerate(I)):
+            with A.ignore_stop_async_iteration: a(await anext(y)); continue
+            if x: raise ValueError('asyncutils.iters.azip: iterable 1 longer than shortest iterable')
+            break
+        else: yield tuple(r); c(); continue
+        for x, y in J:
+            with A.ignore_stop_async_iteration: await anext(y); raise ValueError(f'asyncutils.iters.azip: iterable {x+1} longer than shortest iterable')
+        return
+async def _zp(I, _=A.ignore_stop_async_iteration.combined(RuntimeError)): # ruff: ignore[function-call-in-parameter-default]
     with _:
         while True: yield tuple(await B.gather(*map(anext, I))) # ruff: ignore[yield-in-context-manager-in-async-generator]
 async def amap(f, /, *i, await_=False, strict=False):
-    it = azip(*i, strict=strict)
+    i = azip(*i, strict=strict)
     if await_:
-        async for _ in it: yield await f(*_)
+        async for _ in i: yield await f(*_)
     else:
-        async for _ in it: yield f(*_)
+        async for _ in i: yield f(*_)
 async def afilter(f, it, await_=False):
     async for k, i in iterate_with_key(it, f, await_):
         if k: yield i
@@ -403,11 +403,11 @@ async def asieve(n):
         d[s:n:x] = bytes(len(range(s, n, x := p<<1)))
     async for i in aiter_idx(d, 1, s): yield i
 async def apairwise(it):
-    try: a = await anext(I := iter_to_agen(it))
+    try: a = await anext(it := iter_to_agen(it))
     except StopAsyncIteration: return
-    async for b in I: yield a, b; a = b
+    async for b in it: yield a, b; a = b
 @aawgenf2agenf
-async def atriplewise(it): a, b, c = tee(iter_to_agen(it), 3, maxqsize=3); await B.gather(*(anext(g, None) for g in (b, c, c))); return azip(a, b, c)
+async def atriplewise(it): a, b, c = tee(iter_to_agen(it), 3); await B.gather(*(anext(g, None) for g in (b, c, c))); return azip(a, b, c)
 async def aproduct(*i, repeat=1):
     if repeat < 0: raise ValueError('asyncutils.iters.aproduct: repeat cannot be negative')
     r = [()]
@@ -495,21 +495,23 @@ async def acombinations(it, r):
         for j in range(i+1, r): I[j] = I[j-1]+1
         yield tuple(p[i] for i in I)
 async def acombinations_with_replacement(it, r):
-    if not (n := len(p := await to_tuple(it))) and r: return
-    I = [0]*r; yield (p[0],)*r
+    if not (n := len(it := await to_tuple(it))):
+        if not r: yield ()
+        return
+    I = [0]*r; yield (it[0],)*r
     while True:
         for i in range(r-1, -1, -1):
             if I[i] != n-1: break
         else: return
-        I[i:] = (I[i]+1,)*(r-i); yield tuple(p[i] for i in I)
+        I[i:] = (I[i]+1,)*(r-i); yield tuple(it[i] for i in I)
 async def apermutations(it, r=None):
-    n = len(p := await to_tuple(it))
+    n = len(it := await to_tuple(it))
     if (r := n if r is None else r) > n: return
-    I, C, x = list(range(n)), list(range(n, n-r, -1)), r-1; yield p[:r]
+    I, C, x = list(range(n)), list(range(n, n-r, -1)), r-1; yield it[:r]
     while n:
         for i in range(x, -1, -1):
             C[i] -= 1
-            if C[i]: I[i], I[-j] = I[-(j := C[i])], I[i]; yield tuple(p[i] for i in I[:r]); break
+            if C[i]: I[i], I[-j] = I[-(j := C[i])], I[i]; yield tuple(it[i] for i in I[:r]); break
             else: I[i:], C[i] = I[i+1:]+I[i:i+1], n-i
         else: return
 @aawgenf2agenf
@@ -770,12 +772,15 @@ async def afactor(n, _=_lp, F=_fp):
 async def arunning_median(it, *, maxlen=None):
     if maxlen is None:
         r, l, h = iter_to_agen(it).__anext__, [], []; from asyncutils._internal.compat import heappush as a, heappushpop as c; from heapq import heappush as b
-        while True: a(l, await r()); yield l[0]; b(h, c(l, await r())); yield (l[0]+h[0])/2
+        while True:
+            try: a(l, await r())
+            except StopAsyncIteration: return
+            yield l[0]; b(h, c(l, await r())); yield (l[0]+h[0])/2
     if (m := O.index(maxlen)) <= 0: raise ValueError('asyncutils.iters.arunning_median: window size should be positive')
-    w, o = deque(), []; from bisect import bisect_left as b, insort_right as f
+    a, p, o = (w := deque()).append, w.popleft, []; from bisect import bisect_left as b, insort_right as f
     async for i in iter_to_agen(it):
-        w.append(i); f(o, i)
-        if (n := len(o)) > m: del o[b(o, w.popleft())]; n -= 1
+        a(i); f(o, i)
+        if (n := len(o)) > maxlen: del o[b(o, p())]; n -= 1
         m = n>>1; yield o[m] if n&1 else (o[m-1]+o[m])/2
 async def arandom_derangement(it, _=_randinst.shuffle):
     if (l := len(s := await to_tuple(it))) < 2: # ruff: ignore[magic-value-comparison]
@@ -787,12 +792,20 @@ async def arandom_derangement(it, _=_randinst.shuffle):
 @aawgenf2agenf
 async def amatmul(*a):
     M, N = map(iter_to_agen, a); N = aprepend(t := await to_tuple(await anext(N)), N)
-    return batch(astarmap(asumprod, aproduct(M, atranspose(N)), True), len(t))
+    return batch(astarmap(asumprod, await aproduct(M, atranspose(N)), True), len(t))
 @aawgenf2agenf
 async def mat_vec_mul(M, V): return amap(asumprod.__get__(await to_tuple(V)), amap(to_tuple, M, await_=True), await_=True)
 async def vecs_eq(u, v, cmpeq=H.check, *, strict=True):
     try: return await aall(amap(cmpeq, u, v, strict=strict))
-    except ValueError: return False
+    except ValueError:
+        if strict: return False
+        raise
+async def tensors_eq(m, n, cmpeq=H.check, *, strict=True):
+    try: return await aall(amap(partial(tensors_eq, cmpeq=cmpeq, strict=strict), m, n, await_=True))
+    except TypeError: return cmpeq(m, n)
+    except ValueError:
+        if strict: return False
+        raise
 async def afreivalds(A, B, C, k=None, _r=_rr): n = len(A := await to_tuple(A)); return await aall(await vecs_eq(mat_vec_mul(A, mat_vec_mul(B, r := await to_tuple(arepeat_func(_r, n, 2)))), mat_vec_mul(C, r), int.__eq__) async for _ in aloops(getcontext().AFREIVALDS_DEFAULT_K if k is None else k))
 def basic_collect(*_): return to_list(aislice(*_) if len(_) > 1 else _[0])
 async def asubstrings(it):
@@ -803,9 +816,8 @@ def asubstr_indices(seq, reverse=False):
     r = range(1, x := len(seq)+1)
     if reverse: r = reversed(r)
     return ((seq[i:(j := i+L)], i, j) for L in r async for i in arange(x-L))
-def iter_task(it, summaryf=aconsume):
-    async def task(f): t = f(); await summaryf(it); return f()-t
-    return (l := H.get_loop_and_set()).create_task(task(l.time))
+async def _ta(s, i, f): t = f(); await s(i); return f()-t
+def iter_task(it, summaryf=aconsume, _=_ta): return (l := H.get_loop_and_set()).create_task(_(summaryf, it, l.time))
 def extract(it, indices, fut=None, finish=False, _='index %d beyond the ends of (async) iterable {!r}'.format, _c=A.AChain, _m=O.methodcaller('done')): # ruff: ignore[too-many-statements]
     L, r, it = H.get_loop_and_set(), [], iter_to_agen(it)
     async def y(f=r.append): # ruff: ignore[too-many-branches, too-many-statements]
@@ -891,7 +903,7 @@ async def areversed(it, /):
         f = (it := await to_list(it)).pop
         while it: yield f()
 async def arunlength_encode(it, /):
-    async for k, g in agroupby(it): yield k, ailen(g)
+    async for k, g in agroupby(it): yield k, await ailen(g)
 def arunlength_decode(it, /): return aflatten(astarmap(arepeat, it))
 async def _df(a, i=False, /): return await to_tuple(A.take(apowers(M.e**((1 if i else -1)*1j*M.tau/(N := len(a := await to_tuple(a))))), N)), N, a
 async def adft(a, /, _=_df):
@@ -1081,7 +1093,7 @@ async def is_sorted(it, key=None, reverse=False, strict=False, *, await_key=Fals
     if key is None:
         if await_key: raise TypeError('asyncutils.iters.is_sorted: key cannot be None if await_key is True')
     else: it = amap(key, it, await_=await_key)
-    a, b = tee(it, maxqsize=2); await anext(b, None)
+    a, b = tee(it); await anext(b, None)
     if reverse: b, a = a, b
     return await aall(amap(O.lt, a, b)) if strict else not await aany(amap(O.lt, b, a))
 async def _am(I, K, d, a, c, /):
@@ -1117,8 +1129,14 @@ async def extract_monotonic(it, indices):
         except StopAsyncIteration: raise IndexError(i) from None
         else: n += a+1; yield v
 def arunning_mean(it): return amap(O.truediv, aaccumulate(it), _count(1))
+async def arunning_mean_windowed(it, maxlen):
+    a, p, s = (w := deque()).append, w.popleft, 0
+    async for i in iter_to_agen(it):
+        a(i); s += i
+        if (n := len(w)) > maxlen: s -= p(); n -= 1
+        yield s/n
 @aawgenf2agenf
-async def apowerset_of_sets(it, *, frozen=True): S = tuple(dict.fromkeys(await to_list(amap(frozenset, azip(it))))); return aflatten(astarmap((frozenset if frozen else set).union, acombinations(S, r)) async for r in arange(len(S)+1))
+async def apowerset_of_sets(it, *, frozen=True): S = tuple(dict.fromkeys(await to_list(amap(frozenset, azip(it))))); return aflatten(astarmap((frozenset() if frozen else set()).union, acombinations(S, r)) async for r in arange(len(S)+1))
 async def aserialize(it):
     l, it = B.Lock(), iter_to_agen(it)
     while True:
@@ -1162,7 +1180,7 @@ def aadjacent(pred, it, dist=1, *, await_pred=False):
     if pred is None:
         if await_pred: raise TypeError('asyncutils.iters.aadjacent: pred cannot be None if await_pred is True')
         pred = bool
-    u, v = tee(it, maxqsize=dist+1); return azip(amap(aany, window(A.AChain(arepeat(False, dist), amap(pred, u, await_=await_pred), arepeat(False, dist)), (dist<<1)+1), await_=True), v)
+    u, v = tee(it); return azip(amap(aany, window(A.AChain(arepeat(False, dist), amap(pred, u, await_=await_pred), arepeat(False, dist)), (dist<<1)+1), await_=True), v)
 def agroupby_transform(it, kf=_id, vf=None, rf=None, *, await_kf=False, await_vf=False, await_rf=False):
     r = agroupby(it, kf, await_=await_kf)
     if vf is None:
@@ -1223,7 +1241,7 @@ async def anth_combination_with_replacement(it, r, n):
         a(it[i]); await A.yield_to_event_loop
     return tuple(b)
 async def adifference(it, func=O.sub, *, yield_initial=True, await_func=False):
-    u, v = tee(it, maxqsize=1); i = await anext(v)
+    u, v = tee(it); i = await anext(v)
     if yield_initial: yield i
     async for i in amap(func, u, v, await_=await_func): yield i
 async def aminmax(*I, default=_NO_DEFAULT):
