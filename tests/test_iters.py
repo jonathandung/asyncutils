@@ -462,7 +462,7 @@ async def test_substrings():
     assert await vecs_eq(amap(''.join, asubstrings('abcd')), ('a', 'b', 'c', 'd', 'ab', 'bc', 'cd', 'abc', 'bcd', 'abcd'))
     assert await aisempty(asubstrings(''))
 @mk
-async def test_intersend():
+async def test_aintersend():
     assert await vecs_eq(aintersend(acat(), acat()), arepeat((None, None), 100), strict=False)
     assert await vecs_eq(aintersend(acat(1), acat(2)), ancycles(((1, 2), (2, 1)), 100), strict=False)
 @mk
@@ -477,7 +477,7 @@ async def test_reverse():
 @mk
 async def test_run_length():
     assert await vecs_eq(arunlength_encode((3, 2, 2, 6, 5, 5, 5, 6, 1, 3, 3, 3, 3, 9)), ((3, 1), (2, 2), (6, 1), (5, 3), (6, 1), (1, 1), (3, 4), (9, 1)))
-    assert ''.join(await to_list(arunlength_decode((('a', 2), ('b', 7), ('c', 1), ('a', 3), ('b', 6), ('d', 4), ('b', 5))))) == 'aabbbbbbbcaaabbbbbbddddbbbbb'
+    assert ''.join(await to_list(arunlength_decode((('a', 2), ('b', 7), ('c', 1), ('a', 3), ('b', 6), ('d', 4), ('b', 5))))) == 'aabbbbbbbcaaabbbbbbddddbbbbb' # cspell: disable-line
     l = [randint(2, 18) for i in range(1024)]
     assert await to_list(arunlength_decode(arunlength_encode(l))) == l
 @mk
@@ -488,7 +488,7 @@ async def test_flatten():
 async def test_hamming_dist():
     with raises(ValueError, match=r'asyncutils\.iters\.azip: iterable 2 longer than shortest iterable'): await hamming_dist(b'a', b'ab')
     assert await hamming_dist([], ()) == 0
-    assert await hamming_dist(range(97, 102), b'cbcee') == 2
+    assert await hamming_dist(range(97, 102), b'cbcee') == 2 # cspell: disable-line
     assert await hamming_dist('at', 'at') == 0
 @mk
 async def test_convolution():
