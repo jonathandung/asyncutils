@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "uv_build"
-requires = ["uv_build>=0.13.15"]
+requires = ["uv_build>=0.13.16"]
 
 [dependency-groups]
 dev = [{include-group = "sbt"}, {include-group = "test"}]
@@ -40,7 +40,7 @@ Repository = "https://github.com/jonathandung/asyncutils.git"
 asyncutils = "asyncutils.cli:run"
 
 [tool.pytest]
-addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "70"]
+addopts = ["-v", "--tb", "short", "--maxfail", "0", "-W", "ignore::pytest.PytestConfigWarning", "--cov", "asyncutils", "--cov-report", "term-missing", "--cov-fail-under", "71"]
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 filterwarnings = ["error", "ignore:coroutine '.*' was never awaited:RuntimeWarning", 'ignore:unclosed (<socket\.socket.*>|event loop .*):ResourceWarning']
@@ -133,7 +133,7 @@ overrides = [
 
 [tool.uv]
 preview = true
-required-version = ">=0.13.15"
+required-version = ">=0.13.16"
 
 [tool.uv.build-backend]
 module-name = "asyncutils"

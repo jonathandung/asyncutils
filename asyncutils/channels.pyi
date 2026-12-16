@@ -1,4 +1,4 @@
-'''Bridges between asynchronous consumers/subscribers and producers/publishers.'''
+'''Classes that coordinate asynchronous consumers/subscribers and producers/publishers.'''
 from asyncio import Future, Lock, Queue, Task
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Mapping

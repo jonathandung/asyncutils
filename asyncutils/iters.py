@@ -2,7 +2,7 @@
 import asyncio as B, math as M, operator as O, asyncutils as A
 from collections import Counter, defaultdict, deque, namedtuple
 from functools import lru_cache, partial, wraps
-from itertools import count as _count, repeat
+from itertools import chain, count as _count, repeat
 from sys import audit, maxsize
 from time import monotonic
 from asyncutils import aenumerate, getcontext, iter_to_agen
@@ -541,18 +541,19 @@ def aunique_justseen(it, key=None): return amap(_g0, agroupby(it)) if key is Non
 @aawgenf2agenf
 async def aunique(it, key=None, reverse=False): return aunique_justseen(await asorted(it, key=key, reverse=reverse), key)
 @aawgenf2agenf
-async def ancycles(it, n): return aflatten(arepeat(await to_tuple(it), n))
-def apartition(pred, it):
-    if pred is None: pred = bool
-    async def agen(q, _=iter_to_agen(it).__anext__): # ruff: ignore[function-call-in-parameter-default]
+async def ancycles(it, n): return aflatten(arepeat(await to_list(it), n))
+def apartition(pred, it, await_pred=False):
+    it = iterate_with_key(it, pred, await_pred)
+    async def g(q):
         p = q.popleft
-        while True:
-            while q: yield p()
-            try: (T if pred(v := await _()) else F).append(v)
-            except StopAsyncIteration: return
-    return map(agen, (F := deque(), T := deque()))
-async def aiterexcept(f, exc, first=None):
-    if first is not None: yield await first()
+        while q: yield p()
+        async for k, v in it:
+            if (d := T if k else F) is q:
+                yield v
+                while q: yield p()
+            else: d.append(v)
+    return map(g, (T := deque(), F := deque()))
+async def aiterexcept(f, exc):
     with A.IgnoreErrors(exc):
         while True: yield await f() # ruff: ignore[yield-in-context-manager-in-async-generator]
 async def ailen(it):
@@ -568,9 +569,9 @@ async def asorted(it, *, key=_id, reverse=False, await_key=False):
     else:
         async for i, j in aenumerate(it): b((key(j), i, j))
     f(m)
-    while m: a(g(m))
+    while m: a(g(m)[2])
     return r
-def acanonical(it): return asorted(it, key=id, reverse=True)
+def acanonical(it): return asorted(it, key=id)
 async def _pf(a, _):
     while True:
         yield tuple(a)
@@ -580,44 +581,42 @@ async def _pf(a, _):
         async for j in arange(j := _-1, i, -1): # ruff: ignore[loop-variable-overrides-iterator]
             if a[i] < a[j]: break
         a[i], a[j] = a[j], a[i]; a[i+1:] = a[:i-_:-1]
-async def _pp(a, _):
-    h, R, l = a[:_], range(_-1, -1, -1), range(len(t := a[_:]))
+async def _pp(a, r):
+    h, R, L = a[:r], range(r-1, -1, -1), range(len(t := a[r:]))
     while True:
         yield tuple(h); p = t[-1]
         for i in R:
-            if h[i] < p: break
-            p = h[i]
+            if (z := h[i]) < p: break
+            p = z
         else: return
         p = h[i]
-        for j in l:
+        for j in L:
             if (c := t[j]) > p: h[i], t[j] = c, p; break
         else:
             for j in R:
                 if (c := h[j]) > p: h[i], h[j] = c, p; break
-        t += h[:-(x := _-i):-1]; i += 1; h[i:], t[:] = t[:x], t[x:]; await A.yield_to_event_loop
+        t += h[:i-r:-1]; i += 1; h[i:], t[:] = t[:(x := r-i)], t[x:]; await A.yield_to_event_loop
 async def empty_agen(): return; yield
 async def agives(x, /): yield x
 @aawgenf2agenf
 async def adistinct_permutations(it, r=None, f=(_pp, _pf)):
-    if (S := len(I := await to_list(it))) < (_ := S if r is None else r): return agives(())
+    if (S := len(it := await to_list(it))) < (_ := S if r is None else r): return agives(())
     if _ <= 0: return empty_agen()
     a = f[_ == S]
-    try: I.sort(); return a(I, _)
+    try: it.sort(); return a(it, _)
     except TypeError:
         d = defaultdict(list)
-        for i in I: d[I.index(i)].append(i)
-        return amap(lambda i, E={k: acycle(v) for k, v in d.items()}: to_tuple(await anext(E[_]) for _ in i), a(await asorted(amap(I.index, I)), _), await_=True) # ruff: ignore[function-call-in-parameter-default]
-async def aunique_to_each(*i):
-    p = frozenset(await to_list(amap(to_tuple, i, await_=True)))
-    for x, j in Counter(await to_list(aflatten(map(frozenset, p)))).items():
-        if j == 1 and x in p: yield x
+        for i in it: d[it.index(i)].append(i)
+        return amap(lambda i, E={k: acycle(v) for k, v in d.items()}: to_tuple(await anext(E[_]) for _ in i), a(await asorted(amap(it.index, it)), _), await_=True) # ruff: ignore[function-call-in-parameter-default]
+async def aunique_to_each(*i): c = Counter(chain.from_iterable(map(frozenset, p := [await to_list(_) for _ in i]))); f = frozenset(e for e in c if c[e] == 1).__contains__; return tuple(tuple(filter(f, _)) for _ in p)
 async def aderangements(it, r=None):
     async for _ in acompress(apermutations(X := await to_tuple(it), r), amap(aall, amap(partial(amap, O.is_not), arepeat(Y := tuple(range(len(X)))), apermutations(Y, r)), await_=True)): yield _
+async def aspy(it, n=1): l = await A.collect(it, n); return l, A.AChain(l, it)
 def aintersperse(e, it, n=1):
     if n <= 0: raise ValueError('asyncutils.iters.aintersperse: n must be positive')
     return aislice(ainterleave_stopearly(arepeat(e), it), 1, None) if n == 1 else aflatten(aislice(ainterleave_stopearly(arepeat((e,)), batch(it, n)), 1, None))
 def ainterleave_stopearly(*i): return aflatten(azip(*i))
-async def aspy(it, n=1): l = await A.collect(it, n); return l, A.AChain(l, it)
+def ainterleave_longest(*i): return filter_identical(aflatten(aziplongest(*i, fillvalue=_NO_DEFAULT)), _NO_DEFAULT)
 async def ainterleave_evenly(its, lengths=None):
     I = await to_tuple(its)
     try:
@@ -634,6 +633,10 @@ async def ainterleave_randomly(its, _=_rr):
         i = _(x)
         try: yield await anext(I[i])
         except StopAsyncIteration: I[i] = I[-1]; del I[-1]; x -= 1
+async def batching(it, f):
+    n = iter_to_agen(it).__anext__
+    with A.ignore_stop_async_iteration:
+        while True: yield await f(n) # ruff: ignore[yield-in-context-manager-in-async-generator]
 async def acollapse(it, base_typ=(str, bytes), levels=None):
     if levels is None: levels = float('inf')
     (g := (s := deque()).appendleft)((0, arepeat(iter_to_agen(it), 1))); f = s.popleft
