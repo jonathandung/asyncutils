@@ -1,4 +1,4 @@
-import asyncio, pytest
+import asyncio, pytest as pt
 from functools import partial
 from asyncutils import safe_cancel
 from asyncutils.futures import *
@@ -27,6 +27,6 @@ async def test_task_usage():
     await safe_cancel(fut)
     assert fut2.done()
     assert fut2.result() is None
-    with pytest.raises(ValueError, match='foo'): fut3.result()
+    with pt.raises(ValueError, match='foo'): fut3.result()
     fut2.add_noargs_callback(partial(fut4.set_result, 3))
     assert await fut4 == 3

@@ -1,12 +1,12 @@
 # ty: ignore[missing-attribute]
-import pytest
+import pytest as pt
 from asyncutils import EventLoop
 from asyncutils.context import *
-@pytest.fixture
+@pt.fixture
 def ctx(): return getcontext()
 def test_essential(ctx):
-    with pytest.raises(AttributeError): Context().foo = None
-    with pytest.raises(TypeError): setcontext(None) # ty: ignore[invalid-argument-type]
+    with pt.raises(AttributeError): Context().foo = None
+    with pt.raises(TypeError): setcontext(None) # ty: ignore[invalid-argument-type]
     assert isinstance(ctx, Context)
     assert ctx is getcontext()
     assert ctx.LEAKY_BUCKET_DEFAULT_EXT_CAN_SET_FACTOR

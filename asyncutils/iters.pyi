@@ -1099,7 +1099,9 @@ def adifference[T, R](it: SupportsIteration[T], func: Callable[[T, T], Awaitable
 @overload
 def adifference[T](it: SupportsIteration[T], *, yield_initial: bool=..., await_func: Literal[False]=...) -> AsyncGeneratorType[T]: ...
 @overload
-def adifference[T](it: SupportsIteration[T], func: Callable[[T, T], Awaitable[T]], *, yield_initial: Literal[True]=..., await_func: Literal[True]) -> AsyncGeneratorType[T]: '''For an iterable with items ``a``, ``b``, ``c``, etc., yield ``a``, ``func(b, a)``, ``func(c, b)``, dropping ``a`` iff ``yield_initial=False`` was passed and awaiting the return value iff ``await_func=True`` was passed. Essentially the inverse of :func:`aaccumulate`.'''
+def adifference[T](it: SupportsIteration[T], func: Callable[[T, T], Awaitable[T]], *, yield_initial: Literal[True]=..., await_func: Literal[True]) -> AsyncGeneratorType[T]: ...
+@overload
+def adifference[T](it: SupportsIteration[T], func: Callable[[T, T], T], *, yield_initial: Literal[True]=..., await_func: Literal[False]=...) -> AsyncGeneratorType[T]: '''For an iterable with items ``a``, ``b``, ``c``, etc., yield ``a``, ``func(b, a)``, ``func(c, b)``, dropping ``a`` iff ``yield_initial=False`` was passed and awaiting the return value iff ``await_func=True`` was passed. Essentially the inverse of :func:`aaccumulate`.'''
 @overload
 async def aminmax[T: SupportsRichComparison](it: SupportsIteration[T], /) -> tuple[T, T]: ...
 @overload
@@ -1124,7 +1126,10 @@ async def aminmax_keyed[T, R](a: T, b: T, /, *items: T, key: Callable[[T], Suppo
 async def aminmax_keyed[T](a: T, b: T, /, *items: T, key: Callable[[T], Awaitable[SupportsRichComparison]], await_key: Literal[True]) -> tuple[T, T]: ...
 @overload
 async def aminmax_keyed[T, R](a: T, b: T, /, *items: T, key: Callable[[T], Awaitable[SupportsRichComparison]], await_key: Literal[True], default: R) -> tuple[T, T]|R: '''Like :func:`aminmax`, but performs comparisons according to the return value of ``key``.'''
-def aouter_product[T, R, V, **P](f: Callable[Concatenate[T, R, P], Awaitable[V]], xs: SupportsIteration[T], ys: SupportsIteration[R], /, *a: P.args, **k: P.kwargs) -> AsyncGeneratorType[list[V]]: ...
+@overload
+def aouter_product[T, R, V](f: Callable[Concatenate[T, R, ...], Awaitable[V]], xs: SupportsIteration[T], ys: SupportsIteration[R], /, *a: object, _await_f_: Literal[True], **k: object) -> AsyncGeneratorType[list[V]]: ...
+@overload
+def aouter_product[T, R, V, **P](f: Callable[Concatenate[T, R, P], V], xs: SupportsIteration[T], ys: SupportsIteration[R], /, *a: P.args, **k: P.kwargs) -> AsyncGeneratorType[list[V]]: '''Apply a binary function to all pairs of items in the Cartesian product of ``xs`` and ``ys``, with additional arguments as passed.'''
 def group_from[T, R](keys: SupportsIteration[T], values: SupportsIteration[R], strict: bool=...) -> AsyncGeneratorType[tuple[T, AsyncGeneratorType[R]]]: '''Yield tuples of the form ``(key, group)``, where ``group`` is an async generator taken from ``values`` and corresponding to the same run of keys in ``keys``. If ``strict=False`` is passed, an error is not raised when ``keys`` and ``values`` differ in length.'''
 def awindowed_complete[T](it: SupportsIteration[T], n: int) -> AsyncGeneratorType[tuple[tuple[T, ...], tuple[T, ...], tuple[T, ...]]]: '''Yield tuples of the form ``(prev, window, next)``, where ``window`` is a tuple of ``n`` items from the (async) iterable ``it``, and ``prev`` and ``next`` are tuples of all the items before and after that window, respectively. Consumes and caches the whole iterable, so use with caution.'''
 @overload

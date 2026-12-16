@@ -2,7 +2,7 @@ from asyncio import create_task, gather, sleep
 from functools import partial
 from itertools import count as _count
 from pytest import raises
-from asyncutils import count, amap, arange, vecs_eq
+from asyncutils import amap, arange, count, vecs_eq
 from asyncutils.config import _randinst
 from asyncutils.func import *
 async def func(a, b=3, /, c=24, *, d, e=7): return a+b-c/d*e

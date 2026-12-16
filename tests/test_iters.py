@@ -2,7 +2,7 @@ from asyncio import CancelledError, create_task, gather, sleep
 from collections import Counter, deque
 from enum import IntEnum
 from fractions import Fraction
-from operator import is_
+from operator import is_, mul
 from random import choice, randint, random, shuffle
 from pytest import fail, raises
 from asyncutils import ItemsExhausted, MoreThanOne, iterf
@@ -195,6 +195,12 @@ async def test_asample():
     assert await asample_l(range(3), 3) == [0, 1, 2]
     assert len(frozenset(await asample_l(arange(15), 4))) == 4
     assert await asample_weighted(((4, 1.0), (2, 0.0), (6, 0.0)), 1) == [4]
+async def test_outer_product():
+    assert await vecs_eq(aouter_product(mul, arange(1, 4), arange(1, 6)), ([1, 2, 3, 4, 5], [2, 4, 6, 8, 10], [3, 6, 9, 12, 15]))
+    assert await vecs_eq(aouter_product(lambda a, b, s: f'{a}{s}{b}', ['A', 'B', 'C', 'D'], [1, 3, 7], s=':'), (['A:1', 'A:3', 'A:7'], ['B:1', 'B:3', 'B:7'], ['C:1', 'C:3', 'C:7'], ['D:1', 'D:3', 'D:7']))
+async def test_difference():
+    assert await aiequals(adifference(aaccumulate(arange(7))), aaccumulate(adifference(arange(7))), arange(7))
+    assert await vecs_eq(adifference((1, 2, 6, 24, 120, 720), int.__floordiv__), arange(1, 7))
 async def test_side_effects():
     c = 0
     async def f(_):

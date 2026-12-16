@@ -61,7 +61,7 @@ async def test_circuit_breaker():
     for _ in range(3): assert await h() == 0
     with pt.raises(CircuitOpen): await h()
     assert cb.state == cb.State.OPEN
-    await sleep(0.02)
+    await sleep(0.01)
     for _ in range(2):
         assert await h() == 0
         assert cb.state == cb.State.HALF_OPEN
