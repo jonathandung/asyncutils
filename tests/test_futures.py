@@ -2,10 +2,9 @@ import asyncio, pytest
 from functools import partial
 from asyncutils import safe_cancel
 from asyncutils.futures import *
-from tests.conftest import mk, sw
+from tests.conftest import sw
 def dummy(): return asyncio.sleep(0, 42)
 async def dummy2(fut): fut.set_exception(ValueError('foo'))
-@mk
 @sw
 async def test_time_aware():
     t1 = TimeAwareTask(dummy())
@@ -18,7 +17,6 @@ async def test_time_aware():
     t2 = TimeAwareAsyncCallbacksTask(dummy())
     assert t1 < t2
     assert await asyncio.gather(t1, t2) == [42, 42]
-@mk
 async def test_task_usage():
     fut = AsyncCallbacksFuture()
     fut2 = UniqueCallbacksFuture()

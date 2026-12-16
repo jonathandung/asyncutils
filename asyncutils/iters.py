@@ -462,7 +462,7 @@ async def aprod(it, start=1):
 async def amatprod(it, start):
     async for i in iter_to_agen(it): start @= i
     return start
-async def to_tuple(it): return tuple(await to_list(it))
+async def to_tuple(it): return tuple(it) if type(it) in C.s else tuple([_ async for _ in iter_to_agen(it)])
 async def to_set(it, frozen=False): r = set(it) if type(it) in C.s else {_ async for _ in iter_to_agen(it)}; return frozenset(r) if frozen else r
 async def to_list(it): return list(it) if type(it) in C.s else [_ async for _ in iter_to_agen(it)]
 async def to_deque(it, n=None):
@@ -516,12 +516,12 @@ async def apermutations(it, r=None):
         else: return
 @aawgenf2agenf
 async def apowerset(it): s = await to_tuple(it); return aflatten(acombinations(s, r) for r in range(len(s)+1))
-def aquantify(it, pred=bool): return asum(amap(pred, it))
+def aquantify(it, pred=None, await_pred=False): return asum(bool(k) async for k, i in iterate_with_key(it, pred, await_pred))
 async def apadded(it, fillvalue, n=None):
     if n is None:
         async for i in iter_to_agen(it): yield i
         while True: yield fillvalue
-    async for n, j in A.aenumerate(it, n-1, step=-1): yield j # ruff: ignore[loop-variable-overrides-iterator,redefined-parameter-from-local,unused-loop-control-variable]
+    async for n, j in aenumerate(it, n-1, -1): yield j # ruff: ignore[loop-variable-overrides-iterator,redefined-parameter-from-local,unused-loop-control-variable]
     async for _ in aloops(n): yield fillvalue
 def apadnone(it, n=None): return apadded(it, None, n)
 def agrouper(it, n, fillvalue=_NO_DEFAULT): I = (iter_to_agen(it),)*n; return azip(*I, strict=fillvalue is A.RAISE) if isinstance(fillvalue, type(A.RAISE)) else aziplongest(*I, fillvalue=fillvalue)
@@ -539,7 +539,7 @@ async def aunique_everseen(it, key=None, await_key=False):
             if k not in s: a(k); yield i
 def aunique_justseen(it, key=None): return amap(_g0, agroupby(it)) if key is None else amap(anext, amap(_g1, agroupby(it, key)), await_=True)
 @aawgenf2agenf
-async def aunique(it, key=None, reverse=False): return aunique_justseen(await asorted(it, key=key, reverse=reverse), key)
+async def aunique(it, key=_id, *, reverse=False, await_key=False): return aunique_justseen(await asorted(it, key=key, reverse=reverse, await_key=await_key), key)
 @aawgenf2agenf
 async def ancycles(it, n): return aflatten(arepeat(await to_list(it), n))
 def apartition(pred, it, await_pred=False):

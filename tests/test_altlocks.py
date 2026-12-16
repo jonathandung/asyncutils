@@ -4,7 +4,6 @@ from asyncio import Lock, gather, sleep
 from collections import deque
 from asyncutils import CircuitOpen, ResourceBusy, locked_lock
 from asyncutils.altlocks import *
-from tests.conftest import mk
 @pt.fixture
 def obj(): return object()
 clock = type('', (), {'now': 100.0, '__call__': lambda self: self.now, 'advance': lambda self, d: setattr(self, 'now', self.now+d)})()
@@ -52,7 +51,6 @@ def test_unique_rsrc_guard(obj):
         with pt.raises(ResourceBusy), g: ...
         with pt.raises(ResourceBusy), G: ...
         with pt.raises(ResourceBusy, match='another task is already spamming resource: <.*>'), UniqueResourceGuard(obj): ...
-@mk
 async def test_circuit_breaker():
     cb = CircuitBreaker('test', 3, 0.01, exc=TypeError, max_half_open_calls=2)
     @cb
@@ -69,7 +67,6 @@ async def test_circuit_breaker():
         assert cb.state == cb.State.HALF_OPEN
     await f()
     assert cb.state == cb.State.CLOSED
-@mk
 async def test_stateful_barrier():
     b = StatefulBarrier[int](3)
     assert not b.broken
@@ -78,7 +75,6 @@ async def test_stateful_barrier():
     assert v == 1
     assert w == 2
     assert x == y == z == deque((1, 3, 5))
-@mk
 async def test_releasing():
     rel = Releasing(lock := Lock())
     with pt.raises(RuntimeError, match=r'asyncutils\.altlocks\.Releasing: lock is not acquired'):
@@ -89,7 +85,6 @@ async def test_releasing():
     rel = Releasing(lock := await locked_lock())
     async with rel, lock, rel: ...
     assert lock.locked()
-@mk
 async def test_dynamic_throttle(throttle):
     with pt.raises(ValueError, match=r'asyncutils\.altlocks\.DynamicThrottle: inconsistent rates after applying bounds'): DynamicThrottle(init_rate=0.5, min_rate=1.0)
     assert throttle.rate == 10.0

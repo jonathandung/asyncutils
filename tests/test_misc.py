@@ -1,9 +1,7 @@
 from asyncutils.misc import *
 import pytest as pt
-from tests.conftest import mk
 from asyncio import sleep
 from time import monotonic
-@mk
 async def test_state_machine():
     m = StateMachine('idle')
     log = []
@@ -20,7 +18,6 @@ async def test_state_machine():
     await m.transition('running')
     await m.transition('done')
     assert log == ['exit idle', 'enter running', 'exit running', 'done']
-@mk
 async def test_gather():
     t = monotonic()
     assert await gather_with_limited_concurrency(3, sleep(0.01, 3), sleep(0.02, 2), sleep(0.02, 4), sleep(0.01, 1), sleep(0.02, 5)) == [3, 2, 4, 1, 5]
@@ -52,7 +49,6 @@ def test_add_appends_bound_attribute():
     assert len(acc) == 1
     acc(1, x=2)
     assert t.hits == [((1,), {'x': 2})]
-@mk
 async def test_cache():
     async def default_loader(key): return key
     async with CacheWithBackgroundRefresh(10.0, 0.02, default_loader=default_loader, timer=iter((0.0, 0.0, 0.0, 90.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0)).__next__) as cache:

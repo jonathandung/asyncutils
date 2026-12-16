@@ -2,7 +2,6 @@ from warnings import catch_warnings, warn
 from pytest import RaisesGroup, raises
 from asyncutils import empty_agen
 from asyncutils.exceptions import *
-from tests.conftest import mk
 def test_unnest():
     with RaisesGroup(ValueError, TypeError, match='msg'): raise BaseExceptionGroup('msg', tuple(unnest(BaseExceptionGroup('', (RuntimeError('a'), ValueError('b'), TypeError('c'), SystemExit('d'))), filter_out=RuntimeError, raise_critical=False, keep=Exception)))
     with RaisesGroup(TypeError, ValueError, match='msg'): raise BaseExceptionGroup('msg', tuple(unnest_reverse(BaseExceptionGroup('', (RuntimeError('a'), ValueError('b'), TypeError('c'), SystemExit('d'))), filter_out=RuntimeError, raise_critical=False, keep=Exception)))
@@ -22,7 +21,6 @@ def test_raise_exc():
         with raises(KeyboardInterrupt, match='cause'): raise e.__cause__
         return True
     with raises(ValueError, match='message', check=check): raise_exc(ValueError, 'message', cause=KeyboardInterrupt('cause'), notes='note')
-@mk
 async def test_ignore_errors():
     with ignore_value_errors: raise ValueError('foo')
     async with ignore_type_errors: raise type('TypeError', (TypeError,), {})('bar')
@@ -31,7 +29,6 @@ async def test_ignore_errors():
     with ignore_stop_iteration.excluding(BytesWarning): next(iter(int, 0))
     async with ignore_warnings.combined(ignore_stop_async_iteration): await anext(empty_agen())
     with raises(KeyboardInterrupt, match='qux'), ignore_noncritical: raise KeyboardInterrupt('qux')
-@mk
 async def test_warning_to_error():
     with raises(UserWarning, match='foo'):
         async with WarningToError(UserWarning): warn('foo', stacklevel=2)

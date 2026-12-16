@@ -1,14 +1,11 @@
 from asyncutils.processors import *
 from asyncutils import collect, vecs_eq
 from asyncio import sleep
-from tests.conftest import mk
-@mk
 async def test_bounded():
     async def p(b):
         await sleep(0)
         return sum(b)//len(b)
     assert await collect(BoundedBatchProcessor(p, 4, 5).process(range(21))) == [1, 5, 9, 13, 17, 20]
-@mk
 async def test_batch():
     r = []
     async def p(a):

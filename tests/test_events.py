@@ -1,9 +1,7 @@
 from asyncutils import EventValueError
 from asyncutils.events import *
-from tests.conftest import mk
 from asyncio import create_task, sleep
 from pytest import raises
-@mk
 async def test_swe():
     e = SingleWaiterEventWithValue()
     with raises(EventValueError): e.get()
@@ -15,7 +13,6 @@ async def test_swe():
     assert e.is_set()
     await sleep(0)
     assert t.result() == 0
-@mk
 async def test_ewv():
     e = EventWithValue()
     with raises(EventValueError): e.get()

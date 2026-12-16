@@ -1,8 +1,6 @@
 import asyncio, pytest
 from asyncutils.util import *
 from contextlib import contextmanager
-from tests.conftest import mk
-@mk
 async def test_basic():
     m = asyncio.get_running_loop().set_task_factory
     m(make_task_factory(asyncio.Task))
@@ -15,7 +13,6 @@ async def test_basic():
     await safe_cancel(asyncio.create_task(safe_cancel(t := asyncio.create_task(asyncio.sleep(0.03, 3)))))
     assert await t == 3
     m(None)
-@mk
 async def test_stuff():
     args = b'', set(), '', None, {}
     kwargs = {'a': (), 'Z': NotImplemented, 'r': False, '_': 0.0, 'q1': []}
@@ -35,7 +32,6 @@ def _(a):
     try: yield 67
     finally: a.append(41)
 ac, dc = contextmanager(_), dualcontextmanager(_)
-@mk
 async def test_dualcontextmanager():
     a = []
     with dc(a) as x:
@@ -47,7 +43,6 @@ async def test_dualcontextmanager():
         assert x == 67
     b, = a
     assert b == 41
-@mk
 async def test_aawcmf2dcmff():
     async def f(x): return ac(x)
     l = []

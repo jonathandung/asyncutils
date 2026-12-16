@@ -1,8 +1,6 @@
 from asyncio import create_task, sleep
 import pytest
 from asyncutils.rwlocks import *
-from tests.conftest import mk
-@mk
 @pytest.mark.parametrize('lt', (RWLock, ReadPreferredRWLock, WritePreferredRWLock, FairRWLock, PriorityRWLock, FairPriorityRWLock, WritePreferredPriorityRWLock, AgingRWLock))
 async def test_rwlocks(lt):
     lock = lt()

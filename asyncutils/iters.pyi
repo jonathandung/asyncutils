@@ -539,7 +539,10 @@ def acombinations[T](it: SupportsIteration[T], r: int) -> AsyncGeneratorType[tup
 def acombinations_with_replacement[T](it: SupportsIteration[T], r: int) -> AsyncGeneratorType[tuple[T, ...]]: '''Async version of :func:`itertools.combinations_with_replacement` that is not a class.'''
 def apermutations[T](it: SupportsIteration[T], r: int|None=...) -> AsyncGeneratorType[tuple[T, ...]]: '''Async version of :func:`itertools.permutations` that is not a class.'''
 def apowerset[T](it: SupportsIteration[T]) -> AsyncGeneratorType[tuple[T, ...]]: '''Yield all the subsets of the (async) iterable ``it`` (by index!) as tuples, starting with the empty tuple.'''
-async def aquantify[T](it: SupportsIteration[T], pred: Callable[[T], object]=...) -> int: '''Return the number of items in the (async) iterable for which the predicate is true.'''
+@overload
+async def aquantify[T](it: SupportsIteration[T], pred: Callable[[T], object]=..., await_pred: Literal[False]=...) -> int: '''Return the number of items in the (async) iterable for which the predicate is true.'''
+@overload
+async def aquantify[T](it: SupportsIteration[T], pred: Callable[[T], Awaitable[object]], await_pred: Literal[True]) -> int: '''Return the number of items in the (async) iterable for which the predicate is true.'''
 def apadded[T](it: SupportsIteration[T], fillvalue: T, n: int|None=...) -> AsyncGeneratorType[T]: '''Yield the items in the (async) iterable ``it``, followed by ``fillvalue`` repeatedly, such that the iterable is fully consumed and the result has length at least ``n`` if passed.'''
 def apadnone[T](it: SupportsIteration[T], n: int|None=...) -> AsyncGeneratorType[T|None]: '''Yield the items in the (async) iterable ``it``, followed by ``None`` repeatedly, such that the iterable is fully consumed and the result has length at least ``n`` if passed.'''
 def agrouper[T](it: SupportsIteration[T], n: int, fillvalue: T|Raise=...) -> AsyncGeneratorType[tuple[T|None, ...]]:
@@ -562,7 +565,10 @@ def aunique_justseen[T](it: SupportsIteration[T]) -> AsyncGeneratorType[T]: ...
 def aunique_justseen[T](it: SupportsIteration[T], key: Callable[[T], Awaitable[object]], await_key: Literal[True]) -> AsyncGeneratorType[T]: ...
 @overload
 def aunique_justseen[T](it: SupportsIteration[T], key: Callable[[T], object], await_key: Literal[False]=...) -> AsyncGeneratorType[T]: '''Yield items from the (async) iterable ``it``, without yielding consecutive duplicate items.'''
-def aunique[T](it: SupportsIteration[T], key: Callable[[T], SupportsRichComparison]|None=..., reverse: bool=...) -> AsyncGeneratorType[T]: '''Yield unique elements from ``it`` in sorted order, according to ``key``, which should not be too expensive. If ``reverse`` is ``True``, yield in descending order.'''
+@overload
+def aunique[T](it: SupportsIteration[T], key: Callable[[T], SupportsRichComparison]=..., *, reverse: bool=..., await_key: Literal[False]=...) -> AsyncGeneratorType[T]: '''Yield unique elements from ``it`` in sorted order, according to ``key``, which should not be too expensive. If ``reverse`` is ``True``, yield in descending order.'''
+@overload
+def aunique[T](it: SupportsIteration[T], key: Callable[[T], Awaitable[SupportsRichComparison]], *, reverse: bool=..., await_key: Literal[True]) -> AsyncGeneratorType[T]: '''Yield unique elements from ``it`` in sorted order, according to ``key``, which should not be too expensive. If ``reverse`` is ``True``, yield in descending order.'''
 def ancycles[T](it: SupportsIteration[T], n: int) -> AsyncGeneratorType[T]: '''Yield the items in the (async) iterable ``it`` over and over for a total of ``n`` cycles.'''
 @overload
 def apartition[T](pred: Callable[[T], Awaitable[object]], it: SupportsIteration[T], await_pred: Literal[True]) -> tuple[AsyncGeneratorType[T], AsyncGeneratorType[T]]: ...

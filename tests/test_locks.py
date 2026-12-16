@@ -1,8 +1,6 @@
 from asyncio import create_task, gather, sleep
 import pytest
 from asyncutils.locks import *
-from tests.conftest import mk
-@mk
 async def test_cond():
     cond = KeyedCondition[str]()
     async with cond:
@@ -20,7 +18,6 @@ async def test_cond():
         with pytest.raises(ValueError, match=r"asyncutils\.locks\.KeyedCondition: no parties waiting for key 'd'"): cond.notify('d', strict=True)
         with pytest.raises(ValueError, match=r'asyncutils\.locks\.KeyedCondition: n must be positive'): cond.notify('e', -1, strict=True)
         await cond.wait_all()
-@mk
 async def test_latch():
     assert MultiCountDownLatch({}).completed
     latch = MultiCountDownLatch[str]({'a': 1, 'b': 2, 'c': 3})

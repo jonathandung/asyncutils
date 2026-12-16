@@ -1,6 +1,6 @@
 import asyncio, pytest, socket
 from asyncutils.networking import *
-from tests.conftest import mk, sw
+from tests.conftest import sw
 class FakeTransport:
     def __init__(self):
         self.written = bytearray()
@@ -60,7 +60,6 @@ def test_write_literal_writes_raw(proto, transp):
     proto.connection_made(transp)
     proto.write_literal(b'raw')
     assert bytes(transp.written) == b'raw'
-@mk
 async def test_write_line_with_backpressure_drains_first(proto, transp):
     proto.connection_made(transp)
     proto.pause_writing()
@@ -72,18 +71,15 @@ async def test_write_line_with_backpressure_drains_first(proto, transp):
     proto.resume_writing()
     await task
     assert bytes(transp.written) == b'x'+proto.NEWLINE
-@mk
 async def test_eof_received_flushes_and_signals(proto, transp):
     proto.connection_made(transp)
     proto.data_received(b'tail')
     proto.eof_received()
     assert await proto.read_line() == 'tail'
-@mk
 async def test_eof_received_signal_none_when_empty(proto, transp):
     proto.connection_made(transp)
     proto.eof_received()
     assert await proto.read_line() is None
-@mk
 @sw
 async def test_socket_transport_integration_socketpair():
     a, b = socket.socketpair()
@@ -107,7 +103,6 @@ async def test_socket_transport_integration_socketpair():
         st.close()
         b.close()
     assert bytes(received) == b'hello\n'
-@mk
 @sw
 async def test_socket_transport_read_path_eof():
     a, b = socket.socketpair()
@@ -128,7 +123,6 @@ async def test_socket_transport_read_path_eof():
         st.close()
         b.close()
     assert lines == ['line']
-@mk
 async def test_data_received_splits_lines(transp):
     proto = LFProtocol()
     proto.connection_made(transp)

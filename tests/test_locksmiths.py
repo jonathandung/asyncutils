@@ -1,8 +1,6 @@
 import asyncio, pytest
 from asyncutils import done_fut, exc_fut, locked_lock
 from asyncutils.locksmiths import *
-from tests.conftest import mk
-@mk
 async def test_force():
     smith, lock = Locksmith(), await locked_lock()
     assert len(smith.currently_recognized) == 1

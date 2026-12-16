@@ -1,7 +1,6 @@
 from pytest import raises
 from asyncutils.properties import *
 from asyncutils.rwlocks import CoercedMethod, FairRWLock
-from tests.conftest import mk
 class TestProp:
     __slots__ = '_cp', '_lp', '_rp'
     meth = CoercedMethod(id)
@@ -27,21 +26,18 @@ class TestProp:
     async def rp(self, value): self._rp = value
     @rp.deleter
     async def rp(self): del self._rp
-    @mk
     async def test_lp(self):
         self.lp = 42
         assert await self.lp == 42
         del self.lp
         with raises(AttributeError): await self.lp
         assert not hasattr(self, '_lp')
-    @mk
     async def test_cp(self):
         self.cp = 41
         assert await self.cp == 41
         del self.cp
         with raises(AttributeError): await self.cp
         assert not hasattr(self, '_cp')
-    @mk
     async def test_rp(self):
         self.rp = 40
         assert await self.rp == 40 # ty: ignore[invalid-await]
@@ -49,7 +45,6 @@ class TestProp:
         with raises(AttributeError): await self.rp
         assert not hasattr(self, '_rp')
     def test_meth(self): assert self.meth() == id(self)
-@mk
 async def test_outer():
     with raises(AttributeError): await TestProp.rp
     with raises(AttributeError): TestProp.meth # ruff: ignore[useless-expression]
