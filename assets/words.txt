@@ -206,6 +206,7 @@ futwrap
 genf
 getc
 gettyp
+ghijk
 github
 groupwise
 hdlr

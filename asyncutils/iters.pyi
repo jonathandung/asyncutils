@@ -592,7 +592,7 @@ async def aisempty(it: SupportsIteration[object]) -> bool:
 async def aunique_to_each[T: Hashable](*its: SupportsIteration[T]) -> tuple[tuple[T, ...], ...]: '''Return the elements from each of the input iterables that aren't in the other input iterables.'''
 def aderangements[T](it: SupportsIteration[T], r: int|None=...) -> AsyncGeneratorType[T]: '''Yield successive derangements of the elements in ``it`` of size ``r``, or of the same size as ``it`` if not passed. Derangements are permutations with no fixed points.'''
 async def aspy[T](it: SupportsIteration[T], n: int=...) -> tuple[list[T], AsyncGeneratorType[T]]: '''Return a list containing the first ``n`` items in the iterable and an async generator containing all the original items in a tuple.'''
-def aintersperse[T](e: T, it: SupportsIteration[T], n: int=...) -> AsyncGeneratorType[T]: '''Yield ``e``, then the next ``n`` items in ``it``, and repeat until ``it`` is exhausted.'''
+def aintersperse[T](e: T, it: SupportsIteration[T], m: int=..., n: int=...) -> AsyncGeneratorType[T]: '''Yield ``e`` ``m`` times, then yield the next ``n`` items in ``it``, and repeat until ``it`` is exhausted.'''
 def ainterleave_stopearly[T](*it: SupportsIteration[T]) -> AsyncGeneratorType[T]: '''Yield the items from the iterables in a round-robin fashion until at least one is exhausted.'''
 def ainterleave_longest[T](*it: SupportsIteration[T]) -> AsyncGeneratorType[T]: '''Yield the items from the iterables in a round-robin fashion, skipping exhausted iterables.'''
 def ainterleave_evenly[T](its: SupportsIteration[SupportsIteration[T]], lengths: SupportsIteration[int]|None=...) -> AsyncGeneratorType[T]: '''Interleave items of the iterables evenly according to the lengths if passed, and determined by calling the :meth:`~object.__len__` method on the iterables if present otherwise.'''
@@ -619,7 +619,10 @@ def arandom_permutation[T](it: SupportsIteration[T], r: int|None=...) -> AsyncGe
 async def afirst[T](it: SupportsIteration[T], default: T=...) -> T: '''Return the first item in the (async) iterable ``it``, or ``default`` if passed and ``it`` is empty.'''
 async def alast[T](it: SupportsIteration[T], default: T=...) -> T: '''Return the last item in the (async) iterable ``it``, or ``default`` if passed and ``it`` is empty.'''
 async def anth_or_last[T](it: SupportsIteration[T], n: int, default: T=...) -> T: '''Return the ``n``-th item in the (async) iterable ``it``, or the last item if out of bounds, or ``default`` if passed and ``it`` is empty.'''
-def abefore_and_after[T](pred: Callable[[T], object], it: SupportsIteration[T]) -> tuple[AsyncGeneratorType[T], AsyncGeneratorType[T]]: ''':func:`atakewhile`, but return all remaining items in the second async generator (after the first is consumed).'''
+@overload
+def abefore_and_after[T](pred: Callable[[T], object]|None, it: SupportsIteration[T], await_pred: Literal[False]=...) -> tuple[AsyncGeneratorType[T], AsyncGeneratorType[T]]: ...
+@overload
+def abefore_and_after[T](pred: Callable[[T], Awaitable[object]], it: SupportsIteration[T], await_pred: Literal[True]) -> tuple[AsyncGeneratorType[T], AsyncGeneratorType[T]]: ''':func:`atakewhile`, but return all remaining items in the second async generator (after the first is consumed).'''
 def asubslices[T](it: SupportsIteration[T]) -> AsyncGeneratorType[tuple[T, ...]]: ''':func:`asubstrings`, but yield all subslices containing the first item first in ascending order of length, then all subslices containing the second item but not the first, and so on.'''
 def arepeat_func[T, *A](f: Callable[[*A], Awaitable[T]], times: int|None=..., *a: *A) -> AsyncGeneratorType[T]: '''Call the async function ``f`` with arguments ``a`` repeatedly for ``times`` times, or indefinitely if ``times`` is not passed, and yield the results awaited.'''
 def polynomial_from_roots[T: (Number, int, float, complex, Decimal, Fraction)](roots: SupportsIteration[T]) -> AsyncGeneratorType[T]: '''Generate the coefficients of a polynomial given its roots in order of descending powers.'''

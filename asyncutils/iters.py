@@ -613,9 +613,10 @@ async def aunique_to_each(*i): c = Counter(chain.from_iterable(map(frozenset, p 
 async def aderangements(it, r=None):
     async for _ in acompress(apermutations(X := await to_tuple(it), r), amap(aall, amap(partial(amap, O.is_not), arepeat(Y := tuple(range(len(X)))), apermutations(Y, r)), await_=True)): yield _
 async def aspy(it, n=1): l = await A.collect(it, n); return l, A.AChain(l, it)
-def aintersperse(e, it, n=1):
+def aintersperse(e, it, m=1, n=1):
+    if m <= 0: raise ValueError('asyncutils.iters.aintersperse: m must be positive')
     if n <= 0: raise ValueError('asyncutils.iters.aintersperse: n must be positive')
-    return aislice(ainterleave_stopearly(arepeat(e), it), 1, None) if n == 1 else aflatten(aislice(ainterleave_stopearly(arepeat((e,)), batch(it, n)), 1, None))
+    return aflatten(ainterleave_stopearly(batch(arepeat(e), m), batch(it, n)))
 def ainterleave_stopearly(*i): return aflatten(azip(*i))
 def ainterleave_longest(*i): return filter_identical(aflatten(aziplongest(*i, fillvalue=_NO_DEFAULT)), _NO_DEFAULT)
 async def ainterleave_evenly(its, lengths=None):
@@ -683,7 +684,7 @@ async def alast(it, default=_NO_DEFAULT, _=H.check_methods):
         if _(it, '__getitem__'): return it[-1]
         return (await to_list(it)).pop() if (f := getattr(it, '__reversed__', None)) is None else next(f())
     except (IndexError, TypeError, StopIteration, StopAsyncIteration):
-        if default is _NO_DEFAULT: raise ValueError('asyncutils.iters.alast called on empty iterable without default value') from None
+        if default is _NO_DEFAULT: raise ValueError('asyncutils.iters.alast: called on empty iterable without default value') from None
         return default
 def anth_or_last(it, n, default=_NO_DEFAULT): return alast(aislice(it, n+1), default)
 async def wrapf(it, before=None, after=None):
@@ -697,7 +698,7 @@ async def wrapf(it, before=None, after=None):
         if after is not None:
             r = after()
             with A.ignore_type_errors: await r
-def abefore_and_after(pred, it): a, b = tee(it); return acompress(atakewhile(pred, a), azip(b)), b
+def abefore_and_after(pred, it, await_pred=False): it, b = tee(it, maxqsize=2); return acompress(atakewhile(pred, it, await_pred), azip(b)), b
 async def anth_combination(it, r, n):
     if not 0 <= r <= (l := len(p := await to_tuple(it))): raise IndexError(f'asyncutils.iters.anth_combination: {r=} is out of range')
     c, k = 1, min(r, l-r)

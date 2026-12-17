@@ -38,8 +38,15 @@ async def test_collect(): assert [*range(10), 3, 3, 3, 3, 3] == await to_list(AC
 async def test_aisprime(): assert await vecs_eq(afilter(aisprime, range(1, 501), await_=True), asieve(500))
 async def test_agives(): assert await aall_equal(aenumerate(agives(0)), strict=True)
 async def test_anth():
-    assert await anth((), 1, default=0) == 0
+    assert await anth([], 2, default=0) == 0
+    assert await anth((1, 4, 7, 9, 13), 4) == 13
     assert await anth(acycle(count(5)), 3) == 8
+    with raises(StopAsyncIteration): await anth((), 0)
+    with raises(ValueError, match=r'asyncutils\.iters\.alast: called on empty iterable without default value'): await anth_or_last(empty_agen(), 1)
+async def test_nth_combinatorics():
+    assert await vecs_eq(anth_combination(arange(5), 3, 5), (0, 3, 4))
+    assert await anth_permutation('ghijk', 2, 5) == ('h', 'i')
+    assert await anth_combination_with_replacement(range(5), 3, 5) == (0, 1, 1)
 async def test_mark_ends():
     assert await vecs_eq(mark_ends(arange(10)), ((True, False, 0), (False, False, 1), (False, False, 2), (False, False, 3), (False, False, 4), (False, False, 5), (False, False, 6), (False, False, 7), (False, False, 8), (False, True, 9)))
     assert await at_most_one(mark_ends(agives(5))) == (True, True, 5)
@@ -449,6 +456,8 @@ async def test_product():
     assert await aproduct('ABCD', 'EFG') == [('A', 'E'), ('A', 'F'), ('A', 'G'), ('B', 'E'), ('B', 'F'), ('B', 'G'), ('C', 'E'), ('C', 'F'), ('C', 'G'), ('D', 'E'), ('D', 'F'), ('D', 'G')]
     assert await aproduct('AB', 'CD', 'E', repeat=2) == [('A', 'C', 'E', 'A', 'C', 'E'), ('A', 'C', 'E', 'A', 'D', 'E'), ('A', 'C', 'E', 'B', 'C', 'E'), ('A', 'C', 'E', 'B', 'D', 'E'), ('A', 'D', 'E', 'A', 'C', 'E'), ('A', 'D', 'E', 'A', 'D', 'E'), ('A', 'D', 'E', 'B', 'C', 'E'), ('A', 'D', 'E', 'B', 'D', 'E'), ('B', 'C', 'E', 'A', 'C', 'E'), ('B', 'C', 'E', 'A', 'D', 'E'), ('B', 'C', 'E', 'B', 'C', 'E'), ('B', 'C', 'E', 'B', 'D', 'E'), ('B', 'D', 'E', 'A', 'C', 'E'), ('B', 'D', 'E', 'A', 'D', 'E'), ('B', 'D', 'E', 'B', 'C', 'E'), ('B', 'D', 'E', 'B', 'D', 'E')]
     assert await aproduct(repeat=5) == [()]
+    assert await vecs_eq(partial_product(arange(5), arange(2, 13, 2)), ((0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (4, 4), (4, 6), (4, 8), (4, 10), (4, 12)))
+    assert await vecs_eq(partial_product(arange(1, 7), arange(-2, 14), arange(3, 5)), ((1, -2, 3), (2, -2, 3), (3, -2, 3), (4, -2, 3), (5, -2, 3), (6, -2, 3), (6, -1, 3), (6, 0, 3), (6, 1, 3), (6, 2, 3), (6, 3, 3), (6, 4, 3), (6, 5, 3), (6, 6, 3), (6, 7, 3), (6, 8, 3), (6, 9, 3), (6, 10, 3), (6, 11, 3), (6, 12, 3), (6, 13, 3), (6, 13, 4)))
 async def test_ancycles():
     assert await vecs_eq(ancycles(arange(5), 3), (0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4))
     assert await aisempty(ancycles(empty_agen(), 10))
@@ -605,3 +614,26 @@ async def test_mat_mul():
     assert await tensors_eq(amatmul(((1, 2, 0), (0, 1, 3), (0, 0, -1)), ((1, -2, -6), (0, 1, 3), (0, 0, -1))), ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
     x = Fraction(random())
     assert await tensors_eq(amatmul(((x+1, x*x+x+1), (Fraction(1), x)), ((-x, x*x+x+1), (Fraction(1), -x-1))), ((Fraction(1), Fraction()), (Fraction(), Fraction(1))))
+async def test_intersperse():
+    assert await vecs_eq(aintersperse(3, arange(14), 2, 4), (3, 3, 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 3, 3, 8, 9, 10, 11, 3, 3, 12, 13))
+    assert await vecs_eq(aintersperse(-1, range(5), 3), (-1, -1, -1, 0, -1, -1, -1, 1, -1, -1, -1, 2, -1, -1, -1, 3, -1, -1, -1, 4))
+    assert await vecs_eq(aintersperse(None, range(8), n=2), (None, 0, 1, None, 2, 3, None, 4, 5, None, 6, 7))
+async def test_aislice():
+    assert await vecs_eq(aislice(arange(2, 8), 2), (2, 3))
+    assert await vecs_eq(aislice(count(5, 4), 3, 24, 4), arange(17, 98, 16))
+    assert await vecs_eq(aislice(arange(22), 9, None, 3), (9, 12, 15, 18, 21))
+async def test_iter_idx():
+    assert await vecs_eq(aiter_idx((3, 1, 1, 4, -2, 1, 9, 9, 0, 1, 7, -3, 1), 1, 2, 11), (2, 5, 9))
+    assert await aisempty(aiter_idx(empty_agen(), 5))
+    assert await aisempty(aiter_idx(arange(50), object()))
+async def test_wrapf():
+    x = 0
+    def f():
+        nonlocal x
+        x += 1
+    assert await vecs_eq(wrapf(arange(3), f), arange(3))
+    assert x == 1
+    assert await vecs_eq(wrapf(arange(3), None, f), arange(3))
+    assert x == 2
+    assert await vecs_eq(wrapf(arange(5), f, f), arange(5))
+    assert x == 4
