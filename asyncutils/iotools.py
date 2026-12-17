@@ -23,7 +23,7 @@ class AsyncReadWriteCouple(H.LoopMixinBase):
     def __init__(self, r, w, /, executor=None, _=H.create_executor, *, find_attr_on_writer_first=False):
         if not r.readable(): raise TypeError(f'asyncutils.iotools.AsyncReadWriteCouple: reader {r!r} is not readable')
         if not w.writable(): raise TypeError(f'asyncutils.iotools.AsyncReadWriteCouple: writer {w!r} is not writable')
-        super().__init__(); self.__x, self.reader, self.writer, self.__a = _(t) if executor is None is (executor := (t := type(self)).executor) else executor, r, w, (w, r) if find_attr_on_writer_first else (r, w)
+        self.__x, self.reader, self.writer, self.__a = _(t) if executor is None is (executor := (t := type(self)).executor) else executor, r, w, (w, r) if find_attr_on_writer_first else (r, w)
     async def _run(self, *a): return await self.loop.run_in_executor(self.__x, *a)
     def read(self, n=-1, /): return self._run(self.reader.read, n)
     def read1(self, n=-1, /): return self._run(self.reader.read1, n)
@@ -151,7 +151,7 @@ class File(H.LoopMixinBase): # ruff: ignore[too-many-public-methods]
     def __init_subclass__(cls, *, m, r, _=H.simple_wrap): cls.mgr, cls.run, cls.open_files = m, staticmethod(lambda f, /, *a: _(r(f, *a))), {}
 class MemoryMappedIOManager(H.LoopMixinBase):
     __slots__ = '__file', '__lock'
-    def __init__(self, executor=None, _f=(File,), _=H.create_executor): super().__init__(); self.__file, self.__lock = type('__factory', _f, {}, m=__import__('_weakrefset').WeakSet(), r=partial(self.loop.run_in_executor, _(self, False) if executor is None else executor)), Lock()
+    def __init__(self, executor=None, _f=(File,), _=H.create_executor): self.__file, self.__lock = type('__factory', _f, {}, m=__import__('_weakrefset').WeakSet(), r=partial(self.loop.run_in_executor, _(self, False) if executor is None else executor)), Lock()
     @property
     def open_maps(self): return self.__file.mgr
     def _run(self, f, /, *a): return self.__file.run(f, *a)

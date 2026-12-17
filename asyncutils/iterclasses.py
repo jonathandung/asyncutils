@@ -22,8 +22,8 @@ class AChain:
             async for _ in i: yield _
 @H.subscriptable
 class APeekable(H.LoopMixinBase):
-    __slots__ = '__c', '__i'
-    def __init__(self, it=()): self.__i, self.__c = A.iter_to_agen(it), deque(); super().__init__()
+    __slots__ = '__a', '__c', '__e', '__i'
+    def __init__(self, it=()): self.__i, self.__c, self.__a, self.__e = A.iter_to_agen(it), deque(), deque(), False
     def __aiter__(self): return self
     async def can_peek(self):
         try: await self.peek(); return True
@@ -36,9 +36,15 @@ class APeekable(H.LoopMixinBase):
                 return default
         return c[0]
     def prepend(self, /, *i): self.__c.extendleft(reversed(i))
+    def append(self, /, *i): self.__a.extend(i)
     async def __anext__(self):
         if (c := self.__c): return c.popleft()
-        return await anext(self.__i)
+        if self.__e: return self._()
+        try: return await anext(self.__i)
+        except StopAsyncIteration: self.__e = True; return self._()
+    def _(self):
+        if (a := self.__a): return a.popleft()
+        raise StopAsyncIteration
     async def __getitem__(self, i, /, _=~I):
         f = (C := self.__c).append
         if isinstance(i, slice):
@@ -57,7 +63,7 @@ class APeekable(H.LoopMixinBase):
 @H.subscriptable
 class ABucket:
     __slots__ = '__c', '__i', '__k', '__v'
-    def __init__(self, it, key, validator=None): super().__init__(); self.__i, self.__k, self.__c, self.__v = A.iter_to_agen(it), key, defaultdict(deque), validator or (lambda _: True)
+    def __init__(self, it, key, validator=None): self.__i, self.__k, self.__c, self.__v = A.iter_to_agen(it), key, defaultdict(deque), validator or (lambda _: True)
     async def contains(self, k, /):
         if not self.__v(k): return False
         if (C := self.__c).get(k): return True

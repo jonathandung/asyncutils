@@ -26,6 +26,7 @@ class APeekable[T](LoopMixinBase):
     async def can_peek(self) -> bool: '''Check whether any items are left in the underlying iterable without advancing it.'''
     async def peek(self, default: T=...) -> T: '''Return the next item of the underlying iterable without advancing it, or ``default`` if the items have run out.'''
     def prepend(self, /, *items: T) -> None: '''Yield the prepended items in the order passed in first instead of advancing the underlying iterable.'''
+    def append(self, /, *items: T) -> None: '''Yield the appended items in the order passed in after the underlying iterable is exhausted.'''
     async def __anext__(self) -> T: '''Return the next item, advancing the iterable.'''
     @overload
     async def __getitem__(self, idx: ValidSlice, /) -> tuple[T, ...]: ...

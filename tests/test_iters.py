@@ -239,11 +239,12 @@ async def test_peek():
     p = APeekable(arange(5))
     assert await p.peek() == 0
     assert await p.can_peek()
-    p.prepend(-1)
+    p.prepend(-2, -1)
     assert await p.can_peek()
-    assert await p.peek() == -1
-    assert await p[3] == 2
-    assert await vecs_eq(p, range(-1, 5))
+    assert await p.peek() == -2
+    assert await p[4] == 2
+    p.append(5, 6)
+    assert await vecs_eq(p, range(-2, 7))
 async def test_fmap():
     assert await fmap((amin, amax), (5, 2, 7, 8, 1)) == [1, 8]
     assert await vecs_eq(fmap_sequential((amin, amax), (1, 8, 7, 2, 5)), (1, 8))
@@ -397,9 +398,46 @@ async def test_first():
     assert await afirstfalse_or_first((b'x', True, 'y', -3)) == b'x'
     assert await afirstfalse_or_last((1, 0, '', 4)) == 0
     assert await afirstfalse_or_last((b'x', True, 'y', -3)) == -3
+async def test_diff_with():
+    match await diff_with((3, 5, 2, 7, -11, 0), (3, 5, 2, 7)):
+        case Shorter(i, j):
+            assert i == 4
+            assert await vecs_eq(j, (-11, 0))
+        case _: fail('should be Shorter')
+    match await diff_with((4, 9, 7, 0, -1), (4, 9, 7, 0, -1, -1, 2, -1)):
+        case Longer(i, j):
+            assert i == 5
+            assert await vecs_eq(j, (-1, 2, -1))
+        case _: fail('should be Longer')
+    match await diff_with((3, 5, 7, 1, 10), arange(3, 12, 2)):
+        case FirstMismatch(i, l, r):
+            assert i == 3
+            assert await vecs_eq(l, (1, 10))
+            assert await vecs_eq(r, (9, 11))
+        case _: fail('should be FirstMismatch')
 async def test_map_if():
     assert await vecs_eq(amapif(1 .__add__, 3 .__and__, arange(14)), (2, 3, 4, 6, 7, 8, 10, 11, 12, 14))
     assert await vecs_eq(amapif(print, None, ()), ())
+async def test_cloned():
+    t = [3, b'x', '', True], {}, {5, 2}
+    i = cloned(t)
+    x = await anext(i)
+    assert x == t[0]
+    assert x is not t[0]
+    x = await anext(i)
+    assert x == t[1]
+    assert x is not t[1]
+    x = await anext(i)
+    assert x == t[2]
+    assert x is not t[2]
+async def test_fuse():
+    assert await vecs_eq(fuse(arange(-6, 3, 2)), (-6, -4, -2, 0, 2, None, None, None), strict=False)
+    assert await vecs_eq(fuse(aappend(None, arange(4)), yield_after=-3), (0, 1, 2, 3, -3, -3), strict=False)
+    assert await vecs_eq(fuse(aappend(b'e', arange(3, 20, 4)), end_at=b'e', keep_end=True, yield_after='d'), (3, 7, 11, 15, 19, b'e', 'd', 'd', 'd'), strict=False)
+async def test_advance():
+    it = arange(5, 50)
+    await advance_by(it, 4)
+    assert await vecs_eq(it, arange(9, 50))
 async def test_partitions(): assert await aiequals(*map(partitions, ('abcd', ['a', 'b', 'c', 'd'], ('a', 'b', 'c', 'd'))), ((('a', 'b', 'c', 'd'),), (('a',), ('b', 'c', 'd')), (('a', 'b'), ('c', 'd')), (('a', 'b', 'c'), ('d',)), (('a',), ('b',), ('c', 'd')), (('a',), ('b', 'c'), ('d',)), (('a', 'b'), ('c',), ('d',)), (('a',), ('b',), ('c',), ('d',))))
 async def test_accumulate():
     assert await vecs_eq(aaccumulate(arange(5)), (0, 1, 3, 6, 10))
@@ -455,6 +493,7 @@ async def test_at_most_one():
     assert await at_most_one((), default=1) == 1
     with raises(MoreThanOne) as e: await at_most_one(arange(5))
     assert await vecs_eq(e.value.it, arange(5))
+async def test_counts(): assert await vecs_eq(counts((5, 10, 14, 30, -2, 3, 3, 3, -2, 1), key=5 .__rmod__), ((0, 0, 5), (1, 0, 10), (0, 4, 14), (2, 0, 30), (0, 3, -2), (1, 3, 3), (2, 3, 3), (3, 3, 3), (4, 3, -2), (0, 1, 1)))
 async def test_countdown():
     assert await vecs_eq(countdown(6, 3, include_zero=True), (6, 3, 0))
     assert await vecs_eq(countdown(7, 2), (7, 5, 3, 1))

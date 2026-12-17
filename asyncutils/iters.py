@@ -939,7 +939,7 @@ async def fuse(it, end_at=None, *, keep_end=False, yield_after=_NO_DEFAULT):
     if yield_after is _NO_DEFAULT: yield_after = end_at
     while True: yield yield_after
 def map_windows(it, f, n, *, await_=False, star=True): return (astarmap if star else amap)(f, window(it, n), await_=await_)
-def advance_by(it, n): return aconsume(aislice(it, n))
+def advance_by(it, n): return aconsume(aislice(it, n-1))
 def distribute(n, it): return tuple(aislice(j, i, None, n) for i, j in enumerate(tee(it, n)))
 def stagger(it, offsets=(-1, 0, 1), **k): return azip_offset(*tee(it, len(offsets)), offsets=offsets, **k)
 @aawgenf2agenf
@@ -954,7 +954,7 @@ async def at_most_one(it, default=None):
     raise A.MoreThanOne(aiter(A.AChain((i, j), it)), f'asyncutils.iters.at_most_one: more than one item in (async) iterable; offending item: {j!r}')
 async def counts(it, key=None, await_key=False, _=namedtuple('CountItem', 'count key item', module=__name__)):
     g = (d := {}).get
-    async for k, i in iterate_with_key(it, key, await_key): d[k] = c = g(k, 0)+1; yield _(c, k, i)
+    async for k, i in iterate_with_key(it, key, await_key): d[k] = (c := g(k, 0))+1; yield _(c, k, i)
 async def lstrip(it, pred=None, await_pred=False):
     async for k, i in iterate_with_key(it := iter_to_agen(it), pred, await_pred):
         if not k: yield i; break

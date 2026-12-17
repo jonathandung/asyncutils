@@ -21,7 +21,7 @@ def d(m, /, _=__import__('functools').wraps):
     return _(m)(w)
 class AdvancedRateLimit(LoopMixinBase, A.LockMixin):
     __slots__ = '__f', '__lo', '__lu', '__w', 'capacity', 'rate', 'tokens'
-    def __init__(self, rate, capacity=None, fair=True): super().__init__(); self.rate, self.__lo, self.__w, self.__f, self.__lu = rate, I.Lock(), deque(), fair, monotonic(); self.tokens = self.capacity = capacity or rate
+    def __init__(self, rate, capacity=None, fair=True): self.rate, self.__lo, self.__w, self.__f, self.__lu = rate, I.Lock(), deque(), fair, monotonic(); self.tokens = self.capacity = capacity or rate
     async def acquire(self, tokens=None, timeout=None):
         async with self.__lo:
             self.update_tokens_lock_held()
@@ -58,7 +58,7 @@ class PrioritySemaphore(LoopMixinBase, A.LockMixin):
         self.__v, self.__t = 1, 0; self.__w.clear()
 class KeyedCondition(LoopMixinBase, A.LockMixin):
     __slots__ = '__l', '__s'
-    def __init__(self, lock=None): super().__init__(); self.__l, self.__s = I.Lock() if lock is None else lock, defaultdict(set)
+    def __init__(self, lock=None): self.__l, self.__s = I.Lock() if lock is None else lock, defaultdict(set)
     async def acquire(self):
         with A.ignore_noncritical:
             if await self.__l.acquire() != False: return True # ruff: ignore[true-false-comparison]
@@ -145,7 +145,7 @@ class RLock(A.LockWithOwnerMixin):
     def is_owner(self): return self.__o is I.current_task()
 class PriorityLock(LoopMixinBase, A.LockWithOwnerMixin):
     __slots__ = '__o', '__t', '__w'
-    def __init__(self): super().__init__(); self.__w, self.__t, self.__o = [], 0, None
+    def __init__(self): self.__w, self.__t, self.__o = [], 0, None
     async def acquire(self, priority=0, timeout=None):
         heappush(self.__w, (priority, self.__t, F := self.loop.create_future())); self.__t += 1
         try:
