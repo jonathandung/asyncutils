@@ -51,7 +51,7 @@ def g(e, a=False, t=(str, int, bytes), _=k):
     raise FaultyConfig(e, x, t)
 max_memory_errors, e, Executor, get_past_logs, m, M, o, s, _ = k('max_memory_errors'), g('seed', True), f(N.executor), str, 'a', False, __import__('os').name == 'posix', S.stderr, L.StreamHandler()
 silent, basic_repl, loaded_all, pdb = map(N.__getitem__, ('quiet', 'basic_repl', 'load_all', 'pdb'))
-match logging_to := g('log_to'):
+match logging_to := g('log_to'): # ty: ignore[non-exhaustive-match]
     case 'NULL': l.disabled = True
     case 'MAKE':
         T, m, h = 'asyncutils_log%d.log', 'x', 0

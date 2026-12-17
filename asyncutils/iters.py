@@ -236,7 +236,7 @@ def buffer(it, maxsize=0, *, timeout_get=None, timeout_put=None, cooldown=0.0, _
             async for _ in iter_to_agen(it):
                 try: await B.wait_for(p(_), timeout_put)
                 except TimeoutError: break
-        finally: c.close()
+        finally: await c.aclose()
     c, t = f(), H.get_loop_and_set().create_task(g()); return c
 async def asplitat(it, pred, maxsplit=-1, keep_sep=False):
     it, f = iter_to_agen(it), (b := []).append
@@ -525,10 +525,12 @@ async def apadded(it, fillvalue, n=None):
 def apadnone(it, n=None): return apadded(it, None, n)
 def agrouper(it, n, fillvalue=_NO_DEFAULT): I = (iter_to_agen(it),)*n; return azip(*I, strict=fillvalue is A.RAISE) if isinstance(fillvalue, type(A.RAISE)) else aziplongest(*I, fillvalue=fillvalue)
 async def aroundrobin(*i):
+    if (L := len(i)) > 255: # ruff: ignore[magic-value-comparison]
+        async for _ in afilter(partial(O.is_not, _NO_DEFAULT), aflatten(aziplongest(*i, fillvalue=_NO_DEFAULT))): yield _
+        return
     I = (iter_to_agen(_) for _ in i)
-    for j in range(len(i), 0, -1):
+    for j in range(L, 0, -1):
         async for _ in (I := acycle(aislice(I, j))): yield await anext(_)
-def aroundrobin2(*i): return afilter(partial(O.is_not, _NO_DEFAULT), aflatten(aziplongest(*i, fillvalue=_NO_DEFAULT)))
 async def aunique_everseen(it, key=None, await_key=False):
     A, a = (S := set()).add, (s := []).append
     async for k, i in iterate_with_key(it, key, await_key):
