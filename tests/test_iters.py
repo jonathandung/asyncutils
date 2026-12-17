@@ -27,16 +27,29 @@ async def test_drop():
     assert await vecs_eq(drop(arange(10), 0), arange(10))
     assert await aisempty(drop(arange(10), 15))
 async def test_take():
-    assert await vecs_eq(take(atabulate(aisprime, await_=True), 10), (False, False, True, True, False, True, False, True, False, False))
+    assert await aiequals(take(atabulate(aisprime), 10), atabulate_finite(aisprime, 10), (False, False, True, True, False, True, False, True, False, False))
     assert await aisempty(take(arange(10), 0))
     assert await vecs_eq(take(arange(10), 15), arange(10))
     assert await vecs_eq(take(arange(3), 5, 0), (0, 1, 2, 0, 0))
+async def test_pad_using():
+    assert await vecs_eq(pad_using(arange(2, 7), aisprime, 10), (2, 3, 4, 5, 6, True, False, True, False, False))
+    assert await vecs_eq(pad_using(arange(3, 10, 2), aisprime), (3, 5, 7, 9, False, True, False), strict=False)
 async def test_collect(): assert [*range(10), 3, 3, 3, 3, 3] == await to_list(AChain(arange(10), arepeat(3, 5))) == await collect(arange(10), 15, 3)
 async def test_aisprime(): assert await vecs_eq(afilter(aisprime, range(1, 501), await_=True), asieve(500))
 async def test_agives(): assert await aall_equal(aenumerate(agives(0)), strict=True)
 async def test_anth():
     assert await anth((), 1, default=0) == 0
-    assert await anth(acycle(count()), 3) == 3
+    assert await anth(acycle(count(5)), 3) == 8
+async def test_mark_ends():
+    assert await vecs_eq(mark_ends(arange(10)), ((True, False, 0), (False, False, 1), (False, False, 2), (False, False, 3), (False, False, 4), (False, False, 5), (False, False, 6), (False, False, 7), (False, False, 8), (False, True, 9)))
+    assert await at_most_one(mark_ends(agives(5))) == (True, True, 5)
+    assert await aisempty(mark_ends(empty_agen()))
+async def test_locate():
+    assert await vecs_eq(locate(arange(10, 23, 3), 1 .__and__), (1, 3))
+    assert await vecs_eq(locate((-3, 0, (), True, 'c', b'', False)), (0, 3, 4))
+async def test_runs():
+    assert await vecs_eq(increasing_runs((1, 3, 7, 6, -2, -2, -2, 4, -2, 5, 2, 5, 0, 8)), ([1, 3, 7], [6], [-2], [-2], [-2, 4], [-2, 5], [2, 5], [0, 8]))
+    assert await vecs_eq(decreasing_runs((1, 3, 7, 6, -2, -2, -2, 4, -2, 5, 2, 5, 0, 8)), ([1], [3], [7, 6, -2], [-2], [-2], [4, -2], [5, 2], [5, 0], [8]))
 async def test_canonical():
     t = tuple(object() for _ in range(5))
     x = await acanonical(t)
@@ -108,6 +121,10 @@ async def test_azip():
     assert await vecs_eq(aziplongest(range(3), arange(1, 4)), apairwise(range(4)))
     assert await vecs_eq(aziplongest(arange(4), range(2, 13, 2), [9, 6, 4, 3, 5]), ((0, 2, 9), (1, 4, 6), (2, 6, 4), (3, 8, 3), (None, 10, 5), (None, 12, None)))
     assert await vecs_eq(aziplongest((b'g', b'd', b'b', b'h'), (b'c', b'f', b'e'), fillvalue=b'a'), ((b'g', b'c'), (b'd', b'f'), (b'b', b'e'), (b'h', b'a')))
+async def test_duplicates():
+    assert await vecs_eq(duplicates((3, 5, 1, 1, 1, 5, 2, 3, 9, 9, 2, 3)), (1, 5, 3, 9, 2))
+    assert await aisempty(duplicates(arange(10)))
+    assert await aisempty(duplicates(empty_agen()))
 async def test_sleep_forever():
     task = create_task(c := sleep_forever())
     await sleep(0.1)
@@ -361,12 +378,29 @@ async def test_filter():
     assert await vecs_eq(afilter(None, range(-1, 2)), (-1, 1))
     assert await vecs_eq(afilter(1 .__and__, arange(2, 18, 3)), (5, 11, 17))
     assert await vecs_eq(afilter(print, ()), ())
-async def test_first_true_false():
+async def test_first():
+    with raises(ValueError, match=r'asyncutils\.iters\.afirst: called on empty iterable without default value'): await afirst(empty_agen())
+    with raises(ValueError, match=r'asyncutils\.iters\.afirst: called on empty iterable without default value'): await afirsttrue(())
+    with raises(ValueError, match=r'asyncutils\.iters\.afirst: called on empty iterable without default value'): await afirstfalse([])
+    with raises(ValueError, match=r'asyncutils\.iters\.afirsttrue_or_first: called on empty iterable without default value'): await afirsttrue_or_first(())
+    with raises(ValueError, match=r'asyncutils\.iters\.afirsttrue_or_last: called on empty iterable without default value'): await afirsttrue_or_last(())
+    with raises(ValueError, match=r'asyncutils\.iters\.afirstfalse_or_first: called on empty iterable without default value'): assert await afirstfalse_or_first(())
+    with raises(ValueError, match=r'asyncutils\.iters\.afirstfalse_or_last: called on empty iterable without default value'): assert await afirstfalse_or_last(())
+    assert await afirst(count(5)) == 5
     assert await afirsttrue((b'', 0, {}, '', 9, -1, -1, (), True)) == 9
     assert await afirstfalse((-3, 'x', False, object(), 0, 12, 0)) is False
+    assert await afirsttrue_or_first((0, 1, 4, '')) == 1
+    assert await afirsttrue_or_first((b'', False, '', 0)) == b''
+    assert await afirsttrue_or_last((0, 1, 4, '')) == 1
+    assert await afirsttrue_or_last((b'', False, '', 0)) == 0
+    assert await afirstfalse_or_first((1, 0, '', 4)) == 0
+    assert await afirstfalse_or_first((b'x', True, 'y', -3)) == b'x'
+    assert await afirstfalse_or_last((1, 0, '', 4)) == 0
+    assert await afirstfalse_or_last((b'x', True, 'y', -3)) == -3
 async def test_map_if():
     assert await vecs_eq(amapif(1 .__add__, 3 .__and__, arange(14)), (2, 3, 4, 6, 7, 8, 10, 11, 12, 14))
     assert await vecs_eq(amapif(print, None, ()), ())
+async def test_partitions(): assert await aiequals(*map(partitions, ('abcd', ['a', 'b', 'c', 'd'], ('a', 'b', 'c', 'd'))), ((('a', 'b', 'c', 'd'),), (('a',), ('b', 'c', 'd')), (('a', 'b'), ('c', 'd')), (('a', 'b', 'c'), ('d',)), (('a',), ('b',), ('c', 'd')), (('a',), ('b', 'c'), ('d',)), (('a', 'b'), ('c',), ('d',)), (('a',), ('b',), ('c',), ('d',))))
 async def test_accumulate():
     assert await vecs_eq(aaccumulate(arange(5)), (0, 1, 3, 6, 10))
     assert await vecs_eq(aaccumulate(arange(1, 9, 3), int.__mul__, initial=-1), (-1, -1, -4, -28))

@@ -649,8 +649,8 @@ async def acollapse(it, base_typ=(str, bytes), levels=None):
             else:
                 try: t = iter_to_agen(_); g((l+1, t)); g(N); break
                 except TypeError: yield _
-def afirsttrue(it, default=_NO_DEFAULT, pred=None, await_pred=False): return anext(afilter(pred, it, await_pred), *H.filter_out(default, s=_NO_DEFAULT))
-def afirstfalse(it, default=_NO_DEFAULT, pred=None, await_pred=False): return anext(afilterfalse(pred, it, await_pred), *H.filter_out(default, s=_NO_DEFAULT))
+def afirsttrue(it, default=_NO_DEFAULT, pred=None, await_pred=False): return afirst(afilter(pred, it, await_pred), default)
+def afirstfalse(it, default=_NO_DEFAULT, pred=None, await_pred=False): return afirst(afilterfalse(pred, it, await_pred), default)
 async def aprepend(val, it):
     yield val
     async for i in iter_to_agen(it): yield i
@@ -674,7 +674,7 @@ async def arandom_permutation(it, r=None, _=_sa):
     for i in _(p, r): yield i
 async def afirst(it, default=_NO_DEFAULT):
     async for i in iter_to_agen(it): return i
-    if default is _NO_DEFAULT: raise ValueError('asyncutils.iters.afirst called on empty iterable without default value')
+    if default is _NO_DEFAULT: raise ValueError('asyncutils.iters.afirst: called on empty iterable without default value')
     return default
 async def alast(it, default=_NO_DEFAULT, _=H.check_methods):
     try:
@@ -871,9 +871,9 @@ async def acat(first=None):
 async def aforever():
     while True: yield
 async def _gu(I, l, K, d, e, C, c, a, x, _=_xt, /): # ruff: ignore[too-many-parameters,too-many-positional-parameters]
-    if l is None and (l := O.length_hint(I, -1)) < 0: raise ValueError('asyncutils.iters.aguessmax or asyncutils.iters.aguessmin called with no estlen argument on iterable not implementing length (hint)')
+    if l is None and (l := O.length_hint(I, -1)) < 0: raise ValueError('asyncutils.iters.aguessmax or asyncutils.iters.aguessmin called without estlen argument on iterable not implementing length (hint)')
     if (r := await _(A.take(aside_effect(c, I := iter_to_agen(I), await_=a), M.ceil(l*A.RECIPROCAL_E)), K, x, C, o := object())) is o:
-        if d is _NO_DEFAULT: raise ValueError('empty (async) iterable passed to asyncutils.iters.aguessmax or asyncutils.iters.aguessmin with no default value')
+        if d is _NO_DEFAULT: raise ValueError('empty (async) iterable passed to asyncutils.iters.aguessmax or asyncutils.iters.aguessmin without default value')
         return d
     k, I = K(r), iterate_with_key(I, K, x)
     if x: k = await k
@@ -995,7 +995,7 @@ async def partial_product(*i, repeat=1):
     async for k, a in aenumerate(i):
         for p[k] in a: yield tuple(p)
 async def partitions(it):
-    async for i in apowerset(arange(1, n := len(s := await to_tuple(it)))): yield [s[j:k] async for j, k in azip_offset(i, i, offsets=(1, 0), longest=True, fillvalue=n)]
+    async for i in apowerset(arange(1, n := len(s := await to_tuple(it)))): yield tuple(s[j:k] for j, k in zip((0, *i), (*i, n), strict=True))
 def scan(f, s, /, *i, await_=False): return amap(partial(f, deque((s,), 1)), *i, await_=await_)
 async def sort_together(its, key_list=(0,), key=None, reverse=False, strict=False, *, await_key=False):
     key_list = await to_tuple(key_list)
@@ -1013,13 +1013,14 @@ async def pad_using(it, f, size=None, *, await_=True):
     async for j in iter_to_agen(it): yield j; i += 1
     async for j in atabulate(f, i, await_=await_) if size is None else atabulate_finite(f, i, size, await_=await_): yield j
 async def mark_ends(it):
-    a, f = await anext(it := iter_to_agen(it)), True
+    if (a := await anext(it := iter_to_agen(it), _NO_DEFAULT)) is _NO_DEFAULT: return
+    f = True
     async for b in it: yield f, False, a; a, f = b, False
     yield f, True, a
 def locate(it, pred=bool, window_size=None, await_pred=False):
-    if window_size is None: return acompress(_count(), amap(pred, it, await_=await_pred))
+    if window_size is None: return acompress(count(), amap(pred, it, await_=await_pred))
     if window_size < 1: raise ValueError('asyncutils.iters.locate: window_size must be at least 1')
-    return acompress(_count(), (pred(*w) async for w in window(it, window_size)))
+    return acompress(count(), (pred(*w) async for w in window(it, window_size)))
 async def split_when(it, pred, maxsplit=-1, *, await_pred=False):
     if maxsplit == 0: yield await to_list(it); return
     it = iter_to_agen(it)
