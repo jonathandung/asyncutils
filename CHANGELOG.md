@@ -7,7 +7,11 @@ Notable changes to this project are and will be documented in this file.
 The config format schema has changed. `context.buckets.leaky_bucket.adjmap` is now an
 array of objects as opposed to an array of heterogeneous arrays.
 
-### [1.4.3] - 2026-12-14; latest
+### [1.4.4] - 2026-12-17; latest
+
+Tests and bugfixes.
+
+### [1.4.3] - 2026-12-14
 
 Implemented `iters.arunning_mean_windowed`; fixed `iters.azip` strict logic.
 
