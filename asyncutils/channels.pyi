@@ -21,9 +21,9 @@ class Observable[**P](LoopMixinBase):
     @overload
     async def notify(self, *a: object, _ret_exc_: bool=..., **k: object) -> None: '''Notify the observers with the parameters passed in. If another notification is in progress, it will be queued to be completed by that notification. If ``_ret_exc_`` is ``True`` (default ``False``), exceptions occurring in any observer is not propagated.'''
     @overload
-    def notify_sequential(self, *a: P.args, **k: P.kwargs) -> AsyncGeneratorType[Any]: ...
+    async def notify_sequential(self, *a: P.args, **k: P.kwargs) -> None: ...
     @overload
-    def notify_sequential(self, *a: object, _silent_: bool=..., _persistent_: bool=..., **k: object) -> AsyncGeneratorType[Any]: '''Version of :meth:`notify` that doesn't attempt to trigger the observers in parallel.'''
+    async def notify_sequential(self, *a: object, _silent_: bool=..., _persistent_: bool=..., **k: object) -> None: '''Version of :meth:`notify` that doesn't attempt to trigger the observers in parallel.'''
     async def wait_for_next(self, timeout: float|None=..., strict: bool=...) -> tuple[tuple[Any, ...], dict[str, Any]]: '''Wait for the next notification to occur by adding a temporary subscriber and return its parameters as a tuple ``(args, kwargs)``. If ``strict`` is ``True``, assert that another operation did not remove the subscriber prematurely.'''
     async def wait_until_idle(self, timeout: float|None=...) -> None: '''Wait until the observable is idle, that is, until all notifications have completed.'''
     async def subscribe(self, observer: Observer[P]) -> SubscriptionRV: '''Call :meth:`wait_until_idle`, then add an observer and return a subscription object that can be used to remove it.'''

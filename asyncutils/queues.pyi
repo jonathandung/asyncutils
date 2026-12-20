@@ -2,11 +2,10 @@
 from abc import ABC, abstractmethod
 from asyncio import Future, Queue
 from collections.abc import Awaitable, Callable
-from contextlib import AbstractContextManager
 from types import AsyncGeneratorType, GeneratorType
 from typing import Any, Final, Literal, Self, overload
 from ._internal.helpers import LoopMixinBase
-from ._internal.prots import GetAndPutProtectedQueueProtocol, GetProtectedQueueProtocol, PutProtectedQueueProtocol, SupportsIteration
+from ._internal.prots import DualContextManager, GetAndPutProtectedQueueProtocol, GetProtectedQueueProtocol, PutProtectedQueueProtocol, SupportsIteration
 from .exceptions import IgnoreErrors
 __all__ = 'PotentQueueBase', 'SmartLifoQueue', 'SmartPriorityQueue', 'SmartQueue', 'UserPriorityQueue', 'ignore_qempty', 'ignore_qerrs', 'ignore_qfull', 'ignore_qshutdown', 'password_queue'
 ignore_qshutdown: Final[IgnoreErrors]
@@ -132,7 +131,7 @@ class PotentQueueBase[T=Any](Queue[T], LoopMixinBase, ABC):
     async def pushpop(self, item: T) -> T: ''':meth:`pushpop_nowait`, but done asynchronously and not immediately.'''
     async def poppush(self, item: T) -> T: ''':meth:`poppush_nowait`, but done asynchronously and not immediately.'''
     def clear(self) -> None: '''Remove all the entries from the queue.'''
-    def transaction(self) -> AbstractContextManager[Self, None]:
+    def transaction(self) -> DualContextManager[Self]:
         '''
         | Return an async context manager which begins a transaction on entry.
         | If an error occurs within the context, the original items in the queue are restored and the error re-raised, unless the error is critical

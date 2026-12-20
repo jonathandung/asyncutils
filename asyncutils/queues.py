@@ -94,16 +94,14 @@ def password_queue(password_put=_NO_DEFAULT, password_get=_NO_DEFAULT, maxsize=0
         if _ is not b: v(P)
         p(i); nonlocal U; U += 1; E.clear(); _wakeup_next(G)
     def change_get_password(opw, npw):
-        if (S and not l) or not can_change_get: return False
-        if not isinstance(npw, gettyp): return False
+        if (S and not l) or not can_change_get or not isinstance(npw, gettyp): return False
         try: s(opw)
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
         except: return False # ruff: ignore[bare-except]
         nonlocal password_get; password_get = npw; return True
     def change_put_password(opw, npw):
-        if S or not can_change_put: return False
-        if not isinstance(npw, puttyp): return False
+        if S or not can_change_put or not isinstance(npw, puttyp): return False
         try: t(opw)
         except A.Critical: raise
         except A.CRITICAL: raise A.Critical
@@ -228,7 +226,7 @@ class PotentQueueBase(B.Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: i
             raise
         finally: audit(s%'end', i)
     def empty(self): return self.qsize() == 0
-    def __bool__(self): return self.qsize() >= 0
+    def __bool__(self): return self.qsize() > 0
     def map(self, f, stop_when=None, *, lifo=False):
         audit(f'{H.fullname(self)}.map', id(self), H.fullname(f))
         if stop_when is None:

@@ -43,11 +43,8 @@ class LeakyBucket(AsyncContextMixin[LeakyBucket], LoopMixinBase):
     async def acquire(self, amount: float=...) -> bool: '''Attempt to add ``amount`` tokens to the bucket immediately (default :const:`~asyncutils.context.Context.LEAKY_BUCKET_DEFAULT_ACQUIRE_TOKENS`); return success.'''
     async def wait_for_tokens(self, amount: float=...) -> JustFloat:
         '''
-        Keep asynchronously sleeping, with a maximum interval of :const:`~asyncutils.context.Context.LEAKY_BUCKET_WAIT_FOR_TOKENS_TICK` each time, until ``amount`` tokens can be added to the bucket *at once* (default :const:`~asyncutils.context.Context.LEAKY_BUCKET_DEFAULT_WAIT_FOR_TOKENS_TOKENS`), and do so, returning the total wait time.
-
-        .. note::
-          The sleep interval is calculated based on the amount of tokens requested, the current number of tokens, the bucket capacity, the leaking
-          rate and the current factor.
+        | Wait for a maximum interval of :const:`~asyncutils.context.Context.LEAKY_BUCKET_WAIT_FOR_TOKENS_TICK` each time until ``amount`` tokens can be added to the bucket *at once* (default :const:`~asyncutils.context.Context.LEAKY_BUCKET_DEFAULT_WAIT_FOR_TOKENS_TOKENS`), returning the total wait time.
+        | The sleep interval is calculated based on the amount of tokens requested, the current number of tokens, the bucket capacity, the leaking rate and the current factor.
         '''
     @property
     def factor(self) -> float: '''The current adaptive factor.'''

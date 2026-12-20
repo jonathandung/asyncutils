@@ -31,11 +31,17 @@ async def test_evt_bus():
 async def test_obs():
     l = []
     async def f(*a, **k): l.append((a, k))
+    async def g(*a, **k): l.extend(filter(None, (a, k)))
     async with Observable() as obs:
-        s = await obs.subscribe(f)
-        s(strict=True)
-        await obs.subscribe(f)
+        (await obs.subscribe(f))(strict=True)
+        await obs.subscribe(g)
         await obs.notify(2)
+        await obs.subscribe(f)
         await obs.notify(x=None)
-        await obs.notify(b'z', 'z', y='y', z=b'z')
-    assert l == [((2,), {}), ((), {'x': None}), ((b'z', 'z'), {'y': 'y', 'z': b'z'})]
+        await obs.wait_until_idle()
+        await obs.notify_sequential(b'z', 'z', y='y', z=b'z')
+        await obs.unsubscribe(f)
+        obs.unsubscribe_nowait(f)
+    assert l[0] == (2,)
+    assert l[1:3] == [((), {'x': None}), {'x': None}] or l[1:3] == [{'x': None}, ((), {'x': None})]
+    assert l[3:] == [(b'z', 'z'), {'y': 'y', 'z': b'z'}, ((b'z', 'z'), {'y': 'y', 'z': b'z'})] or l[3:] == [((b'z', 'z'), {'y': 'y', 'z': b'z'}), (b'z', 'z'), {'y': 'y', 'z': b'z'}]

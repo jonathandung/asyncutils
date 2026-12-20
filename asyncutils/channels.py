@@ -24,7 +24,7 @@ class Observable(H.LoopMixinBase):
         finally: self.__e.set(); await self.handle_unsubscriptions()
     async def notify_sequential(self, *a, _silent_=False, _persistent_=False, **k):
         for o in self.__d.copy():
-            try: yield await o(*a, **k)
+            try: await o(*a, **k)
             except A.Critical: raise
             except A.CRITICAL: raise A.Critical
             except: # ruff: ignore[bare-except]

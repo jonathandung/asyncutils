@@ -1,11 +1,10 @@
 from asyncio import QueueEmpty, QueueFull, QueueShutDown, create_task, sleep
-from pytest import fixture, raises
+from pytest import raises
 from asyncutils.config import _randinst
 from asyncutils.exceptions import *
 from asyncutils.queues import *
-@fixture
-def pwd(): return _randinst.randbytes(8)
-async def test_pwd_q(pwd): # ruff: ignore[too-many-statements]
+async def test_pwd_q():
+    pwd = _randinst.randbytes(16)
     Q = password_queue(pwd, maxsize=2, init_items=[0, 1], can_change_put=True, puttyp=bytes)
     await sleep(0.01)
     assert Q.full()
@@ -48,3 +47,44 @@ async def test_pwd_q(pwd): # ruff: ignore[too-many-statements]
     assert not Q.cancel_extend()
     assert not Q.change_put_password(pwd, pwd)
     assert not Q.change_get_password(pwd, pwd)
+async def test_smart_queue():
+    q = SmartQueue()
+    assert not q.can_get_now
+    assert q.can_put_now
+    assert q.capacity == float('inf')
+    assert q.empty()
+    assert q.enumerate(lifo=True).peek_all() == []
+    s = q.filter()
+    await s.put('a')
+    assert s.peek() == 'a'
+    assert s.get_nowait() == 'a'
+    t = create_task(s.get())
+    await sleep(0)
+    assert not t.done()
+    s.put_nowait('x')
+    await sleep(0)
+    assert t.result() == 'x'
+    assert not s.full()
+    assert q.qsize() == 0
+    await q.smart_put(b'', timeout=0, raising=False)
+    assert q.fully_functional
+    await q.extend(range(3, 5))
+    assert q.drain_into_list() == [b'', 3, 4]
+    for _ in range(3): q.task_done()
+    await q.join()
+    q.shutdown(True)
+    assert q.is_shutdown
+    assert not tuple(s.drain_until_empty())
+    s.push('c')
+    assert await s.poppush('e') == 'c'
+    assert s.poppush_nowait('d') == 'e'
+    assert tuple(s.enumerate_nowait(4, step=9)) == ((4, 'd'),)
+    assert not s
+    await s.put('3')
+    s.put_nowait('7')
+    with raises(ZeroDivisionError), s.transaction(): # ruff: ignore[pytest-raises-with-multiple-statements]
+        s.rotate(5)
+        s.rotate(-2)
+        assert tuple(s) == ('7', '3')
+        raise ZeroDivisionError
+    assert tuple(s) == ('3', '7')

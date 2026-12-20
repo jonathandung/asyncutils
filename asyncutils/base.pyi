@@ -129,10 +129,6 @@ def drop[T](it: SupportsIteration[T], n: int, *, raising: bool=...) -> AsyncGene
 def aenumerate[T](it: SupportsIteration[T], start: int=..., step: int=...) -> AsyncGeneratorType[tuple[int, T]]: '''Async version of :class:`enumerate`, except it is not a class and additionally supports the ``step`` parameter.'''
 async def sleep_forever() -> NoReturn: '''Return a coroutine that only completes when an exception is thrown in. The exception is propagated.'''
 dummy_task: GeneratorCoroutine[Never, Any, Any]
-'''An awaitable object that completes immediately. Also an exhausted generator.
-
-.. admonition:: Implementation detail
-
-  This is achieved by setting the :data:`inspect.CO_ITERABLE_COROUTINE` flag on the code of a generator function.'''
+'''An awaitable object that completes immediately. Also an exhausted generator.'''
 yield_to_event_loop: Awaitable[None]
 '''An awaitable and picklable singleton that yields control to the event loop for exactly one iteration when awaited, much like ``asyncio.sleep(0)``.'''

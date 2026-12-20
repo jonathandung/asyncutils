@@ -2,7 +2,7 @@
 
 This file provides an overview of the direction towards which this project is heading.
 
-Current version: 1.4.4
+Current version: 1.4.5
 
 ## [1.x]
 
