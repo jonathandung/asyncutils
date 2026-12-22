@@ -88,3 +88,14 @@ async def test_smart_queue():
         assert tuple(s) == ('7', '3')
         raise ZeroDivisionError
     assert tuple(s) == ('3', '7')
+    assert await s.pushpop(9) == 9
+    await s.put(-2)
+    assert s.pushpop_nowait(0) == -2
+    assert s.fully_functional
+    assert s.get_nowait() == 0
+    assert await s.smart_get(timeout=0.01, default=5) == 5
+    g = s.drain_persistent()
+    await s.put(4)
+    s.put_nowait(7)
+    assert await anext(g) == 4
+    assert await anext(g) == 7

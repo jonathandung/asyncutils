@@ -183,7 +183,7 @@ class PotentQueueBase(B.Queue, H.RefTaskLoopMixin, metaclass=ABCMeta): # ruff: i
     @property
     def is_shutdown(self): return self._event.is_set()
     @is_shutdown.setter
-    def is_shutdown(self, val, /): self.shutdown() if val else self.__init__(self.maxsize)
+    def is_shutdown(self, v, /): self.shutdown() if v else self.__init__(self.maxsize)
     @property
     def can_put_now(self): return not (self.is_shutdown or self.full())
     @property
@@ -334,12 +334,12 @@ class SmartPriorityQueue(PotentQueueBase):
     def empty(self): return not self
 class UserPriorityQueue(SmartPriorityQueue):
     @classmethod
-    def from_iter_of_tuples(cls, items, maxsize=0, _=SmartPriorityQueue): _.__init__(Q := object.__new__(cls), maxsize, init_items=items); Q.__tiebreak = count(); return Q
-    def __init__(self, maxsize=0, *, init_items=(), init_priority=0): self.__tiebreak = count(); super().__init__(maxsize, init_items=((init_priority, self._tiebreak, j) async for j in A.iter_to_agen(init_items)))
+    def from_iter_of_tuples(cls, items, maxsize=0, _=SmartPriorityQueue): _.__init__(Q := object.__new__(cls), maxsize, init_items=items); Q.__tb = count(); return Q
+    def __init__(self, maxsize=0, *, init_items=(), init_priority=0): self.__tb = count(); super().__init__(maxsize, init_items=((init_priority, self._tb, j) async for j in A.iter_to_agen(init_items)))
     @property
-    def _tiebreak(self): return next(self.__tiebreak)
-    def put_nowait(self, item, priority=0): super().put_nowait((priority, self._tiebreak, item))
-    def put(self, item, priority=0): return super().put((priority, self._tiebreak, item))
+    def _tb(self): return next(self.__tb)
+    def put_nowait(self, item, priority=0): super().put_nowait((priority, self._tb, item))
+    def put(self, item, priority=0): return super().put((priority, self._tb, item))
     def get_nowait(self): return super().get_nowait()[-1]
     async def get(self): return (await super().get())[-1]
 del f, _, Q

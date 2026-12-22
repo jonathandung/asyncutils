@@ -1,4 +1,3 @@
-from __future__ import annotations
 import asyncio as I, asyncutils as A, asyncutils._internal.helpers as H
 from functools import partial, wraps
 from sys import audit, exc_info

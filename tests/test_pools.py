@@ -1,9 +1,7 @@
 from asyncutils.pools import *
 async def test_connection_pool():
     async with ConnectionPool(__import__('itertools').count().__next__, maxsize=8, minsize=0) as p:
-        await p.acquire()
-        await p.acquire()
-        await p.acquire()
+        for _ in range(3): await p.acquire()
         assert await p.create_connection() == 3
         assert p.in_use == 3
         assert p.available == 0
