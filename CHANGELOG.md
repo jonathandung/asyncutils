@@ -7,7 +7,11 @@ Notable changes to this project are and will be documented in this file.
 The config format schema has changed. `context.buckets.leaky_bucket.adjmap` is now an
 array of objects as opposed to an array of heterogeneous arrays.
 
-### [1.4.5] - 2026-12-20; latest
+### [1.4.6] - 2026-12-22; latest
+
+Upgraded vulnerable dependencies.
+
+### [1.4.5] - 2026-12-20
 
 Tests.
 
